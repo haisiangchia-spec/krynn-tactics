@@ -16,3 +16,11 @@ export function promote(unit,id,classes){
  return {...unit,tier:c.tier,classId:c.id,history:[...(unit.history||[]),c.id]};
 }
 export const attackStats=(attacker,defender,magical)=>({offense:magical?attacker.mag:attacker.str,defense:magical?defender.for:defender.def});
+
+// Provisional reconstruction from 2021 community measurements, NOT verified for v1.5.
+// https://steamcommunity.com/app/1374840/discussions/0/3058490685013558040/
+export function masteryDamage(power,defense,mastery,advantage){
+ const shifted=mastery*defense/30;
+ const multiplier=(1+advantage/100)*(1+.004*mastery);
+ return Math.max(0,Math.round((power-defense+shifted)*multiplier-shifted));
+}
