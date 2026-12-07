@@ -40,3 +40,10 @@ assert.equal(s.turn,2);
 assert.equal(s.phase,'player');
 assert(!f.done);
 console.log('Sandbox battle tests passed');
+
+const mage=s.units.find(u=>u.id==='w'), cleric=s.units.find(u=>u.id==='c'), ranger=s.units.find(u=>u.id==='r');
+assert.equal(mage.type,'force');assert.equal(cleric.magical,false);assert.equal(cleric.armor,'plate');assert.equal(ranger.mov,6);
+const foe={...e,x:mage.x+1,y:mage.y,hp:30};
+assert(b.canAttack(mage,foe));foe.x++;assert(b.canAttack(mage,foe));foe.x++;assert(!b.canAttack(mage,foe));
+assert.equal(b.forecast({...mage,lck:20},foe,0).crit,14);
+console.log('Base class fidelity tests passed');
