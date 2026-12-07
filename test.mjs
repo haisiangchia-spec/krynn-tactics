@@ -91,3 +91,19 @@ assert.equal(Object.values(weaponData.tables).flat(2).filter(Boolean).length,197
 assert.deepEqual(weaponData.tables.lightning[2][4],[4,19,0,4]);
 const phaseTest=b.createBattle();const a=phaseTest.units[0],enemy=phaseTest.units.find(u=>u.team==='enemy');a.x=6;a.y=3;phaseTest.phase='enemy';assert(!b.resolve(phaseTest,a,enemy,0,()=>0));phaseTest.phase='player';assert(!b.resolve(phaseTest,a,enemy,4,()=>0));
 console.log('Mastery and phase legality tests passed');
+
+const passiveState=b.createBattle(), pa=passiveState.units[0], pb=passiveState.units.find(u=>u.id==='e1');
+pa.x=6;pa.y=3;pa.spd=30;
+const baseline=b.forecast(pa,pb,0,passiveState);
+assert.equal(b.forecast({...pa,skills:['might']},pb,0,passiveState).count,1);
+assert(b.forecast({...pa,skills:['might']},pb,0,passiveState).damage>baseline.damage);
+assert(b.forecast({...pa,skills:['savage']},pb,0,passiveState).damage>=baseline.damage);
+assert(b.forecast({...pa,skills:['deft'],tilesMoved:4},pb,0,passiveState).crit>baseline.crit);
+assert.equal(b.forecast({...pa,skills:['mayhem']},{...pb,hp:pb.maxHP/2},0,passiveState).extraChance,50);
+const knight=r.promote({...pa,tree:'fighter',tier:1,level:10},'knight',rules.classes);
+assert.equal(knight.maxHP,Math.round(pa.maxHP*1.35));
+const dragon=r.promote({...knight,level:30},'dragon-knight',rules.classes);
+assert(dragon.skills.includes('chivalry')&&dragon.skills.includes('fireheart'));
+assert.equal(r.classWeapon(dragon,0).magical,true);
+assert.equal(r.classWeapon(dragon,1).magical,false);
+console.log('Warrior passive regression tests passed');
