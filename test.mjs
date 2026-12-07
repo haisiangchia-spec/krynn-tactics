@@ -47,3 +47,22 @@ const foe={...e,x:mage.x+1,y:mage.y,hp:30};
 assert(b.canAttack(mage,foe));foe.x++;assert(b.canAttack(mage,foe));foe.x++;assert(!b.canAttack(mage,foe));
 assert.equal(b.forecast({...mage,lck:20},foe,0).crit,14);
 console.log('Base class fidelity tests passed');
+
+for(const [id,targetTeam] of [['f','enemy'],['r','ally'],['q','enemy'],['w','ally'],['c','ally'],['b','enemy']]){
+ const state=b.createBattle(),a=state.units.find(u=>u.id===id),v=state.units.find(u=>u.team===targetTeam&&u!==a);
+ for(const u of state.units)if(u!==a&&u!==v)u.hp=0;
+ Object.assign(a,{x:3,y:3});Object.assign(v,{x:4,y:3,hp:v.maxHP-10});
+ const before=v.hp;
+ assert(b.abilityPreview(state,a,v),id);
+ assert(b.useAbility(state,a,v),id);
+ assert(a.done);assert(!b.useAbility(state,a,v));
+ if(id==='f')assert.equal(v.x,5);
+ if(id==='w')assert.equal(v.x,2);
+ if(id==='r')assert.equal(b.movement(v),v.mov+1);
+ if(id==='q')assert.deepEqual(b.weaponFor(v),{power:0,hit:0,crit:0,weight:0});
+ if(id==='c')assert(v.hp>before&&v.hp<=v.maxHP);
+ if(id==='b'){assert.equal(b.movement(v),0);assert.equal(b.reachable(state,v).size,1);}
+ b.enemyPhase(state,()=>.99);
+ assert(!v.bound&&!v.disarmed&&!v.haste);
+}
+console.log('Six innate ability tests passed');
