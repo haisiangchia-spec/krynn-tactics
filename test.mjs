@@ -133,3 +133,17 @@ rogue.skills=['nimble-fingers','sleight-of-hand'];rogue.x=2;rogue.y=3;
 assert(b.abilityPreview(rogueState,rogue,victim));
 assert(b.useAbility(rogueState,rogue,victim));assert(victim.disarmed);
 console.log('Rogue passive regression tests passed');
+
+const ms=b.createBattle(),ma=ms.units.find(u=>u.id==='w'),mb=ms.units.find(u=>u.id==='e1');
+ma.x=6;ma.y=3;
+const baseM=b.forecast(ma,mb,0,ms);
+assert(b.forecast({...ma,skills:['focused'],tilesMoved:0},mb,0,ms).damage>=baseM.damage);
+assert.equal(b.forecast({...ma,skills:['focused'],tilesMoved:1},mb,0,ms).damage,baseM.damage);
+assert(b.forecast({...ma,skills:['arcane-overload','ancient-wisdom']},mb,0,ms).damage>=baseM.damage);
+assert.equal(b.effectiveDefense(ms,{...ma,skills:['strength-of-storms','shroud-of-the-eye']}),ma.def+.2*ma.mag);
+assert(b.forecast({...ma,skills:['burning-heart'],hp:1},mb,0,ms).crit>=baseM.crit);
+const warp=b.createBattle(),caster=warp.units.find(u=>u.id==='w'),friend=warp.units[0];
+for(const u of warp.units)if(u!==caster&&u!==friend)u.hp=0;
+Object.assign(caster,{x:4,y:3,skills:['beam-me-up','projection']});Object.assign(friend,{x:1,y:3});
+assert(b.useAbility(warp,caster,friend));assert.equal(friend.x,7);
+console.log('Mage passive regression tests passed');
