@@ -16,7 +16,7 @@
         "range": 1,
         "growth": [
           45,
-          30,
+          35,
           0,
           30,
           10,
@@ -53,7 +53,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "chivalry",
+          "description": "Adjacent allies: +9% power each"
+        },
+        {
+          "id": "sturdy",
+          "description": "+35% maximum HP"
+        }
+      ]
     },
     {
       "id": "barbarian",
@@ -80,7 +89,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "savage",
+          "description": "Ignore half physical defence"
+        },
+        {
+          "id": "shove",
+          "description": "Shove targeting range +1"
+        }
+      ]
     },
     {
       "id": "defender",
@@ -107,7 +125,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "bastion",
+          "description": "Adjacent allies gain 20% defence"
+        },
+        {
+          "id": "hulking",
+          "description": "Advanced stats gain 15% of defence"
+        }
+      ]
     },
     {
       "id": "dragoon",
@@ -134,7 +161,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "deft",
+          "description": "2.5 critical points per tile moved"
+        },
+        {
+          "id": "precision",
+          "description": "Critical gains 20% of dodge"
+        }
+      ]
     },
     {
       "id": "champion",
@@ -161,7 +197,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "might",
+          "description": "No follow-up; add 2.5 times true speed to power"
+        },
+        {
+          "id": "vigor",
+          "description": "Shove targeting range +1"
+        }
+      ]
     },
     {
       "id": "berserker",
@@ -188,7 +233,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "bloodlust",
+          "description": "Power scales with missing HP, up to 75%"
+        },
+        {
+          "id": "mayhem",
+          "description": "Extra strike chance scales with target missing HP"
+        }
+      ]
     },
     {
       "id": "sentinel",
@@ -215,7 +269,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "bulwark",
+          "description": "Adjacent allies gain 20% of bearer defence"
+        },
+        {
+          "id": "towering",
+          "description": "Adjacent allies gain 10% power"
+        }
+      ]
     },
     {
       "id": "dragon-knight",
@@ -252,7 +315,16 @@
         "growthSource": "2025 GameFAQs",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "doomclaw",
+          "description": "Mixed fire and spear weapons"
+        },
+        {
+          "id": "fireheart",
+          "description": "Magic equals Strength +5"
+        }
+      ]
     },
     {
       "id": "ranger",
@@ -1524,6 +1596,7 @@
     "https://darkdeity.wiki.gg/wiki/Advantage_System",
     "https://w.atwiki.jp/dark_deity/pages/16.html",
     "https://mgn.gg/dark-deity-game-manual-player-guide-and-more",
+    "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree",
     "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree"
   ],
   "growthOrder": [
