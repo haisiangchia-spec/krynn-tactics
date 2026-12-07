@@ -107,3 +107,17 @@ assert(dragon.skills.includes('chivalry')&&dragon.skills.includes('fireheart'));
 assert.equal(r.classWeapon(dragon,0).magical,true);
 assert.equal(r.classWeapon(dragon,1).magical,false);
 console.log('Warrior passive regression tests passed');
+
+const rs=b.createBattle(),ra=rs.units.find(u=>u.id==='r'),rb=rs.units.find(u=>u.id==='e1');
+ra.x=5;ra.y=3;rb.x=7;rb.y=3;
+const baseR=b.forecast(ra,rb,1,rs);
+assert.equal(b.forecast({...ra,skills:['ruthless','brutality']},rb,1,rs).critMultiplier,3);
+assert.equal(b.forecast({...ra,skills:['relentless']},rb,1,rs).followMultiplier,1.25);
+assert.equal(b.forecast({...ra,skills:['bladestorm'],hp:1},rb,1,rs).hit,100);
+assert(b.forecast({...ra,skills:['dancers-grace'],dodges:15},rb,1,rs).damage>=baseR.damage);
+const marksman={...ra,skills:['from-three']};assert.equal(r.classWeapon(marksman,1).range,3);
+const guideState=b.createBattle(),guide=guideState.units.find(u=>u.id==='r'),recipient=guideState.units[0];
+guide.skills=['stand-together','foresters-blessing'];guide.x=recipient.x;guide.y=recipient.y+1;
+assert(b.useAbility(guideState,guide,recipient));assert.equal(recipient.guideDef,1.4);assert.equal(recipient.guideFor,1.4);
+b.enemyPhase(guideState,()=>.99);assert.equal(recipient.guideDef,1);assert.equal(recipient.guideFor,1);
+console.log('Ranger passive regression tests passed');
