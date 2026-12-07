@@ -1008,7 +1008,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "focused",
+          "description": "25% power when stationary"
+        },
+        {
+          "id": "sharpened-will",
+          "description": "Mastery increases accuracy; coefficient pending"
+        }
+      ]
     },
     {
       "id": "battlemage",
@@ -1035,7 +1044,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "superconductor",
+          "description": "Attacking grants adjacent allies 15% power for one turn"
+        },
+        {
+          "id": "strength-of-storms",
+          "description": "DEF +10% of MAG"
+        }
+      ]
     },
     {
       "id": "conjurer",
@@ -1062,7 +1080,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "sorcerers-sting",
+          "description": "35% chance to add 15% current HP to damage"
+        },
+        {
+          "id": "sorcerers-siphon",
+          "description": "Heal 20% damage dealt"
+        }
+      ]
     },
     {
       "id": "magician",
@@ -1089,7 +1116,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "beam-me-up",
+          "description": "Phase range +1"
+        },
+        {
+          "id": "maestro",
+          "description": "Allies within 2 tiles gain 10% accuracy"
+        }
+      ]
     },
     {
       "id": "wizard",
@@ -1116,7 +1152,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "arcane-overload",
+          "description": "Power +20% of MAG"
+        },
+        {
+          "id": "ancient-wisdom",
+          "description": "Mastery +20% of MAG"
+        }
+      ]
     },
     {
       "id": "aegis",
@@ -1143,7 +1188,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "warded-armor",
+          "description": "Taking magic damage increases nearby allies healing received; magnitude pending"
+        },
+        {
+          "id": "shroud-of-the-eye",
+          "description": "DEF +10% of MAG"
+        }
+      ]
     },
     {
       "id": "pyromancer",
@@ -1170,7 +1224,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "burning-heart",
+          "description": "Crit increases by missing HP percentage"
+        },
+        {
+          "id": "dragon-soul",
+          "description": "35% chance to add 20% current HP to damage"
+        }
+      ]
     },
     {
       "id": "illusionist",
@@ -1197,7 +1260,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "projection",
+          "description": "Phase range +1"
+        },
+        {
+          "id": "mirror-images",
+          "description": "Allies within 2 tiles gain 10% dodge"
+        }
+      ]
     },
     {
       "id": "cleric",
@@ -1743,7 +1815,9 @@
     "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree",
     "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree",
     "https://tacticsgames.org/dark-deity/rangers/",
-    "https://tacticsgames.org/dark-deity/rogues/"
+    "https://tacticsgames.org/dark-deity/rogues/",
+    "https://tacticsgames.org/dark-deity/mages/",
+    "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/mage-tree"
   ],
   "growthOrder": [
     "hp",
