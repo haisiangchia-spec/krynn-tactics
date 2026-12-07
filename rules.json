@@ -693,7 +693,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "cruel-efficiency",
+          "description": "Automatic noncritical hit against targets below 40% HP"
+        },
+        {
+          "id": "fatal",
+          "description": "5% instant defeat chance"
+        }
+      ]
     },
     {
       "id": "thief",
@@ -720,7 +729,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "measured-strike",
+          "description": "Speed-based armour penetration; coefficient pending"
+        },
+        {
+          "id": "nimble-fingers",
+          "description": "Disarm range +2"
+        }
+      ]
     },
     {
       "id": "duelist",
@@ -747,7 +765,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "the-thrill",
+          "description": "15% bonus to power, dodge, accuracy and critical when isolated from allies"
+        },
+        {
+          "id": "dexterous-style",
+          "description": "Add 20% of Dexterity to Defence"
+        }
+      ]
     },
     {
       "id": "raider",
@@ -774,7 +801,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "ambush",
+          "description": "35% more power against full HP targets"
+        },
+        {
+          "id": "pillage",
+          "description": "3% chance of stat item on defeat; inventory integration pending"
+        }
+      ]
     },
     {
       "id": "assassin",
@@ -801,7 +837,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "relish-in-death",
+          "description": "50 critical points for one turn every second kill; source reports original bug"
+        },
+        {
+          "id": "creed",
+          "description": "20% additional critical damage per deployed friendly Rogue"
+        }
+      ]
     },
     {
       "id": "trickster",
@@ -828,7 +873,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "dazzling-display",
+          "description": "Speed-percent chance to amplify critical damage by 50%"
+        },
+        {
+          "id": "sleight-of-hand",
+          "description": "Disarm range +2"
+        }
+      ]
     },
     {
       "id": "gladiator",
@@ -855,7 +909,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "thumbs-down",
+          "description": "30% power per kill for one turn"
+        },
+        {
+          "id": "flourish",
+          "description": "Critical hits recover 20% maximum HP"
+        }
+      ]
     },
     {
       "id": "slayer",
@@ -882,7 +945,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "rampage",
+          "description": "4% power per kill"
+        },
+        {
+          "id": "annihilation",
+          "description": "35% more power against full HP targets"
+        }
+      ]
     },
     {
       "id": "mage",
@@ -1670,7 +1742,8 @@
     "https://mgn.gg/dark-deity-game-manual-player-guide-and-more",
     "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree",
     "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree",
-    "https://tacticsgames.org/dark-deity/rangers/"
+    "https://tacticsgames.org/dark-deity/rangers/",
+    "https://tacticsgames.org/dark-deity/rogues/"
   ],
   "growthOrder": [
     "hp",
