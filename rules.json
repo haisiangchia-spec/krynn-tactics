@@ -7,7 +7,25 @@
       "name": "Fighter",
       "tree": "fighter",
       "tier": 1,
-      "stats": null,
+      "stats": {
+        "type": "slashing",
+        "armor": "plate",
+        "magical": false,
+        "mov": 5,
+        "minRange": 1,
+        "range": 1,
+        "growth": [
+          45,
+          30,
+          0,
+          30,
+          10,
+          30,
+          25,
+          25,
+          15
+        ]
+      },
       "skills": null
     },
     {
@@ -74,8 +92,8 @@
       "skills": null
     },
     {
-      "id": "dragon-rider",
-      "original": "Dragon Rider",
+      "id": "dragon-knight",
+      "original": "Dragon Knight",
       "name": "Dragonrider",
       "tree": "fighter",
       "tier": 3,
@@ -88,7 +106,25 @@
       "name": "Ranger",
       "tree": "ranger",
       "tier": 1,
-      "stats": null,
+      "stats": {
+        "type": "projectile",
+        "armor": "mail",
+        "magical": false,
+        "mov": 6,
+        "minRange": 2,
+        "range": 2,
+        "growth": [
+          45,
+          40,
+          5,
+          25,
+          25,
+          25,
+          25,
+          25,
+          25
+        ]
+      },
       "skills": null
     },
     {
@@ -169,7 +205,25 @@
       "name": "Rogue",
       "tree": "rogue",
       "tier": 1,
-      "stats": null,
+      "stats": {
+        "type": "piercing",
+        "armor": "leather",
+        "magical": false,
+        "mov": 5,
+        "minRange": 1,
+        "range": 1,
+        "growth": [
+          25,
+          20,
+          0,
+          15,
+          30,
+          35,
+          30,
+          25,
+          35
+        ]
+      },
       "skills": null
     },
     {
@@ -250,7 +304,25 @@
       "name": "Wizard",
       "tree": "wizard",
       "tier": 1,
-      "stats": null,
+      "stats": {
+        "type": "force",
+        "armor": "robes",
+        "magical": true,
+        "mov": 5,
+        "minRange": 1,
+        "range": 2,
+        "growth": [
+          30,
+          0,
+          40,
+          15,
+          30,
+          25,
+          25,
+          25,
+          25
+        ]
+      },
       "skills": null
     },
     {
@@ -331,7 +403,25 @@
       "name": "Cleric",
       "tree": "cleric",
       "tier": 1,
-      "stats": null,
+      "stats": {
+        "type": "bludgeoning",
+        "armor": "plate",
+        "magical": false,
+        "mov": 5,
+        "minRange": 1,
+        "range": 1,
+        "growth": [
+          35,
+          30,
+          30,
+          25,
+          15,
+          25,
+          20,
+          10,
+          30
+        ]
+      },
       "skills": null
     },
     {
@@ -412,7 +502,25 @@
       "name": "Bard",
       "tree": "bard",
       "tier": 1,
-      "stats": null,
+      "stats": {
+        "type": "piercing",
+        "armor": "mail",
+        "magical": false,
+        "mov": 5,
+        "minRange": 1,
+        "range": 1,
+        "growth": [
+          25,
+          40,
+          40,
+          15,
+          15,
+          30,
+          25,
+          30,
+          25
+        ]
+      },
       "skills": null
     },
     {
@@ -530,5 +638,20 @@
     "https://darkdeity.wiki.gg/wiki/Abilities",
     "https://darkdeity.wiki.gg/wiki/Weapons",
     "https://darkdeity.wiki.gg/wiki/Advantage_System"
+  ],
+  "growthOrder": [
+    "hp",
+    "str",
+    "mag",
+    "def",
+    "for",
+    "dex",
+    "mas",
+    "spd",
+    "lck"
+  ],
+  "auditNotes": [
+    "Base class profiles sourced from individual class overview pages; Cleric growth table conflicts with comparison table, main table used provisionally.",
+    "Personal growth and base unit stats are not audited."
   ]
 }
