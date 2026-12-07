@@ -1,0 +1,534 @@
+{
+  "reference": "Dark Deity 1, target v1.5 where documented",
+  "classes": [
+    {
+      "id": "warrior",
+      "original": "Warrior",
+      "name": "Fighter",
+      "tree": "fighter",
+      "tier": 1,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "knight",
+      "original": "Knight",
+      "name": "Knight",
+      "tree": "fighter",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "barbarian",
+      "original": "Barbarian",
+      "name": "Barbarian",
+      "tree": "fighter",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "defender",
+      "original": "Defender",
+      "name": "Defender",
+      "tree": "fighter",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "dragoon",
+      "original": "Dragoon",
+      "name": "Lancer",
+      "tree": "fighter",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "champion",
+      "original": "Champion",
+      "name": "Champion",
+      "tree": "fighter",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "berserker",
+      "original": "Berserker",
+      "name": "Berserker",
+      "tree": "fighter",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "sentinel",
+      "original": "Sentinel",
+      "name": "Shield Guardian",
+      "tree": "fighter",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "dragon-rider",
+      "original": "Dragon Rider",
+      "name": "Dragonrider",
+      "tree": "fighter",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "ranger",
+      "original": "Ranger",
+      "name": "Ranger",
+      "tree": "ranger",
+      "tier": 1,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "archer",
+      "original": "Archer",
+      "name": "Archer",
+      "tree": "ranger",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "drifter",
+      "original": "Drifter",
+      "name": "Hunter",
+      "tree": "ranger",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "strider",
+      "original": "Strider",
+      "name": "Scout",
+      "tree": "ranger",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "witch-hunter",
+      "original": "Witch Hunter",
+      "name": "Mage Hunter",
+      "tree": "ranger",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "sniper",
+      "original": "Sniper",
+      "name": "Marksman",
+      "tree": "ranger",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "outlaw",
+      "original": "Outlaw",
+      "name": "Bounty Hunter",
+      "tree": "ranger",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "blade-dancer",
+      "original": "Blade Dancer",
+      "name": "Bladedancer",
+      "tree": "ranger",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "green-knight",
+      "original": "Green Knight",
+      "name": "Spellbane",
+      "tree": "ranger",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "rogue",
+      "original": "Rogue",
+      "name": "Rogue",
+      "tree": "rogue",
+      "tier": 1,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "stalker",
+      "original": "Stalker",
+      "name": "Shadowblade",
+      "tree": "rogue",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "thief",
+      "original": "Thief",
+      "name": "Thief",
+      "tree": "rogue",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "duelist",
+      "original": "Duelist",
+      "name": "Duelist",
+      "tree": "rogue",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "raider",
+      "original": "Raider",
+      "name": "Brigand",
+      "tree": "rogue",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "assassin",
+      "original": "Assassin",
+      "name": "Assassin",
+      "tree": "rogue",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "trickster",
+      "original": "Trickster",
+      "name": "Master Thief",
+      "tree": "rogue",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "gladiator",
+      "original": "Gladiator",
+      "name": "Swashbuckler",
+      "tree": "rogue",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "slayer",
+      "original": "Slayer",
+      "name": "Slayer",
+      "tree": "rogue",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "mage",
+      "original": "Mage",
+      "name": "Wizard",
+      "tree": "wizard",
+      "tier": 1,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "arcanist",
+      "original": "Arcanist",
+      "name": "Evoker",
+      "tree": "wizard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "battlemage",
+      "original": "Battlemage",
+      "name": "Battlemage",
+      "tree": "wizard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "conjurer",
+      "original": "Conjurer",
+      "name": "Conjurer",
+      "tree": "wizard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "magician",
+      "original": "Magician",
+      "name": "Enchanter",
+      "tree": "wizard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "wizard",
+      "original": "Wizard",
+      "name": "Archmage",
+      "tree": "wizard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "aegis",
+      "original": "Aegis",
+      "name": "Abjurer",
+      "tree": "wizard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "pyromancer",
+      "original": "Pyromancer",
+      "name": "Pyromancer",
+      "tree": "wizard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "illusionist",
+      "original": "Illusionist",
+      "name": "Illusionist",
+      "tree": "wizard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "cleric",
+      "original": "Cleric",
+      "name": "Cleric",
+      "tree": "cleric",
+      "tier": 1,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "inquisitor",
+      "original": "Inquisitor",
+      "name": "War Priest",
+      "tree": "cleric",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "guardian",
+      "original": "Guardian",
+      "name": "Templar",
+      "tree": "cleric",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "priest",
+      "original": "Priest",
+      "name": "Priest",
+      "tree": "cleric",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "acolyte",
+      "original": "Acolyte",
+      "name": "Mystic Priest",
+      "tree": "cleric",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "crusader",
+      "original": "Crusader",
+      "name": "Crusader",
+      "tree": "cleric",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "paladin",
+      "original": "Paladin",
+      "name": "Paladin",
+      "tree": "cleric",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "prophet",
+      "original": "Prophet",
+      "name": "High Priest",
+      "tree": "cleric",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "phantom",
+      "original": "Phantom",
+      "name": "Hierophant",
+      "tree": "cleric",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "adept",
+      "original": "Adept",
+      "name": "Bard",
+      "tree": "bard",
+      "tier": 1,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "gale",
+      "original": "Gale",
+      "name": "Sword Dancer",
+      "tree": "bard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "blaze",
+      "original": "Blaze",
+      "name": "Flame Singer",
+      "tree": "bard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "surge",
+      "original": "Surge",
+      "name": "Storm Singer",
+      "tree": "bard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "reverie",
+      "original": "Reverie",
+      "name": "War Chanter",
+      "tree": "bard",
+      "tier": 2,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "windrunner",
+      "original": "Windrunner",
+      "name": "Blade Virtuoso",
+      "tree": "bard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "firelord",
+      "original": "Firelord",
+      "name": "Phoenix Bard",
+      "tree": "bard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "thunderlord",
+      "original": "Thunderlord",
+      "name": "Stormcaller",
+      "tree": "bard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    },
+    {
+      "id": "astral-seeker",
+      "original": "Astral Seeker",
+      "name": "Battle Skald",
+      "tree": "bard",
+      "tier": 3,
+      "stats": null,
+      "skills": null
+    }
+  ],
+  "weaponPaths": [
+    "power",
+    "finesse",
+    "focus",
+    "balance"
+  ],
+  "damageTypes": [
+    "slashing",
+    "cleaving",
+    "piercing",
+    "bludgeoning",
+    "projectile",
+    "force",
+    "fire",
+    "lightning",
+    "radiant"
+  ],
+  "armor": [
+    "plate",
+    "mail",
+    "leather",
+    "robes"
+  ],
+  "abilities": {
+    "fighter": "Shove",
+    "ranger": "Guide",
+    "rogue": "Disarm",
+    "wizard": "Dimension Step",
+    "cleric": "Cure Wounds",
+    "bard": "Enthralling Melody"
+  },
+  "extensions": {
+    "bonds": false,
+    "terrainMagic": false
+  },
+  "sources": [
+    "https://darkdeity.wiki.gg/wiki/Category:Classes",
+    "https://darkdeity.wiki.gg/wiki/Advanced_Stats",
+    "https://darkdeity.wiki.gg/wiki/Hit_Rate",
+    "https://darkdeity.wiki.gg/wiki/Abilities",
+    "https://darkdeity.wiki.gg/wiki/Weapons",
+    "https://darkdeity.wiki.gg/wiki/Advantage_System"
+  ]
+}
