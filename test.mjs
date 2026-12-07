@@ -121,3 +121,15 @@ guide.skills=['stand-together','foresters-blessing'];guide.x=recipient.x;guide.y
 assert(b.useAbility(guideState,guide,recipient));assert.equal(recipient.guideDef,1.4);assert.equal(recipient.guideFor,1.4);
 b.enemyPhase(guideState,()=>.99);assert.equal(recipient.guideDef,1);assert.equal(recipient.guideFor,1);
 console.log('Ranger passive regression tests passed');
+
+const rogueState=b.createBattle(), rogue=rogueState.units.find(u=>u.id==='q'), victim=rogueState.units.find(u=>u.id==='e1');
+Object.assign(rogue,{x:6,y:3});Object.assign(victim,{x:7,y:3});
+const normalRogue=b.forecast(rogue,victim,0,rogueState);
+assert(b.forecast({...rogue,skills:['ambush','annihilation']},victim,0,rogueState).damage>=normalRogue.damage);
+const execute=b.forecast({...rogue,skills:['cruel-efficiency']},{...victim,hp:1},0,rogueState);
+assert.equal(execute.hit,100);assert.equal(execute.crit,0);
+assert.equal(b.effectiveDefense(rogueState,{...rogue,skills:['dexterous-style']}),rogue.def+.2*rogue.dex);
+rogue.skills=['nimble-fingers','sleight-of-hand'];rogue.x=2;rogue.y=3;
+assert(b.abilityPreview(rogueState,rogue,victim));
+assert(b.useAbility(rogueState,rogue,victim));assert(victim.disarmed);
+console.log('Rogue passive regression tests passed');
