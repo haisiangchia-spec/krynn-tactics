@@ -19,22 +19,30 @@ export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.
 export const canAttack=(a,b,path=a.path)=>{const w=classWeapon(a,path);return a.hp>0&&b.hp>0&&a.team!==b.team&&distance(a,b)>=w.minRange&&distance(a,b)<=w.range;};
 export const has=(u,id)=>u.skills?.includes(id)??false;
 const neighbors=(s,u)=>(s?.units??[]).filter(v=>v.id!==u.id&&v.team===u.team&&v.hp>0&&distance(v,u)===1);
-export function effectiveDefense(s,u){const n=neighbors(s,u);return u.def*(1+.2*n.filter(v=>has(v,'bastion')).length)+n.filter(v=>has(v,'bulwark')).reduce((sum,v)=>sum+.2*v.def,0);}
+export function effectiveDefense(s,u){const n=neighbors(s,u);return u.def*(u.guideDef??1)*(1+.2*n.filter(v=>has(v,'bastion')).length)+n.filter(v=>has(v,'bulwark')).reduce((sum,v)=>sum+.2*v.def,0);}
 export function forecast(a,b,path=a.path,s=null){a=applyClass(a,path);b=applyClass(b,b.path);
- const w=weaponFor(a,path),v=weaponFor(b),speed=a.spd-w.weight,other=b.spd-v.weight;
+ const w=weaponFor(a,path),v=weaponFor(b),speed=a.spd-w.weight*(has(a,'weightless')?.5:1),other=b.spd-v.weight*(has(b,'weightless')?.5:1);
  const n=neighbors(s,a),ad=has(a,'hulking')?.15*effectiveDefense(s,a):0,bd=has(b,'hulking')?.15*effectiveDefense(s,b):0;
+ const adjacent=(s?.units??[]).filter(u=>u.id!==a.id&&u.hp>0&&distance(u,a)===1).length;
+ const mage=b.magical||Array.isArray(b.classProfile?.type);
  let {offense,defense}=attackStats(a,b,a.magical);
  if(a.magical&&has(a,'fireheart'))offense=a.str+5;
  if(!a.magical){defense=effectiveDefense(s,b);if(has(a,'savage'))defense*=.5;}
+ if(a.magical)defense*=b.guideFor??1;
+ if(has(a,'hit-and-run')&&adjacent===1)defense*=.5;
  let power=offense+w.power+ad;
  if(has(a,'might'))power+=2.5*speed;
  power*=1+(has(a,'chivalry')?.09*n.length:0)+(has(a,'bloodlust')?.75*(1-a.hp/a.maxHP):0)+.1*n.filter(v=>has(v,'towering')).length;
- const adv=matrix[a.type][['plate','mail','leather','robes'].indexOf(b.armor)],avoid=dodge(other,b.dex,b.level)+bd;
- const crit=.7*a.lck+w.crit+ad+(has(a,'deft')?2.5*(a.tilesMoved||0):0)+(has(a,'precision')?.2*(dodge(speed,a.dex,a.level)+ad):0);
- return {damage:masteryDamage(power,defense,a.mas,adv),hit:clamp(accuracy(a.dex,w.hit,a.level)+ad-avoid,0,100),crit:clamp(crit,0,100),count:!has(a,'might')&&doubles(speed,other)?2:1,adv,extraChance:has(a,'mayhem')?clamp(100*(1-b.hp/b.maxHP),0,100):0};}
-export function resolve(s,a,b,path=a.path,rng=Math.random){if(!s.units.includes(a)||!s.units.includes(b)||!Number.isInteger(path)||path<0||path>3||!canAttack(a,b,path)||a.done||a.team!==(s.phase==='player'?'ally':'enemy')||outcome(s))return false;Object.assign(a,applyClass(a,path));const f=forecast(a,b,path,s),g=canAttack(b,a)?forecast(b,a,b.path,s):null;function strike(x,y,z){if(!x.hp||!y.hp)return;if((rng()+rng())*50>=z.hit){s.log.push(x.name+' missed.');return}const crit=rng()*100<z.crit,n=crit?criticalDamage(z.damage):z.damage;y.hp=Math.max(0,y.hp-n);s.log.push(x.name+' → '+y.name+': '+n+(crit?' critical':'')+' damage.');}strike(a,b,f);if(g)strike(b,a,g);if(f.count===2)strike(a,b,f);if(g?.count===2)strike(b,a,g);if(f.extraChance&&a.hp&&b.hp&&rng()*100<f.extraChance)strike(a,b,f);if(g?.extraChance&&a.hp&&b.hp&&rng()*100<g.extraChance)strike(b,a,g);a.done=true;return true;}
+ if(has(a,'silencing-shot')&&mage)power*=1.5;
+ if(has(a,'dancers-grace'))power*=1+Math.min(.30,.02*(a.dodges||0));
+ const adv=matrix[a.type][['plate','mail','leather','robes'].indexOf(b.armor)],avoid=dodge(b.spd-v.weight,b.dex,b.level)+bd;
+ const crit=.7*a.lck+w.crit+ad+(has(a,'specialist')?7.5*n.length:0)+(has(a,'outcast')&&adjacent<=1?30:0)+(has(a,'deft')?2.5*(a.tilesMoved||0):0)+(has(a,'precision')?.2*(dodge(speed,a.dex,a.level)+ad):0);
+ const acc=accuracy(a.dex*(has(a,'deadeye')?1.25:1),w.hit,a.level)+ad;
+ const damage=masteryDamage(power,defense,a.mas,adv)+(has(a,'magebane')&&mage?Math.round(b.mag*.5):0);
+ return {damage,hit:has(a,'bladestorm')&&a.hp/a.maxHP<.4?100:clamp(acc*(has(a,'preparation')&&!a.tilesMoved?1.35:1)-avoid,0,100),critMultiplier:2+.5*Number(has(a,'ruthless'))+.5*Number(has(a,'brutality')),followMultiplier:has(a,'relentless')?1.25:1,crit:clamp(crit,0,100),count:!has(a,'might')&&doubles(speed,other)?2:1,adv,extraChance:has(a,'mayhem')?clamp(100*(1-b.hp/b.maxHP),0,100):0};}
+export function resolve(s,a,b,path=a.path,rng=Math.random){if(!s.units.includes(a)||!s.units.includes(b)||!Number.isInteger(path)||path<0||path>3||!canAttack(a,b,path)||a.done||a.team!==(s.phase==='player'?'ally':'enemy')||outcome(s))return false;Object.assign(a,applyClass(a,path));const f=forecast(a,b,path,s),g=canAttack(b,a)?forecast(b,a,b.path,s):null;function strike(x,y,z,follow=false){if(!x.hp||!y.hp)return;if((rng()+rng())*50>=z.hit){if(has(y,'dancers-grace'))y.dodges=Math.min(15,(y.dodges||0)+1);s.log.push(x.name+' missed.');return}const crit=rng()*100<z.crit,n=Math.round(z.damage*(crit?z.critMultiplier:1)*(follow?z.followMultiplier:1));y.hp=Math.max(0,y.hp-n);s.log.push(x.name+' → '+y.name+': '+n+(crit?' critical':'')+' damage.');}strike(a,b,f);if(g)strike(b,a,g);if(f.count===2)strike(a,b,f,true);if(g?.count===2)strike(b,a,g,true);if(f.extraChance&&a.hp&&b.hp&&rng()*100<f.extraChance)strike(a,b,f);if(g?.extraChance&&a.hp&&b.hp&&rng()*100<g.extraChance)strike(b,a,g);a.done=true;return true;}
 export function outcome(s){return !s.units.some(u=>u.team==='enemy'&&u.hp>0)?'Victory':!s.units.some(u=>u.team==='ally'&&u.hp>0)?'Defeat':null;}
-export function enemyPhase(s,rng=Math.random){s.phase='enemy';for(const e of s.units.filter(u=>u.team==='enemy'&&u.hp>0)){e.done=false;const allies=s.units.filter(u=>u.team==='ally'&&u.hp>0);if(!allies.length)break;const choices=[...reachable(s,e)].map(k=>{const [x,y]=k.split(',').map(Number);const p={...e,x,y};const targets=allies.filter(a=>canAttack(p,a));return {x,y,target:targets.sort((a,b)=>a.hp-b.hp)[0],score:Math.min(...allies.map(a=>Math.max(0,distance(p,a)-e.range,(e.minRange??e.range)-distance(p,a))))};}).sort((a,b)=>Number(!!b.target)-Number(!!a.target)||a.score-b.score);const c=choices[0];if(c){e.tilesMoved=distance(e,c);e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng);}e.done=true;}for(const u of s.units){if(u.team==='enemy'){u.bound=false;u.disarmed=false;u.haste=0;}else{u.done=false;u.tilesMoved=0;u.haste=0;u.bound=false;u.disarmed=false;}}s.turn++;s.phase='player';}
+export function enemyPhase(s,rng=Math.random){s.phase='enemy';for(const e of s.units.filter(u=>u.team==='enemy'&&u.hp>0)){e.done=false;const allies=s.units.filter(u=>u.team==='ally'&&u.hp>0);if(!allies.length)break;const choices=[...reachable(s,e)].map(k=>{const [x,y]=k.split(',').map(Number);const p={...e,x,y};const targets=allies.filter(a=>canAttack(p,a));return {x,y,target:targets.sort((a,b)=>a.hp-b.hp)[0],score:Math.min(...allies.map(a=>Math.max(0,distance(p,a)-e.range,(e.minRange??e.range)-distance(p,a))))};}).sort((a,b)=>Number(!!b.target)-Number(!!a.target)||a.score-b.score);const c=choices[0];if(c){e.tilesMoved=distance(e,c);e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng);}e.done=true;}for(const u of s.units){if(u.team==='enemy'){u.bound=false;u.disarmed=false;u.haste=0;u.guideDef=1;u.guideFor=1;}else{u.done=false;u.tilesMoved=0;u.haste=0;u.guideDef=1;u.guideFor=1;u.bound=false;u.disarmed=false;}}s.turn++;s.phase='player';}
 
 export const abilities={fighter:{name:'Shove',description:'Push an adjacent unit one tile away.'},ranger:{name:'Guide',description:'Grant an adjacent ally +1 movement this turn.'},rogue:{name:'Disarm',description:'Suppress an adjacent enemy’s weapon stats through its next phase.'},wizard:{name:'Dimension Step',description:'Move an adjacent ally to your opposite side.'},cleric:{name:'Cure Wounds',description:'Restore HP to an adjacent ally.'},bard:{name:'Enthralling Melody',description:'Prevent an adjacent enemy moving during its next phase.'}};
 export const abilityKey=u=>u.tree||u.name.toLowerCase();
@@ -49,7 +57,7 @@ export function abilityPreview(s,a,b){
   if(x<0||y<0||x>=W||y>=H||terrain(x,y)==='water'||at(s,x,y))return null;
   return {key,x,y,text:'Move '+b.name+' to tile '+(x+1)+', '+(y+1)};
  }
- if(key==='ranger'&&ally&&!b.done)return {key,text:'+1 movement'};
+ if(key==='ranger'&&ally)return {key,text:'+1 movement'+(has(a,'stand-together')?', +40% DEF':'')+(has(a,'foresters-blessing')?', +40% FOR':'')};
  if(key==='rogue'&&!ally)return {key,text:'Weapon stats suppressed'};
  if(key==='bard'&&!ally)return {key,text:'Movement reduced to zero'};
  if(key==='cleric'&&ally&&b.hp<b.maxHP){const heal=Math.min(b.maxHP-b.hp,Math.max(0,Math.floor(a.mag+.2*b.for)));return {key,heal,text:'Restore '+heal+' HP'};}
@@ -57,6 +65,6 @@ export function abilityPreview(s,a,b){
 }
 export function useAbility(s,a,b){
  const p=abilityPreview(s,a,b);if(!p)return false;
- switch(p.key){case 'fighter':case 'wizard':b.x=p.x;b.y=p.y;break;case 'ranger':b.haste=1;break;case 'rogue':b.disarmed=true;break;case 'bard':b.bound=true;break;case 'cleric':b.hp+=p.heal;break;}
+ switch(p.key){case 'fighter':case 'wizard':b.x=p.x;b.y=p.y;break;case 'ranger':b.haste=1;if(has(a,'stand-together'))b.guideDef=(b.guideDef??1)*1.4;if(has(a,'foresters-blessing'))b.guideFor=(b.guideFor??1)*1.4;break;case 'rogue':b.disarmed=true;break;case 'bard':b.bound=true;break;case 'cleric':b.hp+=p.heal;break;}
  a.done=true;s.log.push(a.name+' used '+abilities[p.key].name+' on '+b.name+' — '+p.text+'.');return true;
 }
