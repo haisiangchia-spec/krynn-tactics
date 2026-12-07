@@ -12,9 +12,35 @@ export function createBattle(){
  for(const u of state.units){const key=u.team==='ally'?u.name.toLowerCase():({e2:'ranger',e3:'wizard'}[u.id]);if(profiles[key])Object.assign(u,profiles[key]);}return state;
 }
 export const at=(s,x,y)=>s.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
-export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b,t=terrain(a,b),o=at(s,a,b),n=c+(t==='forest'?2:1);if(a<0||b<0||a>=W||b>=H||t==='water'||o&&o.team!==u.team||n>u.mov||n>=(costs.get(k)??Infinity))continue;costs.set(k,n);q.push([a,b,n]);}}return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);const o=at(s,x,y);return !o||o===u}));}
+export const movement=u=>u.bound?0:u.mov+(u.haste||0);
+export const weaponFor=(u,path=u.path)=>u.disarmed?{power:0,hit:0,crit:0,weight:0}:weapons[path];
+export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b,t=terrain(a,b),o=at(s,a,b),n=c+(t==='forest'?2:1);if(a<0||b<0||a>=W||b>=H||t==='water'||o&&o.team!==u.team||n>movement(u)||n>=(costs.get(k)??Infinity))continue;costs.set(k,n);q.push([a,b,n]);}}return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);const o=at(s,x,y);return !o||o===u}));}
 export const canAttack=(a,b)=>a.hp>0&&b.hp>0&&a.team!==b.team&&distance(a,b)>=(a.minRange??a.range)&&distance(a,b)<=a.range;
-export function forecast(a,b,path=a.path){const w=weapons[path],v=weapons[b.path],speed=a.spd-w.weight,other=b.spd-v.weight,{offense,defense}=attackStats(a,b,a.magical),adv=matrix[a.type][['plate','mail','leather','robes'].indexOf(b.armor)];return {damage:Math.max(0,Math.floor((offense+w.power)*(1+adv/100)-defense)),hit:clamp(accuracy(a.dex,w.hit,a.level)-dodge(other,b.dex,b.level),0,100),crit:clamp(.7*a.lck+w.crit,0,100),count:doubles(speed,other)?2:1,adv};}
+export function forecast(a,b,path=a.path){const w=weaponFor(a,path),v=weaponFor(b),speed=a.spd-w.weight,other=b.spd-v.weight,{offense,defense}=attackStats(a,b,a.magical),adv=matrix[a.type][['plate','mail','leather','robes'].indexOf(b.armor)];return {damage:Math.max(0,Math.floor((offense+w.power)*(1+adv/100)-defense)),hit:clamp(accuracy(a.dex,w.hit,a.level)-dodge(other,b.dex,b.level),0,100),crit:clamp(.7*a.lck+w.crit,0,100),count:doubles(speed,other)?2:1,adv};}
 export function resolve(s,a,b,path=a.path,rng=Math.random){if(!canAttack(a,b)||a.done)return false;a.path=path;const f=forecast(a,b),g=canAttack(b,a)?forecast(b,a):null;function strike(x,y,z){if(!x.hp||!y.hp)return;if(rng()*100>=z.hit){s.log.push(x.name+' missed.');return}const crit=rng()*100<z.crit,n=crit?criticalDamage(z.damage):z.damage;y.hp=Math.max(0,y.hp-n);s.log.push(x.name+' → '+y.name+': '+n+(crit?' critical':'')+' damage.');}strike(a,b,f);if(g)strike(b,a,g);if(f.count===2)strike(a,b,f);if(g?.count===2)strike(b,a,g);a.done=true;return true;}
 export function outcome(s){return !s.units.some(u=>u.team==='enemy'&&u.hp>0)?'Victory':!s.units.some(u=>u.team==='ally'&&u.hp>0)?'Defeat':null;}
-export function enemyPhase(s,rng=Math.random){s.phase='enemy';for(const e of s.units.filter(u=>u.team==='enemy'&&u.hp>0)){e.done=false;const allies=s.units.filter(u=>u.team==='ally'&&u.hp>0);if(!allies.length)break;const choices=[...reachable(s,e)].map(k=>{const [x,y]=k.split(',').map(Number);const p={...e,x,y};const targets=allies.filter(a=>canAttack(p,a));return {x,y,target:targets.sort((a,b)=>a.hp-b.hp)[0],score:Math.min(...allies.map(a=>Math.max(0,distance(p,a)-e.range,(e.minRange??e.range)-distance(p,a))))};}).sort((a,b)=>Number(!!b.target)-Number(!!a.target)||a.score-b.score);const c=choices[0];if(c){e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng);}e.done=true;}s.turn++;s.phase='player';for(const u of s.units.filter(u=>u.team==='ally'))u.done=false;}
+export function enemyPhase(s,rng=Math.random){s.phase='enemy';for(const e of s.units.filter(u=>u.team==='enemy'&&u.hp>0)){e.done=false;const allies=s.units.filter(u=>u.team==='ally'&&u.hp>0);if(!allies.length)break;const choices=[...reachable(s,e)].map(k=>{const [x,y]=k.split(',').map(Number);const p={...e,x,y};const targets=allies.filter(a=>canAttack(p,a));return {x,y,target:targets.sort((a,b)=>a.hp-b.hp)[0],score:Math.min(...allies.map(a=>Math.max(0,distance(p,a)-e.range,(e.minRange??e.range)-distance(p,a))))};}).sort((a,b)=>Number(!!b.target)-Number(!!a.target)||a.score-b.score);const c=choices[0];if(c){e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng);}e.done=true;}for(const u of s.units){if(u.team==='enemy'){u.bound=false;u.disarmed=false;u.haste=0;}else{u.done=false;u.haste=0;u.bound=false;u.disarmed=false;}}s.turn++;s.phase='player';}
+
+export const abilities={fighter:{name:'Shove',description:'Push an adjacent unit one tile away.'},ranger:{name:'Guide',description:'Grant an adjacent ally +1 movement this turn.'},rogue:{name:'Disarm',description:'Suppress an adjacent enemy’s weapon stats through its next phase.'},wizard:{name:'Dimension Step',description:'Move an adjacent ally to your opposite side.'},cleric:{name:'Cure Wounds',description:'Restore HP to an adjacent ally.'},bard:{name:'Enthralling Melody',description:'Prevent an adjacent enemy moving during its next phase.'}};
+export const abilityKey=u=>u.tree||u.name.toLowerCase();
+export function abilityPreview(s,a,b){
+ if(!a||!b||!s.units.includes(a)||!s.units.includes(b)||a.done||a.hp<=0||b.hp<=0||distance(a,b)!==1)return null;
+ const key=abilityKey(a),ally=a.team===b.team;
+ if(!abilities[key])return null;
+ if(key==='fighter'||key==='wizard'){
+  if(key==='wizard'&&!ally)return null;
+  const x=key==='fighter'?2*b.x-a.x:2*a.x-b.x,y=key==='fighter'?2*b.y-a.y:2*a.y-b.y;
+  if(x<0||y<0||x>=W||y>=H||terrain(x,y)==='water'||at(s,x,y))return null;
+  return {key,x,y,text:'Move '+b.name+' to tile '+(x+1)+', '+(y+1)};
+ }
+ if(key==='ranger'&&ally&&!b.done)return {key,text:'+1 movement'};
+ if(key==='rogue'&&!ally)return {key,text:'Weapon stats suppressed'};
+ if(key==='bard'&&!ally)return {key,text:'Movement reduced to zero'};
+ if(key==='cleric'&&ally&&b.hp<b.maxHP){const heal=Math.min(b.maxHP-b.hp,Math.max(0,Math.floor(a.mag+.2*b.for)));return {key,heal,text:'Restore '+heal+' HP'};}
+ return null;
+}
+export function useAbility(s,a,b){
+ const p=abilityPreview(s,a,b);if(!p)return false;
+ switch(p.key){case 'fighter':case 'wizard':b.x=p.x;b.y=p.y;break;case 'ranger':b.haste=(b.haste||0)+1;break;case 'rogue':b.disarmed=true;break;case 'bard':b.bound=true;break;case 'cleric':b.hp+=p.heal;break;}
+ a.done=true;s.log.push(a.name+' used '+abilities[p.key].name+' on '+b.name+' — '+p.text+'.');return true;
+}
