@@ -82,3 +82,12 @@ assert(weaponData.upgradeWeapon(fighter,0,tokens));
 assert(!weaponData.upgradeWeapon(fighter,0,tokens));
 assert.equal(weaponData.referenceWeapon(fresh.units.find(u=>u.id==='q'),0),null);
 console.log('Weapon reference and upgrade tests passed');
+
+assert.equal(r.masteryDamage(20,10,0,30),13);
+assert.equal(r.masteryDamage(20,10,0,-10),9);
+assert(r.masteryDamage(20,10,30,30)>r.masteryDamage(20,10,0,30));
+assert.equal(r.masteryDamage(1,30,0,0),0);
+assert.equal(Object.values(weaponData.tables).flat(2).filter(Boolean).length,197);
+assert.deepEqual(weaponData.tables.lightning[2][4],[4,19,0,4]);
+const phaseTest=b.createBattle();const a=phaseTest.units[0],enemy=phaseTest.units.find(u=>u.team==='enemy');a.x=6;a.y=3;phaseTest.phase='enemy';assert(!b.resolve(phaseTest,a,enemy,0,()=>0));phaseTest.phase='player';assert(!b.resolve(phaseTest,a,enemy,4,()=>0));
+console.log('Mastery and phase legality tests passed');
