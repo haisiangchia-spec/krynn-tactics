@@ -13,7 +13,7 @@ export function promotionOptions(unit,classes){
 export function promote(unit,id,classes){
  const c=promotionOptions(unit,classes).find(c=>c.id===id);
  if(!c)throw Error("Illegal promotion");
- return {...unit,tier:c.tier,classId:c.id,history:[...(unit.history||[]),c.id]};
+ return {...unit,tier:c.tier,classId:c.id,history:[...(unit.history||[]),c.id],className:c.name,classProfile:c.stats,skills:[...new Set([...(unit.skills||[]),...(c.skills||[]).map(s=>s.id)])]};
 }
 export const attackStats=(attacker,defender,magical)=>({offense:magical?attacker.mag:attacker.str,defense:magical?defender.for:defender.def});
 
@@ -23,4 +23,33 @@ export function masteryDamage(power,defense,mastery,advantage){
  const shifted=mastery*defense/30;
  const multiplier=(1+advantage/100)*(1+.004*mastery);
  return Math.max(0,Math.round((power-defense+shifted)*multiplier-shifted));
+}
+
+export function classWeapon(unit,path=unit.path??3){
+ const p=unit.classProfile;
+ const family=Array.isArray(p?.family)?p.family[path]:p?.family;
+ const type=Array.isArray(p?.type)?p.type[path]:p?.type??unit.type;
+ const magical=['force','fire','lightning','radiant'].includes(type);
+ // Promoted ranges are provisional until individual class audit.
+ const minRange=p?.minRange??(p?.family?(family==='bow'||type==='projectile'?2:1):unit.minRange??1);
+ const range=p?.range??(p?.family?(magical||type==='projectile'?2:1):unit.range??1);
+ return {family,type,magical,minRange,range};
+}
+export function applyClass(unit,path=unit.path??3){
+ const w=classWeapon(unit,path),p=unit.classProfile;
+ return {...unit,path,type:w.type,magical:w.magical,minRange:w.minRange,range:w.range,weaponFamily:w.family??unit.weaponFamily,armor:p?.armor??unit.armor,mov:p?.mov??unit.mov,growth:p?.growth??unit.growth};
+}
+export const growthKeys=['maxHP','str','mag','def','for','dex','mas','spd','lck'];
+export function gainLevel(unit,rng=Math.random){
+ const growth=unit.classProfile?.growth??unit.growth;
+ if(!growth||growth.length!==9)throw Error('Missing class growth data');
+ if((unit.tier===1&&unit.level>=10)||(unit.tier===2&&unit.level>=30))throw Error('Promotion required');
+ const next={...unit,level:unit.level+1};
+ for(const [i,k] of growthKeys.entries()){
+  const total=Math.max(0,growth[i]+(unit.personalGrowth?.[i]??0));
+  const gain=Math.floor(total/100)+(rng()*100<total%100?1:0);
+  next[k]=(unit[k]??0)+gain;
+  if(k==='maxHP')next.hp=Math.min(next.maxHP,(unit.hp??0)+gain);
+ }
+ return next;
 }
