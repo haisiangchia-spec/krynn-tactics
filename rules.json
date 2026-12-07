@@ -378,7 +378,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "specialist",
+          "description": "Adjacent allies increase critical chance by 7.5 points each"
+        },
+        {
+          "id": "deadeye",
+          "description": "Dexterity accuracy contribution increased by 25%"
+        }
+      ]
     },
     {
       "id": "drifter",
@@ -393,7 +402,7 @@
         "mov": 6,
         "growth": [
           45,
-          15,
+          40,
           0,
           30,
           25,
@@ -405,7 +414,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "ruthless",
+          "description": "Critical damage modifier +50%"
+        },
+        {
+          "id": "outcast",
+          "description": "Critical chance +30 points when at most one adjacent unit"
+        }
+      ]
     },
     {
       "id": "strider",
@@ -432,7 +450,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "relentless",
+          "description": "Second attack deals increased damage"
+        },
+        {
+          "id": "weightless",
+          "description": "Half weapon weight for true speed"
+        }
+      ]
     },
     {
       "id": "witch-hunter",
@@ -446,8 +473,8 @@
         "armor": "mail",
         "mov": 7,
         "growth": [
+          50,
           35,
-          30,
           0,
           45,
           45,
@@ -459,7 +486,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "stand-together",
+          "description": "Guide grants 40% defence"
+        },
+        {
+          "id": "silencing-shot",
+          "description": "Power +50% against magical and hybrid classes"
+        }
+      ]
     },
     {
       "id": "sniper",
@@ -486,7 +522,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "from-three",
+          "description": "Maximum attack range +1"
+        },
+        {
+          "id": "preparation",
+          "description": "Accuracy +35% when stationary"
+        }
+      ]
     },
     {
       "id": "outlaw",
@@ -501,7 +546,7 @@
         "mov": 6,
         "growth": [
           45,
-          25,
+          40,
           0,
           30,
           25,
@@ -513,7 +558,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "brutality",
+          "description": "Critical damage modifier +50%"
+        },
+        {
+          "id": "hit-and-run",
+          "description": "Ignore half armour when adjacent to one unit"
+        }
+      ]
     },
     {
       "id": "blade-dancer",
@@ -540,7 +594,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "dancers-grace",
+          "description": "Each dodge grants 2% power, capped at 30%"
+        },
+        {
+          "id": "bladestorm",
+          "description": "Guaranteed hit below 40% HP"
+        }
+      ]
     },
     {
       "id": "green-knight",
@@ -554,7 +617,7 @@
         "armor": "plate",
         "mov": 8,
         "growth": [
-          35,
+          50,
           30,
           0,
           45,
@@ -567,7 +630,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "foresters-blessing",
+          "description": "Guide grants 40% fortitude"
+        },
+        {
+          "id": "magebane",
+          "description": "Add half enemy mage Magic to damage"
+        }
+      ]
     },
     {
       "id": "rogue",
@@ -1597,7 +1669,8 @@
     "https://w.atwiki.jp/dark_deity/pages/16.html",
     "https://mgn.gg/dark-deity-game-manual-player-guide-and-more",
     "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree",
-    "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree"
+    "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/warrior-tree",
+    "https://tacticsgames.org/dark-deity/rangers/"
   ],
   "growthOrder": [
     "hp",
