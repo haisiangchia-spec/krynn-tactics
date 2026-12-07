@@ -35,7 +35,7 @@ export function classWeapon(unit,path=unit.path??3){
  // Promoted ranges are provisional until individual class audit.
  const minRange=p?.minRange??(p?.family?(family==='bow'||type==='projectile'?2:1):unit.minRange??1);
  const range=p?.range??(p?.family?(magical||type==='projectile'?2:1):unit.range??1);
- return {family,type,magical,minRange,range};
+ return {family,type,magical,minRange,range:range+(unit.skills?.includes('from-three')&&type==='projectile'&&range===2?1:0)};
 }
 export function applyClass(unit,path=unit.path??3){
  const w=classWeapon(unit,path),p=unit.classProfile;
