@@ -13,7 +13,9 @@ export function promotionOptions(unit,classes){
 export function promote(unit,id,classes){
  const c=promotionOptions(unit,classes).find(c=>c.id===id);
  if(!c)throw Error("Illegal promotion");
- return {...unit,tier:c.tier,classId:c.id,history:[...(unit.history||[]),c.id],className:c.name,classProfile:c.stats,skills:[...new Set([...(unit.skills||[]),...(c.skills||[]).map(s=>s.id)])]};
+ const next={...unit,tier:c.tier,classId:c.id,history:[...(unit.history||[]),c.id],className:c.name,classProfile:c.stats,skills:[...new Set([...(unit.skills||[]),...(c.skills||[]).map(s=>s.id)])]};
+ if(next.skills.includes('sturdy')&&!unit.skills?.includes('sturdy')&&Number.isFinite(unit.maxHP)){next.maxHP=Math.round(unit.maxHP*1.35);next.hp=Math.min(next.maxHP,(unit.hp??unit.maxHP)+next.maxHP-unit.maxHP);}
+ return applyClass(next);
 }
 export const attackStats=(attacker,defender,magical)=>({offense:magical?attacker.mag:attacker.str,defense:magical?defender.for:defender.def});
 
