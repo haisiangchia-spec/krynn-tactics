@@ -66,3 +66,19 @@ for(const [id,targetTeam] of [['f','enemy'],['r','ally'],['q','enemy'],['w','all
  assert(!v.bound&&!v.disarmed&&!v.haste);
 }
 console.log('Six innate ability tests passed');
+
+const weaponData=await import('./weapons.mjs');
+const fresh=b.createBattle(), fighter=fresh.units[0];
+assert.deepEqual(weaponData.referenceWeapon(fighter,0),{power:5,hit:1,crit:0,weight:4});
+assert.equal(weaponData.tables.sword.flat().length,32);
+assert.equal(weaponData.tables.axe.flat().length,32);
+const tokens=[2,1,0,0];
+assert(weaponData.upgradeWeapon(fighter,0,tokens));
+assert.equal(b.weaponFor(fighter,0).power,6);
+assert(weaponData.upgradeWeapon(fighter,0,tokens));
+assert.equal(b.weaponFor(fighter,0).power,8);
+assert.equal(tokens[0],0);
+assert(weaponData.upgradeWeapon(fighter,0,tokens));
+assert(!weaponData.upgradeWeapon(fighter,0,tokens));
+assert.equal(weaponData.referenceWeapon(fresh.units.find(u=>u.id==='q'),0),null);
+console.log('Weapon reference and upgrade tests passed');
