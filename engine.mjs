@@ -5,7 +5,11 @@ export const accuracy=(dex,weaponAccuracy,level)=>Math.ceil(115+(dex*1.25+weapon
 export const dodge=(trueSpeed,dex,level)=>Math.ceil(40+(trueSpeed*1.5+dex*.5)*5*Math.max(.25,(50-level)/50));
 export const doubles=(speed,enemySpeed)=>speed-enemySpeed>=5;
 export const criticalDamage=damage=>damage*2;
-export const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+export const anchorDistance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+export const footprintSize=u=>u.size===2?2:1;
+export function footprint(u,x=u.x,y=u.y){const n=footprintSize(u);return Array.from({length:n*n},(_,i)=>({x:x+i%n,y:y+Math.floor(i/n)}));}
+export function distance(a,b){const na=footprintSize(a),nb=footprintSize(b);return Math.max(0,a.x-b.x-nb+1,b.x-a.x-na+1)+Math.max(0,a.y-b.y-nb+1,b.y-a.y-na+1);}
+
 export const inRange=(a,b,min,max)=>distance(a,b)>=min&&distance(a,b)<=max;
 export function promotionOptions(unit,classes){
  const tier=unit.tier===1&&unit.level>=10?2:unit.tier===2&&unit.level>=30?3:0;
