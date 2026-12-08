@@ -850,3 +850,20 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(b.outcome(s),'Victory');const next=prep.nextPreparation(p);assert(next.army.some(u=>u.id===join.id));assert(!next.army.some(u=>u.id==='arrival-aid'));
  console.log('Scheduled allied arrivals, duplicate prevention and permanent versus temporary roster persistence passed');
 }
+
+{
+ const obj=await import('./objectives.mjs');
+ const s=b.createBattle(),enemies=s.units.filter(u=>u.team==='enemy');
+ s.objective={kind:'timed-rout',turns:9};s.completedTurns=8;assert.equal(b.outcome(s),null);
+ s.completedTurns=9;assert.equal(b.outcome(s),'Defeat');
+ s.completedTurns=8;for(const u of enemies)u.hp=0;assert.equal(b.outcome(s),'Victory');
+ s.objective={kind:'defend',turns:7};s.completedTurns=6;assert.equal(b.outcome(s),null);s.completedTurns=7;assert.equal(b.outcome(s),'Victory');
+ const p=b.createBattle(),e=p.units.filter(u=>u.team==='enemy');p.objective={kind:'protect-assets',ids:e.map(u=>u.id)};
+ e[0].size=2;p.protectedAssets=[{name:'Aqueduct',hp:10,maxHP:10,mode:'occupying',damagePerEnemy:2,tiles:[{x:e[0].x,y:e[0].y},{x:e[0].x+1,y:e[0].y}],attackerIds:[e[0].id]}];
+ p.completedTurns=1;obj.tickProtectedAssets(p);assert.equal(p.protectedAssets[0].hp,8);
+ obj.tickProtectedAssets(p);assert.equal(p.protectedAssets[0].hp,8);
+ p.protectedAssets[0].mode='surviving';p.completedTurns=2;obj.tickProtectedAssets(p);assert.equal(p.protectedAssets[0].hp,6);
+ e[0].hp=0;p.completedTurns=3;obj.tickProtectedAssets(p);assert.equal(p.protectedAssets[0].hp,6);
+ p.protectedAssets[0].hp=0;assert.equal(b.outcome(p),'Defeat');
+ console.log('Timed objectives and protected asset pressure, footprint deduplication and round idempotence passed');
+}
