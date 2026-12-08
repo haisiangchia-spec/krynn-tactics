@@ -329,3 +329,8 @@ console.log('Verified armor matchup fixtures, mastery formula examples and level
  assert(!prep.setLinearLevels(p,false));for(const e of s.units.filter(u=>u.team==='enemy'))e.hp=0;assert.equal(prep.nextPreparation(p).state.linearLevels,true);
  console.log('Linear growth and both mid-battle promotion milestones passed');
 }
+
+{
+const d=await import('./difficulty.mjs'),pers=await import('./personal.mjs');const p=prep.createPreparation(rules.classes);assert(d.setModifier(p,'enemy',150));assert(d.setModifier(p,'xp',125));assert(d.setModifier(p,'gold',80));assert(!d.setModifier(p,'enemy',201));assert(!d.setModifier(p,'xp',NaN));const u=prep.roster(p)[0];assert(pers.applyBaseTemplate(u));assert.equal(u.maxHP,28);assert.equal(u.str,8);assert.equal(u.personalSkill,'irving');assert(!pers.applyBaseTemplate(u));const e=p.state.units.find(v=>v.team==='enemy'),hp=e.maxHP;assert(prep.launch(p));assert.equal(e.maxHP,Math.round(hp*1.5));assert(!d.setModifier(p,'gold',100));for(const v of p.state.units.filter(v=>v.team==='enemy'))v.hp=0;const next=prep.nextPreparation(p);assert.equal(next.gold,5800);assert.equal(next.state.difficulty.enemy,150);assert.equal(next.state.difficulty.xp,125);
+console.log('Custom difficulty and original level-one template tests passed');
+}
