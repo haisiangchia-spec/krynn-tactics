@@ -2,7 +2,7 @@ import {deathThroe,tickDraconianHazards} from './draconians.mjs';
 import {syncSharedHealth} from './encounters.mjs';
 import {runEvents} from './events.mjs';
 import {collectDrop,awardReward} from './rewards.mjs';
-import {defaultTerrain,terrainAt,movementCost,width,height} from './terrain.mjs';
+import {defaultTerrain,terrainAt,movementCost,width,height,flightEnabled,traversalCost} from './terrain.mjs';
 import {active,objectiveOutcome,spawnReinforcements} from './objectives.mjs';
 import {settings} from './difficulty.mjs';
 import {personal,personalStats,personalCap} from './personal.mjs';
@@ -24,7 +24,7 @@ export function createBattle(){
 export const at=(s,x,y)=>s.units.find(u=>active(u)&&u.x===x&&u.y===y);
 export const movement=(u,s)=>u.bound?0:u.mov+Number(personal(u,'samara'))+(u.haste||0)+(has(u,'zealous-rush')&&(s?.units??[]).some(v=>v.team===u.team&&active(v)&&v.hp/v.maxHP<.2&&u.bondedIds?.includes(v.id))?3:0);
 export const weaponFor=(u,path=u.path)=>(u.disarmed||u.petrifiedWeapon)?{power:0,hit:0,crit:0,weight:0}:referenceWeapon(u,path)||weapons[path];
-export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b,o=at(s,a,b),cost=movementCost(s,a,b),n=c+cost;if(!Number.isFinite(cost)||o&&o.team!==u.team&&!has(u,'ethereal')||n>movement(u,s)||n>=(costs.get(k)??Infinity))continue;costs.set(k,n);q.push([a,b,n]);}}return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);const o=at(s,x,y);return !o||o===u}));}
+export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b,o=at(s,a,b),cost=traversalCost(s,u,a,b),n=c+cost;if(!Number.isFinite(cost)||o&&o.team!==u.team&&!has(u,'ethereal')&&!flightEnabled(s,u)||n>movement(u,s)||n>=(costs.get(k)??Infinity))continue;costs.set(k,n);q.push([a,b,n]);}}return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);const o=at(s,x,y);return (!o||o===u)&&Number.isFinite(movementCost(s,x,y))}));}
 export const canAttack=(a,b,path=a.path)=>{const w=classWeapon(a,path);return active(a)&&active(b)&&((a.team==='ally'&&b.team==='enemy')||(a.team==='enemy'&&b.team==='ally'))&&distance(a,b)>=w.minRange&&distance(a,b)<=w.range;};
 export const has=(u,id)=>u.skills?.includes(id)??false;
 const neighbors=(s,u)=>(s?.units??[]).filter(v=>v.id!==u.id&&v.team===u.team&&active(v)&&distance(v,u)===1);
