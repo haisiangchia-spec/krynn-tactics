@@ -105,6 +105,9 @@ export function enemyPhase(s,rng=Math.random,record=null){s.phase='enemy';activa
 
 export const abilities={fighter:{name:'Shove',description:'Push an adjacent unit one tile away.'},ranger:{name:'Guide',description:'Grant an adjacent ally +1 movement this turn.'},rogue:{name:'Disarm',description:'Suppress an adjacent enemy’s weapon stats through its next phase.'},wizard:{name:'Dimension Step',description:'Move an adjacent ally to your opposite side.'},cleric:{name:'Cure Wounds',description:'Restore HP to an adjacent ally.'},bard:{name:'Enthralling Melody',description:'Prevent an adjacent enemy moving during its next phase.'}};
 export const abilityKey=u=>u.tree||u.name.toLowerCase();
+// Base formula: https://darkdeity.wiki.gg/wiki/Healing
+// Apply the same personal/aspect stat transforms as combat. Rounding and stacking remain provisional.
+export function healingAmount(u){const a=aspectStats(personalStats(u));return Math.max(0,Math.floor((a.mag+.2*a.for+.5*a.level)*(equipped(a,'ellis')?1.5:1)*(1+.1*(a.divinePurpose||0))*(has(a,'resonance')?1.25:1)));}
 export function abilityPreview(s,a,b){
  if(!a||!b||!s.units.includes(a)||!s.units.includes(b)||a.team!==(s.phase==='player'?'ally':'enemy')||a.done||!active(a)||!active(b)||(distance(a,b)<1||distance(a,b)>1+(abilityKey(a)==='fighter'?Number(has(a,'shove'))+Number(has(a,'vigor')):abilityKey(a)==='rogue'?2*(Number(has(a,'nimble-fingers'))+Number(has(a,'sleight-of-hand'))):abilityKey(a)==='wizard'?Number(has(a,'beam-me-up'))+Number(has(a,'projection')):abilityKey(a)==='cleric'?Number(has(a,'righteous-horizon'))+Number(has(a,'light-of-shaliz')):abilityKey(a)==='bard'?2*Number(has(a,'fettering-winds')):0)))return null;
  const key=abilityKey(a),ally=a.team===b.team;
@@ -119,7 +122,7 @@ export function abilityPreview(s,a,b){
  if(key==='ranger'&&ally)return {key,text:'+1 movement'+(has(a,'stand-together')?', +40% DEF':'')+(has(a,'foresters-blessing')?', +40% FOR':'')};
  if(key==='rogue'&&!ally)return {key,text:'Weapon stats suppressed'};
  if(key==='bard'&&!ally)return {key,text:'Movement reduced to zero'};
- if(key==='cleric'&&ally&&b.hp<b.maxHP){const total=Math.max(0,Math.floor((a.mag+.2*a.for+.5*a.level)*(equipped(a,'ellis')?1.5:1)*(1+.1*(a.divinePurpose||0))*(has(a,'resonance')?1.25:1)));const installments=has(a,'resonance')?[Math.ceil(total/3),Math.ceil((total-Math.ceil(total/3))/2),Math.floor((total-Math.ceil(total/3))/2)]:[total];const heal=Math.min(b.maxHP-b.hp,Math.round(installments[0]*wardMultiplier(s,b)));return {key,heal,installments,text:'Restore '+heal+' HP'+(installments.length>1?' now; '+(total-installments[0])+' over next two turns':'')};}
+ if(key==='cleric'&&ally&&b.hp<b.maxHP){const total=healingAmount(a);const installments=has(a,'resonance')?[Math.ceil(total/3),Math.ceil((total-Math.ceil(total/3))/2),Math.floor((total-Math.ceil(total/3))/2)]:[total];const heal=Math.min(b.maxHP-b.hp,Math.round(installments[0]*wardMultiplier(s,b)));return {key,heal,installments,text:'Restore '+heal+' HP'+(installments.length>1?' now; '+(total-installments[0])+' over next two turns':'')};}
  return null;
 }
 export function useAbility(s,a,b,rng=Math.random){
