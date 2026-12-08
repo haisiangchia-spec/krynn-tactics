@@ -471,3 +471,27 @@ console.log('Custom difficulty and original level-one template tests passed');
  const heal=b.createBattle(),cleric=heal.units.find(v=>v.id==='c'),patient=heal.units.find(v=>v.id==='f');Object.assign(cleric,{x:2,y:3,personalSkill:'maren',hp:5,maxHP:100,mag:20});Object.assign(patient,{x:3,y:3,hp:5,maxHP:100});const h=b.abilityPreview(heal,cleric,patient).heal;assert(b.useAbility(heal,cleric,patient));assert.equal(cleric.hp,5+Math.round(.4*h));
  console.log('Personal stat transforms, support auras, accuracy bonuses and healing effects passed');
 }
+
+{
+ function fixture(skill=null){
+  const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),d=s.units.find(u=>u.id==='e2');
+  Object.assign(a,{x:3,y:3,str:40,dex:300,spd:10,lck:0,mas:0,skills:[],hp:20,maxHP:100,path:0,personalSkill:skill});
+  Object.assign(d,{x:4,y:3,hp:200,maxHP:200,def:10,spd:60,dex:0,skills:[],path:0});
+  s.units=[a,d];s.progression=false;return {s,a,d};
+ }
+ function strike(f,rng){const q=[];assert(b.resolve(f.s,f.a,f.d,0,rng,e=>q.push(e)));return q[0].events[0];}
+ const base=strike(fixture(),()=>.99).damage;
+ for(const [roll,multiplier] of [[.19,1.2],[.20,1]]){
+  let i=0;assert.equal(strike(fixture('sophia'),()=>[.5,.5,.99,roll][i++]??.99).damage,Math.round(base*multiplier));
+ }
+ const sara=fixture('sara');strike(sara,()=>.99);assert.equal(sara.d.aspectMarkedUntil,sara.s.turn);
+ assert.equal(b.forecast(sara.a,sara.d,0,sara.s).damage,Math.round(base*1.1));sara.s.turn++;assert.equal(b.forecast(sara.a,sara.d,0,sara.s).damage,base);
+ const aurima=fixture('aurima');aurima.d.hp=1;strike(aurima,()=>.99);assert.equal(aurima.a.personalCrits,3);
+ const p=prep.createPreparation(rules.classes),u=prep.roster(p)[0];u.personalSkill='aurima';u.personalCrits=3;assert(prep.launch(p));for(const e of p.state.units.filter(v=>v.team==='enemy'))e.hp=0;const next=prep.nextPreparation(p);const v=prep.roster(next)[0];assert.equal(v.personalCrits,3);assert(prep.train(next,v,rules.classes,()=>.99));assert.equal(v.personalCrits,0);
+ const iris=fixture('iris');iris.a.lck=150;assert.equal(strike(iris,()=>0).kind,'critical');assert.equal(iris.a.hp,30);
+ const noCrit=fixture('iris');strike(noCrit,()=>.99);assert.equal(noCrit.a.hp,20);
+ const maeve=fixture('maeve');maeve.d.hp=1;strike(maeve,()=>.99);assert.equal(maeve.a.personalDodgeTurn,maeve.s.turn);
+ const attacker={...maeve.d,hp:100,level:30,dex:20,spd:15};const defender={...maeve.a,level:30,dex:20,spd:15};const normal=b.forecast(attacker,{...defender,personalDodgeTurn:0},0,maeve.s).hit;
+ assert.equal(b.forecast(attacker,defender,0,maeve.s).hit,Math.max(0,normal-30));maeve.s.turn++;assert.equal(b.forecast(attacker,defender,0,maeve.s).hit,normal);
+ console.log('Personal combat procs, mark expiry, critical healing and kill bonus persistence passed');
+}
