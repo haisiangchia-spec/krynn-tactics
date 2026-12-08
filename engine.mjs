@@ -49,7 +49,7 @@ export function gainLevel(unit,rng=Math.random){
  const next={...unit,level:unit.level+1};
  for(const [i,k] of growthKeys.entries()){
   const total=Math.max(0,growth[i]+(unit.personalGrowth?.[i]??0));
-  const gain=Math.floor(total/100)+(rng()*100<total%100?1:0);
+  const gain=(k==='maxHP'?1:0)+Math.floor(total/100)+(rng()*100<total%100?1:0);
   next[k]=(unit[k]??0)+gain;
   if(k==='maxHP')next.hp=Math.min(next.maxHP,(unit.hp??0)+gain);
  }
