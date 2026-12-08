@@ -515,3 +515,10 @@ console.log('Custom difficulty and original level-one template tests passed');
 }
 
 assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double Axe+1
+
+{
+ const s=b.createBattle(),u=s.units.find(v=>v.id==='q');
+ Object.assign(u,{classProfile:rules.classes.find(c=>c.id==='trickster').stats});
+ for(let p=0;p<4;p++){assert.equal(r.classWeapon(u,p).minRange,1);assert.equal(r.classWeapon(u,p).range,2);for(const dist of [1,2,3])assert.equal(b.canAttack(u,{...u,id:'target',team:'enemy',x:u.x+dist},p),dist<=2);}
+ console.log('Trickster adjacent and ranged attack regression passed');
+}
