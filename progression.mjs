@@ -1,3 +1,4 @@
+import {syncPersonalHP} from './personal.mjs';
 import {settings} from './difficulty.mjs';
 import {gainLevel,growthKeys,clamp,promote,promotionOptions} from './engine.mjs';
 // Patch 1.5 notes document steep level-difference scaling, not exact coefficients.
@@ -16,8 +17,17 @@ export function advanceLevels(s,u,rng=Math.random){
 
 }
 export const needsPromotion=u=>(u.tier===1&&u.level>=10)||(u.tier===2&&u.level>=30);
-// Exact type-to-stat correspondence is unresolved; record injury without inventing a penalty.
-export function recordWound(s,u,damageType){if(!s.progression||u.team!=='ally')return;u.wounds??=[];u.wounds.push({damageType,chapter:s.chapter??1,stat:null});s.log.push(u.name+' received a Grave Wound ('+damageType+').');}
+// Accepted discrepancy: see FIDELITY.md.
+export const woundStats=Object.freeze({slashing:'str',cleaving:'def',piercing:'maxHP',bludgeoning:'dex',projectile:'spd',force:'mas',fire:'for',lightning:'mag',radiant:'lck'});
+export const woundLabel=w=>w.damageType+' · '+(w.stat?(w.stat==='maxHP'?'Max HP':w.stat.toUpperCase())+' −'+(w.loss??0):'recorded (no penalty)')+' · Chapter '+w.chapter;
+export function recordWound(s,u,damageType){
+ if(!s.progression||u.team!=='ally')return;
+ const stat=woundStats[damageType]??null, before=stat?u[stat]:null;
+ const loss=Number.isFinite(before)?Math.max(0,Math.min(before-(stat==='maxHP'?1:0),Math.max(1,Math.round(before*.1)))):0;
+ if(stat&&loss){u[stat]-=loss;if(stat==='maxHP')u.hp=Math.min(u.hp,u.maxHP);syncPersonalHP(u);}
+ const wound={damageType,chapter:s.chapter??1,stat,loss};u.wounds??=[];u.wounds.push(wound);
+ s.log.push(u.name+' received a Grave Wound: '+woundLabel(wound)+'.');
+}
 
 export const pendingPromotions=s=>s.units.filter(u=>u.team==='ally'&&u.hp>0&&!u.escaped&&needsPromotion(u));
 export function promoteInBattle(s,u,id,classes,rng=Math.random){if(!pendingPromotions(s).includes(u)||!promotionOptions(u,classes).some(c=>c.id===id))return false;Object.assign(u,promote(u,id,classes));s.log.push(u.name+' promoted to '+u.className+'.');advanceLevels(s,u,rng);return true;}
