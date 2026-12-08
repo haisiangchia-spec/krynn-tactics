@@ -301,3 +301,17 @@ console.log('Objective variants, escape legality and scheduled reinforcement tes
  const rp=prep.createPreparation(rules.classes);assert(enc.selectEncounter(rp,'rescue'));const rs=prep.launch(rp),recruiter=rs.units.find(u=>u.id==='f'),npc=rs.units.find(u=>u.team==='neutral');Object.assign(recruiter,{x:npc.x-1,y:npc.y});assert(rec.recruit(rp,recruiter,npc.id));assert.equal(rp.army.length,7);assert(!rec.recruit(rp,recruiter,npc.id));assert.equal(npc.team,'ally');assert(npc.done);rs.turn=5;for(const e of rs.units.filter(u=>u.team==='enemy'))e.hp=0;assert.equal(rw.speedReward(rs),400);const next=prep.nextPreparation(rp);assert.equal(next.army.length,7);assert.equal(next.gold,6400);assert.equal(new Set(next.army.map(u=>u.x+','+u.y)).size,7);assert(next.army.some(u=>u.id===npc.id));
  console.log('Scripted events, linked bosses, interception, recruitment and speed rewards passed');
 }
+
+{
+const eng=await import('./engine.mjs'),xp=await import('./progression.mjs');
+// Original wiki table, transposed from armor rows; independent expected fixtures.
+const types=['bludgeoning','piercing','slashing','cleaving','projectile','force','fire','radiant','lightning'];
+const expected=[[35,-10,-5,20,-5,35,-5,20,-5],[15,40,-10,-5,20,15,-10,-5,20],[-10,-5,30,-10,30,-30,30,-10,30],[-5,10,20,30,-10,-5,20,30,-10]];
+for(const [i,armor] of eng.armorTypes.entries())for(const [j,type] of types.entries())assert.equal(eng.armorAdvantage(type,armor),expected[i][j]);
+assert.throws(()=>eng.armorAdvantage('invalid','plate'));
+assert.equal(eng.masteryDamage(30,10,30,30),34);
+assert.equal(eng.masteryDamage(30,10,30,-10),20);
+for(const kind of ['combat','kill','utility'])for(let d=-12;d<12;d++){const a={level:20},v={level:20+d};assert(xp.xpFor(a,v,kind)<=xp.xpFor(a,{level:v.level+1},kind));assert(xp.xpFor(a,v,kind)>=1&&xp.xpFor(a,v,kind)<=100);}
+assert.equal(xp.xpFor({level:20},{level:17},'kill'),4);assert.equal(xp.xpFor({level:20},{level:20},'kill'),35);
+console.log('Verified armor matchup fixtures, mastery formula examples and level-based XP tests passed');
+}
