@@ -199,3 +199,15 @@ const pp=prep.createPreparation(rules.classes),pu=prep.roster(pp)[0],pv=pp.state
 prog.recordWound(pp.state,pu,'fire');assert.equal(pu.wounds[0].damageType,'fire');
 const benched=prep.roster(pp)[1];benched.deployed=false;assert(prep.launch(pp));pu.hp=0;for(const e of pp.state.units.filter(u=>u.team==='enemy'))e.hp=0;const np=prep.nextPreparation(pp);assert.equal(prep.roster(np).length,6);assert.equal(prep.roster(np)[0].hp,pu.maxHP);assert.equal(prep.roster(np)[0].wounds.length,1);assert.equal(np.tokens[0],14);assert.equal(np.state.chapter,2);
 console.log('XP and post-battle persistence tests passed');
+
+const relics=await import('./aspects.mjs');
+assert.equal(relics.aspects.length,40);assert.equal(relics.aspects.filter(a=>a.status==='pending').length,6);
+const rp=prep.createPreparation(rules.classes),ru=prep.roster(rp)[0],rv=prep.roster(rp)[1];
+assert(relics.equipAspect(rp,ru,'innileth'));assert(!relics.equipAspect(rp,rv,'innileth'));
+const swapped=relics.aspectStats(ru);assert.equal(swapped.str,ru.def);assert.equal(swapped.def,ru.str);
+assert(relics.equipAspect(rp,ru,null));assert(relics.equipAspect(rp,rv,'innileth'));
+assert(!relics.equipAspect(rp,ru,'ancara'));assert.equal(relics.resistance({aspect:'aethe'},'fire'),.6);assert.equal(relics.resistance({aspect:'aethe'},'force'),1);
+assert.equal(relics.aspectDamage({aspect:'cassara'},()=>0),1.5);assert.equal(relics.aspectDamage({aspect:'cassara'},()=>.99),1);
+const re=rp.state.units.find(u=>u.team==='enemy');for(const aspect of relics.aspects.filter(a=>a.status!=='pending')){const f=b.forecast({...ru,aspect:aspect.id},re,0,rp.state);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),aspect.id);}
+assert.equal(b.forecast({...ru,aspect:'manos'},re,0,rp.state).hit,50);
+console.log('Aspect registry, equipment exclusivity and combat forecast tests passed');
