@@ -995,3 +995,12 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  }
  console.log(count+' ordered encounter transitions (including reselection) tested against fresh setup');
 }
+
+{
+ const prep=await import('./preparation.mjs'),camp=await import('./campaign.mjs'),save=await import('./save.mjs');
+ const p=prep.createCampaign(rules.classes);assert.equal(p.army.length,4);assert.equal(p.state.campaignChapter,1);assert(p.army.every(u=>u.personalSkill));assert(!prep.train(p,p.army[0],rules.classes));
+ const s=prep.launch(p);assert(s);for(const u of s.units.filter(u=>u.team==='enemy'))u.hp=0;
+ const q=prep.nextPreparation(p);assert(q);assert.equal(q.state.campaignChapter,2);assert.equal(q.army.length,6);assert(q.gold>p.gold);assert.equal(save.decodeSave(save.encodeSave(q)).state.campaignChapter,2);
+ const u=structuredClone(q.campaignTemplates[0]);camp.developUnit(u,32,rules.classes,['knight','champion']);assert.equal(u.level,32);assert.equal(u.tier,3);assert.equal(u.classId,'champion');assert(u.maxHP>q.campaignTemplates[0].maxHP);
+ console.log('Campaign entry, first transition, checkpoint and deterministic promotion passed');
+}
