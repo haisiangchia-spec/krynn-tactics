@@ -5,6 +5,7 @@ export function matches(s,t){
  const u=s.units.find(v=>v.id===t.id);
  switch(t.kind){
  case 'turn':return s.turn>=t.turn;
+ case 'destroyed':return !!u&&u.structure&&u.hp===0;
  case 'defeated':return !!u&&u.hp===0;
  case 'hp-below':return !!u&&u.hp/u.maxHP<=t.ratio;
  case 'opened':return !!s.objects?.some(o=>o.id===t.id&&o.opened);
