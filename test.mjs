@@ -837,3 +837,16 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert(enc.selectEncounter(p,'deployment'));const s=prep.launch(p);assert(s);assert.equal(s.units.filter(u=>u.team==='ally').length,4);assert.equal(p.army.length,6);
  console.log('Deployment cap, fixed positions, split zones, mandatory units and roster persistence passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),obj=await import('./objectives.mjs'),terrain=await import('./terrain.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'arrivals'));const s=prep.launch(p);assert(s);
+ const valid=(x,y)=>Number.isFinite(terrain.movementCost(s,x,y));
+ s.turn=1;obj.spawnReinforcements(s,valid);assert(!s.units.some(u=>u.scriptedArrival));
+ s.turn=2;obj.spawnReinforcements(s,valid);const join=s.units.find(u=>u.id==='arrival-mage');assert(join&&join.team==='ally'&&!join.done);
+ obj.spawnReinforcements(s,valid);assert.equal(s.units.filter(u=>u.id===join.id).length,1);
+ s.turn=3;obj.spawnReinforcements(s,valid);assert(s.units.some(u=>u.id==='arrival-aid'));
+ for(const e of s.units.filter(u=>u.team==='enemy'))e.hp=0;
+ assert.equal(b.outcome(s),'Victory');const next=prep.nextPreparation(p);assert(next.army.some(u=>u.id===join.id));assert(!next.army.some(u=>u.id==='arrival-aid'));
+ console.log('Scheduled allied arrivals, duplicate prevention and permanent versus temporary roster persistence passed');
+}
