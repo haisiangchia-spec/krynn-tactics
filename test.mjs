@@ -369,7 +369,7 @@ console.log('Custom difficulty and original level-one template tests passed');
  // attackers from a ranged target so counterattacks cannot obscure outcomes.
  function fixture(skills=[],extra={}){
   const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),d=s.units.find(u=>u.id==='e2');
-  Object.assign(a,{x:3,y:3,str:30,dex:60,spd:10,lck:0,mas:0,skills,hp:20,maxHP:100,path:0,...extra});
+  Object.assign(a,{x:3,y:3,str:30,dex:300,spd:10,lck:0,mas:0,skills,hp:20,maxHP:100,path:0,...extra});
   Object.assign(d,{x:4,y:3,hp:200,maxHP:200,def:10,spd:60,dex:0,skills:[],path:0});
   s.units=[a,d];s.progression=false;return {s,a,d};
  }
