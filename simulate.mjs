@@ -112,4 +112,10 @@ assert.equal(victories+defeats+timeouts,120);
  }
  const total=report.reduce((a,r)=>({battles:a.battles+r.battles,victories:a.victories+r.victories,defeats:a.defeats+r.defeats,timeouts:a.timeouts+r.timeouts}),{battles:0,victories:0,defeats:0,timeouts:0});
  assert.equal(total.battles,224);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
+ // Coverage gates: do not silently lose an entire mechanic when the bot changes.
+ for(const key of ['fighter','ranger','rogue','wizard','cleric','bard'])assert(support.abilities[key]>0,'No simulated uses of '+key);
+ assert(support.items>0,'No simulated consumable uses');
+ assert.equal(support.recruits,16,'Rescue scenario failed to recruit');
+ assert.equal(total.timeouts,0,'Seeded scenarios stalled');
+
  console.log(JSON.stringify({expandedScenarios:total,support,byScenario:report},null,2));
