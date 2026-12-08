@@ -17,3 +17,10 @@ jobs:
         with:
           name: matched-balance-report
           path: balance-report.json
+
+      - run: node creature-balance.mjs > creature-balance-report.json
+      - run: node -e "console.log(JSON.stringify(require('./creature-balance-report.json').summary,null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creature-balance-report
+          path: creature-balance-report.json
