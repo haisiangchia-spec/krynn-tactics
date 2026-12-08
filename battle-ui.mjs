@@ -1,17 +1,20 @@
+import {playCombat} from './combat-view.mjs';
 import {mountPreparation} from './prep-ui.mjs';
 import {referenceWeapon} from './weapons.mjs';
 import {W,H,terrain,paths,weapons,createBattle,at,reachable,canAttack,forecast,resolve,outcome,enemyPhase,abilities,abilityKey,abilityPreview,useAbility,movement,weaponFor} from './battle.mjs';
 import {distance,classWeapon} from './engine.mjs';
 const el=id=>document.getElementById(id);
 let s=createBattle(),selected=null,origin=null,target=null,path=3,danger=false,inspect=null,mode='attack';
+let replaying=false;
+async function replay(queue){replaying=true;try{await playCombat(queue,el('combat-dialog'),{speed:Number(el('animation-speed').value)});}finally{replaying=false;render();}}
 const colors=['#a34a46','#397ba2','#477f4d','#a78b43'];
 function choose(u){mode='attack';selected=u;inspect=u;origin=null;target=null;path=u.path;render()}
-function cancel(){mode='attack';if(origin&&selected){Object.assign(selected,origin)}origin=null;target=null;selected=null;render()}
+function cancel(){if(replaying)return;mode='attack';if(origin&&selected){Object.assign(selected,origin)}origin=null;target=null;selected=null;render()}
 function move(x,y){if(!selected||selected.done||origin)return;origin={x:selected.x,y:selected.y,tilesMoved:selected.tilesMoved||0};selected.tilesMoved=distance(selected,{x,y});selected.x=x;selected.y=y;target=null;render()}
-function click(x,y){if(outcome(s))return;const u=at(s,x,y);if(mode==='ability'&&selected){if(abilityPreview(s,selected,u)){target=u;render();}return}if(selected&&!selected.done&&u&&canAttack(selected,u,path)){target=u;inspect=selected;render();return}if(origin){return}if(u?.team==='ally'&&!u.done){choose(u);return}if(selected&&!u&&reachable(s,selected).has(x+','+y)){move(x,y);return}if(u){inspect=u;render()}}
-function end(){mode='attack';if(origin)cancel();selected=null;target=null;inspect=null;enemyPhase(s);render()}
-function attack(){if(!target||!selected)return;if(resolve(s,selected,target,path)){origin=null;target=null;inspect=selected;selected=null;render()}}
-function wait(){mode='attack';if(!selected)return;selected.done=true;origin=null;target=null;inspect=selected;selected=null;render()}
+function click(x,y){if(replaying||outcome(s))return;const u=at(s,x,y);if(mode==='ability'&&selected){if(abilityPreview(s,selected,u)){target=u;render();}return}if(selected&&!selected.done&&u&&canAttack(selected,u,path)){target=u;inspect=selected;render();return}if(origin){return}if(u?.team==='ally'&&!u.done){choose(u);return}if(selected&&!u&&reachable(s,selected).has(x+','+y)){move(x,y);return}if(u){inspect=u;render()}}
+async function end(){if(replaying)return;mode='attack';if(origin)cancel();selected=null;target=null;inspect=null;const queue=[];enemyPhase(s,Math.random,e=>queue.push(e));await replay(queue)}
+async function attack(){if(replaying||!target||!selected)return;const queue=[];if(resolve(s,selected,target,path,Math.random,e=>queue.push(e))){origin=null;target=null;inspect=selected;selected=null;await replay(queue)}}
+function wait(){if(replaying)return;mode='attack';if(!selected)return;selected.done=true;origin=null;target=null;inspect=selected;selected=null;render()}
 function render(){
  const result=outcome(s);el('phase').textContent=result||('Player phase · Turn '+s.turn);el('end').disabled=!!result;el('cancel').disabled=!selected;
  const reach=selected&&!origin&&mode!=='ability'?reachable(s,selected):new Set(),threat=new Set(),attackTiles=new Set();
@@ -27,6 +30,6 @@ function render(){
  const f=el('forecast');f.innerHTML='<h2>Combat forecast</h2>';if(mode==='ability'&&selected){const ab=abilities[abilityKey(selected)],p=abilityPreview(s,selected,target);f.innerHTML='<h2>'+ab.name+'</h2><p>'+ab.description+'</p>';if(p){f.innerHTML+='<p>'+target.name+' · '+p.text+'</p>';const btn=document.createElement('button');btn.className='full';btn.textContent='Confirm ability';btn.onclick=()=>{if(useAbility(s,selected,target)){inspect=selected;origin=target=selected=null;mode='attack';render()}};f.append(btn)}else f.innerHTML+='<p>Select a highlighted target.</p>';}else if(selected&&target){const a={...selected,path},b=target,p=forecast(a,b,path,s),q=canAttack(b,a)?forecast(b,a,b.path,s):null;const row=(x,label,y)=>'<b>'+x+'</b><span>'+label+'</span><b>'+y+'</b>';f.innerHTML+='<div class="forecast">'+row(a.name,'VS',b.name)+row(a.hp,'HP',b.hp)+row(p.damage+(p.count===2?' ×2':''),'DMG',q?q.damage+(q.count===2?' ×2':''):'—')+row(p.hit+'%','HIT',q?q.hit+'%':'—')+row(p.crit+'%','CRIT',q?q.crit+'%':'—')+row(p.adv+'%','ADV',q?q.adv+'%':'—')+'</div>';const btn=document.createElement('button');btn.className='full';btn.textContent='Confirm attack';btn.onclick=attack;f.append(btn)}else f.innerHTML+='<p>Select an enemy in attack range to preview combat.</p>';
  el('hint').textContent=result?result+' — restart to replay.':mode==='ability'?'Select a green target, then confirm.':target?'Choose a weapon style and confirm attack.':origin?'Choose an enemy, wait, or undo movement.':selected?'Select a blue tile to move, or an enemy in range.':'Select an unused allied unit.';el('log').textContent=s.log.slice(-40).join('\n');el('log').style.whiteSpace='pre-line';el('danger').setAttribute('aria-pressed',String(danger));
 }
-el('cancel').onclick=cancel;el('end').onclick=end;el('reset').onclick=()=>startPrep();el('danger').onclick=()=>{danger=!danger;render()};document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel();if(selected&&mode==='attack'&&['q','e'].includes(e.key.toLowerCase())){path=(path+(e.key.toLowerCase()==='q'?3:1))%4;if(target&&!canAttack(selected,target,path))target=null;render()}});el('map').addEventListener('contextmenu',e=>{e.preventDefault();cancel()});startPrep();
+el('cancel').onclick=cancel;el('end').onclick=end;el('reset').onclick=()=>{if(!replaying)startPrep()};el('danger').onclick=()=>{danger=!danger;render()};document.addEventListener('keydown',e=>{if(replaying)return;if(e.key==='Escape')cancel();if(selected&&mode==='attack'&&['q','e'].includes(e.key.toLowerCase())){path=(path+(e.key.toLowerCase()==='q'?3:1))%4;if(target&&!canAttack(selected,target,path))target=null;render()}});el('map').addEventListener('contextmenu',e=>{e.preventDefault();cancel()});startPrep();
 
 function startPrep(){el('battle-screen').hidden=true;el('prep').hidden=false;el('phase').textContent='Army preparation';selected=origin=target=inspect=null;mode='attack';path=3;mountPreparation(el('prep'),next=>{s=next;el('prep').hidden=true;el('battle-screen').hidden=false;render();});}
