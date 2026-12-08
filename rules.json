@@ -733,7 +733,7 @@
       "skills": [
         {
           "id": "measured-strike",
-          "description": "Speed-based armour penetration; coefficient pending"
+          "description": "Bonus damage equal to Speed × target defence / 200 (rounded)"
         },
         {
           "id": "nimble-fingers",
@@ -809,7 +809,7 @@
         },
         {
           "id": "pillage",
-          "description": "3% chance of stat item on defeat; inventory integration pending"
+          "description": "3% chance to gain a random stat booster on defeating an enemy"
         }
       ]
     },
@@ -841,7 +841,7 @@
       "skills": [
         {
           "id": "relish-in-death",
-          "description": "50 critical points for one turn every second kill; source reports original bug"
+          "description": "50 critical points after every second kill until the end of the next turn"
         },
         {
           "id": "creed",
@@ -1019,7 +1019,7 @@
         },
         {
           "id": "sharpened-will",
-          "description": "Mastery increases accuracy; coefficient pending"
+          "description": "Accuracy gains half of Mastery"
         }
       ]
     },
@@ -1195,7 +1195,7 @@
       "skills": [
         {
           "id": "warded-armor",
-          "description": "Taking magic damage increases nearby allies healing received; magnitude pending"
+          "description": "Taking magical damage grants adjacent allies +25% healing received through the next player phase if triggered on enemy phase"
         },
         {
           "id": "shroud-of-the-eye",
@@ -1526,7 +1526,7 @@
         },
         {
           "id": "saviors-grace",
-          "description": "Heal grants three-turn healing ward; magnitude pending"
+          "description": "Heal grants a three-turn ward increasing healing received by 25%"
         }
       ]
     },
@@ -1733,7 +1733,7 @@
       "skills": [
         {
           "id": "eye-of-the-storm",
-          "description": "35% guaranteed hit and +25 critical points; alternate source 25%/+35"
+          "description": "35% chance of guaranteed hit and +25 critical points"
         },
         {
           "id": "fettering-winds",
