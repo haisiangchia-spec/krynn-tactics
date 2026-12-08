@@ -1,3 +1,4 @@
+import {syncPersonalHP} from './personal.mjs';
 // Reference-backed primitives; damage and weapon tables remain pending audit.
 export const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export const accuracy=(dex,weaponAccuracy,level)=>Math.ceil(115+(dex*1.25+weaponAccuracy)*5*Math.max(.3,(50-level)/50));
@@ -54,5 +55,5 @@ export function gainLevel(unit,rng=Math.random){
   if(k==='maxHP')next.hp=Math.min(next.maxHP,(unit.hp??0)+gain);
  }
  if(unit.personalSkill==='alden'){let gained=growthKeys.filter(k=>next[k]>unit[k]).length;const remaining=growthKeys.filter(k=>next[k]===unit[k]);while(gained<4&&remaining.length){const i=Math.min(remaining.length-1,Math.floor(rng()*remaining.length));next[remaining.splice(i,1)[0]]++;gained++;}}
- return next;
+ return syncPersonalHP(next);
 }
