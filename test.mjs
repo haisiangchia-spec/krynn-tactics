@@ -710,3 +710,12 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert(dragons.scheduleBreath(s,d,aim));d.hp=0;s.turn++;assert(!dragons.resolveBreath(s,d,hurt));assert.equal(a.hp,75);
  console.log('Dragon breath telegraph, friendly fire, footprint deduplication, cooldown and death cancellation passed');
 }
+
+{
+ const dr=await import('./dragons.mjs'),enc=await import('./encounters.mjs'),terrain=await import('./terrain.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'dragonrider'));const u=p.army[0],before=[u.level,u.maxHP,u.classId,...u.upgrades];assert(dr.mountDragon(p,u));assert.deepEqual([u.level,u.maxHP,u.classId,...u.upgrades],before);assert(terrain.landingLegal(p.state,u,u.x,u.y));assert(!dr.mountDragon(p,p.army[1]));assert(dr.dismount(u));assert(!u.size);
+ const s=b.createBattle(),a=s.units.find(v=>v.id==='f'),d=s.units.find(v=>v.id==='e1');s.units=[a,d];s.extensions={dragonFear:true,dragonlance:true};Object.assign(a,{x:3,y:3,for:20,classProfile:{family:'spear',type:'piercing'},dragonlance:'lesserFoot'});Object.assign(d,{x:4,y:3,dragon:'red'});
+ dr.applyDragonFear(s,()=>.9);assert(dr.frightened(s,a));assert.equal(dr.fearResistance(a),.5);s.turn++;a.fearless=true;dr.applyDragonFear(s,()=>.99);assert(!dr.frightened(s,a));a.fearless=false;dr.applyDragonFear(s,()=>0);assert(!dr.frightened(s,a));
+ assert.equal(dr.lanceMultiplier(s,a,d,0),1.25);a.dragonlance='greaterFoot';assert.equal(dr.lanceMultiplier(s,a,d,0),1.5);a.mountedDragon='silver';assert.equal(dr.lanceMultiplier(s,a,d,0),1);a.dragonlance='greaterMounted';assert.equal(dr.lanceMultiplier(s,a,d,0),1.75);delete d.dragon;assert.equal(dr.lanceMultiplier(s,a,d,0),1);d.dragon='red';a.classProfile.family='sword';assert.equal(dr.lanceMultiplier(s,a,d,0),1);
+ console.log('Dragon mount, fear immunity and resistance, and dragonlance eligibility tests passed');
+}
