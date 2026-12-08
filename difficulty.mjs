@@ -1,0 +1,19 @@
+// Original preset names; numerical values are sandbox approximations.
+export const difficulties={
+ mortal:{name:'Mortal',enemy:85,xp:125,gold:125},
+ hero:{name:'Hero',enemy:100,xp:100,gold:100},
+ deity:{name:'Deity',enemy:115,xp:75,gold:75}
+};
+export const settings=s=>s.difficulty??difficulties.hero;
+export function setDifficulty(p,id){
+ if(p.started||!Object.hasOwn(difficulties,id))return false;
+ const d=difficulties[id];p.state.difficulty={...d,id};return true;
+}
+export function scaleEnemies(s){
+ const rate=settings(s).enemy/100;
+ for(const u of s.units.filter(u=>u.team==='enemy')){
+ if(u.difficultyScaled)continue;
+ for(const k of ['maxHP','str','mag','def','for','dex','mas','spd','lck'])u[k]=Math.max(k==='maxHP'?1:0,Math.round(u[k]*rate));
+ u.hp=u.maxHP;u.difficultyScaled=true;
+ }
+}
