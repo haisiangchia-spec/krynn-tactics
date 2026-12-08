@@ -1654,7 +1654,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "storm-strike",
+          "description": "50% chance of 1.3x damage"
+        },
+        {
+          "id": "swiftwind",
+          "description": "15% chance of another attack"
+        }
+      ]
     },
     {
       "id": "blaze",
@@ -1681,7 +1690,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "heat-flash",
+          "description": "33% chance of 1.6x damage"
+        },
+        {
+          "id": "bonfire",
+          "description": "4% power per kill"
+        }
+      ]
     },
     {
       "id": "surge",
@@ -1708,7 +1726,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "eye-of-the-storm",
+          "description": "35% guaranteed hit and +25 critical points; alternate source 25%/+35"
+        },
+        {
+          "id": "fettering-winds",
+          "description": "Chain range +2"
+        }
+      ]
     },
     {
       "id": "reverie",
@@ -1735,7 +1762,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "dream-eater",
+          "description": "Heal 20% damage dealt"
+        },
+        {
+          "id": "dreamwalker",
+          "description": "Ignore 20% DEF/FOR"
+        }
+      ]
     },
     {
       "id": "windrunner",
@@ -1762,7 +1798,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "squall-strike",
+          "description": "50% chance of 1.3x damage"
+        },
+        {
+          "id": "tempest-strike",
+          "description": "50% chance of 1.3x damage"
+        }
+      ]
     },
     {
       "id": "firelord",
@@ -1789,7 +1834,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "unwavering-heat",
+          "description": "MAG gains 25% STR"
+        },
+        {
+          "id": "magnetic-flux",
+          "description": "33% chance of double damage"
+        }
+      ]
     },
     {
       "id": "thunderlord",
@@ -1816,7 +1870,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "ride-the-lightning",
+          "description": "50% chance of 60% bonus critical damage"
+        },
+        {
+          "id": "catalyst",
+          "description": "60% bonus critical damage against full HP targets"
+        }
+      ]
     },
     {
       "id": "astral-seeker",
@@ -1853,7 +1916,16 @@
         "growthSource": "2022 MGN (version comparison pending)",
         "rangeVerified": false
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "phase-shift",
+          "description": "Mixed hammer and arcane weapons"
+        },
+        {
+          "id": "cosmic-tides",
+          "description": "30% chance of 20% max HP recovery and 25% resistance bypass"
+        }
+      ]
     }
   ],
   "weaponPaths": [
@@ -1909,7 +1981,10 @@
     "https://tacticsgames.org/dark-deity/clerics/",
     "https://darkdeity.wiki.gg/wiki/Healing",
     "https://darkdeity.wiki.gg/wiki/Inquisitor",
-    "https://darkdeity.wiki.gg/wiki/Acolyte"
+    "https://darkdeity.wiki.gg/wiki/Acolyte",
+    "https://tacticsgames.org/dark-deity/adepts/",
+    "https://w.atwiki.jp/dark_deity/pages/17.html",
+    "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/adept-tree"
   ],
   "growthOrder": [
     "hp",
