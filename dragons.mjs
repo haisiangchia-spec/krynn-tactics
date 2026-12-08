@@ -1,0 +1,28 @@
+import {active} from './objectives.mjs';
+import {distance,footprint} from './engine.mjs';
+import {width,height} from './terrain.mjs';
+// Provisional extension values, not tabletop statistics.
+export const breathProfiles=Object.freeze({red:{name:'Fire Breath',type:'fire',range:3,radius:1,fraction:.25,cooldown:3},blue:{name:'Lightning Breath',type:'lightning',range:3,radius:1,fraction:.25,cooldown:3}});
+export function breathPreview(s,u,target){
+ const p=breathProfiles[u.dragon];
+ if(!s.extensions?.dragonBreath||!p||!active(u)||u.done||u.pendingBreath||s.turn<(u.breathReady??1)||!target||!Number.isInteger(target.x)||!Number.isInteger(target.y)||target.x<0||target.y<0||target.x>=width(s)||target.y>=height(s)||distance(u,target)>p.range||distance(u,target)<1)return null;
+ const tiles=[];for(let y=0;y<height(s);y++)for(let x=0;x<width(s);x++)if(distance({x,y},target)<=p.radius&&distance(u,{x,y})>0)tiles.push({x,y});
+ return {...p,tiles};
+}
+export function breathTargets(s,u,tiles){return s.units.filter(v=>v!==u&&active(v)&&footprint(v).some(t=>tiles.some(p=>p.x===t.x&&p.y===t.y)));}
+export function scheduleBreath(s,u,target){
+ const p=breathPreview(s,u,target);if(!p||u.team!==(s.phase==='player'?'ally':'enemy'))return false;
+ u.pendingBreath={tiles:p.tiles,due:s.turn+1,type:p.type,fraction:p.fraction,name:p.name};u.breathReady=s.turn+1+p.cooldown;u.done=true;s.log.push(u.name+' prepares '+p.name+' for next turn.');return true;
+}
+export function resolveBreath(s,u,damage){
+ const p=u.pendingBreath;if(!p||p.due>s.turn)return false;delete u.pendingBreath;if(!active(u))return false;
+ for(const v of breathTargets(s,u,p.tiles))damage(v,Math.max(1,Math.round(v.maxHP*p.fraction)),p.type,u);
+ u.done=true;s.log.push(u.name+' releases '+p.name+'.');return true;
+}
+export function chooseBreath(s,u){
+ let best=null;for(const v of s.units.filter(v=>active(v)&&v.team==='ally'))for(const tile of footprint(v)){
+ const p=breathPreview(s,u,tile);if(!p)continue;const targets=breathTargets(s,u,p.tiles),score=targets.reduce((n,t)=>n+(t.team==='ally'?1:-2),0);
+ if(score>=2&&(!best||score>best.score))best={...tile,score};
+ }return best;
+}
+export function breathWarnings(s,x,y){return s.units.filter(u=>active(u)&&u.pendingBreath?.tiles.some(t=>t.x===x&&t.y===y)).map(u=>({kind:'breath',label:u.name+' '+u.pendingBreath.name+' · turn '+u.pendingBreath.due}));}
