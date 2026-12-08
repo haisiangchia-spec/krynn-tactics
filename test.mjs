@@ -867,3 +867,14 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  p.protectedAssets[0].hp=0;assert.equal(b.outcome(p),'Defeat');
  console.log('Timed objectives and protected asset pressure, footprint deduplication and round idempotence passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),evt=await import('./events.mjs'),rw=await import('./rewards.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'relic'));const s=prep.launch(p),u=s.units.find(v=>v.team==='ally');
+ u.x=3;u.y=3;assert(rw.interact(s,u,'relic'));evt.runEvents(s);evt.runEvents(s);
+ assert.equal(s.environmentalHazards.length,1);assert.equal(s.objective.kind,'escape-one');
+ u.hp=2;s.completedTurns=1;evt.tickEnvironmentalHazards(s);assert.equal(u.hp,1);evt.tickEnvironmentalHazards(s);assert.equal(u.hp,1);
+ const q=prep.createPreparation(rules.classes);assert(enc.selectEncounter(q,'mirror'));const a=prep.roster(q)[0];a.str+=5;a.aspect='chamden';a.upgrades[0]=2;prep.roster(q)[1].deployed=false;
+ const m=prep.launch(q);assert(m);const v=m.units.find(u=>u.mirrorOf===a.id);assert(v);assert.equal(v.str,a.str);assert.equal(v.upgrades[0],2);assert(!v.aspect);assert.equal(m.units.filter(u=>u.team==='enemy').length,5);v.upgrades[0]=0;assert.equal(a.upgrades[0],2);
+ console.log('Relic trap activation, nonlethal hazard and final roster mirror tests passed');
+}
