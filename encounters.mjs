@@ -1,3 +1,4 @@
+import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
 export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'}};
@@ -14,7 +15,9 @@ export function selectEncounter(p,id){
  guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};guard.name='Sivak';guard.draconian='sivak';guard.flying=true;guard.maxHP=Math.round(guard.maxHP*.85);guard.hp=guard.maxHP;
  }else if(id==='dragon'){
  s.extensions={flight:true};s.objective={kind:'rout'};
- guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};Object.assign(guard,{name:'Dragon',size:2,flying:true,x:6,y:2,aiHome:{x:6,y:2}});
+ guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};Object.assign(guard,{name:'Dragon',size:2,flying:true});
+ const slots=Array.from({length:height(s)},(_,y)=>Array.from({length:width(s)},(_,i)=>({x:width(s)-1-i,y}))).flat().filter(t=>t.x>=Math.floor(width(s)/2)&&landingLegal(s,guard,t.x,t.y));
+ const spot=slots.sort((a,b)=>Math.abs(a.y-3)-Math.abs(b.y-3)||b.x-a.x)[0];if(!spot){delete guard.size;delete guard.flying;guard.name=guard.draconianBase.name;delete guard.draconianBase;return false;}Object.assign(guard,spot,{aiHome:{...spot}});
  }else if(id==='fortress'){
  s.objective={kind:'boss',ids:[guard.id]};
  guard.aiMode='stationary';
