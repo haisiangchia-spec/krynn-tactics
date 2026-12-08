@@ -1,0 +1,24 @@
+import {defaultTerrain,setTerrain,movementCost,width,height} from './terrain.mjs';
+// Original sandbox layouts, not copies of Dark Deity chapter maps.
+const legend={g:'grass',r:'road',b:'bridge',f:'forest',w:'water',x:'wall',h:'rough'};
+const parse=rows=>rows.map(row=>[...row].map(t=>legend[t]));
+export const maps={
+ training:{name:'Training grounds',rows:Array.from({length:8},(_,y)=>Array.from({length:10},(_,x)=>defaultTerrain(x,y)))},
+ river:{name:'River crossing',rows:parse(['gggggwgggggg','ggffgwgggggg','gggggwggffgg','rrrrrbrrrrrr','gggggwgggggg','gggggwgggggg','rrrrrbrrrrrr','gggggwgggggg'])},
+ fortress:{name:'Fortress assault',rows:parse(['gggggggggggggg','gggggxxxxxxxxg','gggggxggggggxg','rrrrrrgrrrrgrr','gggggxggggggxg','gggggxggggggxg','rrrrrrgrrrrgrr','gggggxxxxxxxxg','gggggggggggggg'])},
+ forest:{name:'Forest ambush',rows:parse(['ggffggffgg','ggffggffgg','ggggffgggg','rrrrrrrrrr','ggffggffgg','ggggffgggg','rrrrrrrrrr','ggffggffgg','ggggffgggg'])},
+ pass:{name:'Mountain pass',rows:parse(['gggxxxxgggg','gggxxgggggg','ggghhgggggg','rrrrrrrrrrr','ggghhxxgggg','gggggxxgggg','rrrrrrrrrrr','gggxxxxgggg'])}
+};
+export function exitTiles(s){const x=width(s)-1;return Array.from({length:height(s)},(_,y)=>({x,y})).filter(t=>Number.isFinite(movementCost(s,t.x,t.y))).filter((t,i,a)=>i===Math.floor(a.length/3)||i===Math.floor(2*a.length/3));}
+export function selectMap(p,id){
+ if(p.started||!Object.hasOwn(maps,id))return false;
+ const s=p.state,rows=maps[id].rows,probe={terrain:rows},w=width(probe),h=height(probe);
+ const slots=(side)=>Array.from({length:h},(_,y)=>Array.from({length:3},(_,i)=>({x:side==='ally'?i:w-1-i,y}))).flat().filter(t=>Number.isFinite(movementCost(probe,t.x,t.y))).sort((a,b)=>Math.abs(a.y-(h-1)/2)-Math.abs(b.y-(h-1)/2)||a.x-b.x||a.y-b.y);
+ const allies=slots('ally'),enemies=slots('enemy'),a=s.units.filter(u=>u.team==='ally'),e=s.units.filter(u=>u.team==='enemy');
+ if(allies.length<a.length||enemies.length<e.length)return false;
+ const positions=s.units.map(u=>({u,x:u.x,y:u.y}));
+ a.forEach((u,i)=>Object.assign(u,allies[i]));e.forEach((u,i)=>Object.assign(u,enemies[i]));
+ if(!setTerrain(s,rows)){for(const {u,x,y} of positions)Object.assign(u,{x,y});return false;}
+ for(const u of e){u.aiHome={x:u.x,y:u.y};u.alerted=false;}
+ s.mapId=id;if(s.objective?.kind?.startsWith('escape'))s.objective.tiles=exitTiles(s);return true;
+}
