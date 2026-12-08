@@ -915,3 +915,18 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  u.x=npc.x-1;u.y=npc.y;evt.runEvents(t);assert.equal(t.objective.kind,'escape-one');assert.equal(npc.permanentArrival,false);
  console.log('Staged liberation, protected NPC failure and extraction transitions passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),evt=await import('./events.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'ritual'));
+ const hero=prep.roster(p)[0];assert(!prep.setDeployed(p,hero,false));assert(!prep.deployAt(p,hero,0,0));
+ const s=prep.launch(p);assert(s);const boss=s.units.find(u=>u.id==='e1'),guards=s.units.filter(u=>u.team==='enemy'&&u!==boss);
+ assert(!b.canAttack(boss,hero));assert.equal(b.outcome(s),null);
+ boss.hp-=5;const before=boss.hp,loss=Math.floor(boss.maxHP*.2);
+ guards[0].hp=0;evt.runEvents(s);assert.equal(boss.hp,before-loss);evt.runEvents(s);assert.equal(boss.hp,before-loss);
+ guards[1].hp=0;guards[2].hp=0;evt.runEvents(s);assert.equal(boss.hp,before-3*loss);
+ assert.equal(b.outcome(s),null);boss.hp=1;
+ s.events.push({id:'final-ritual',trigger:{kind:'defeated',id:guards[0].id},actions:[{kind:'weaken-boss',id:boss.id,damage:10,nonlethal:true}]});
+ evt.runEvents(s);assert.equal(boss.hp,1);boss.hp=0;assert.equal(b.outcome(s),'Victory');
+ console.log('Ritual boss fixed deployment, nonretaliation, additive health loss, one-shot events and victory passed');
+}
