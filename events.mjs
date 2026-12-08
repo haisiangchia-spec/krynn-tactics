@@ -23,8 +23,20 @@ export function runEvents(s){
  case 'alert':for(const u of s.units)if(u.team==='enemy'&&active(u)&&(u.id===a.id||a.group&&u.aiGroup===a.group))u.alerted=true;break;
  case 'reinforce':s.reinforcements??=[];for(const unit of a.units??[])if(!s.units.some(u=>u.id===unit.id)&&!s.reinforcements.some(r=>r.unit.id===unit.id))s.reinforcements.push({turn:s.turn,unit:structuredClone(unit)});break;
  case 'reward':awardReward(s,a.reward,e.id);break;
+ case 'hazard':s.environmentalHazards??=[];if(!s.environmentalHazards.some(h=>h.id===a.hazard.id))s.environmentalHazards.push(structuredClone(a.hazard));break;
  case 'message':s.log.push(a.text);break;
  }
  }
+ }
+}
+
+export function tickEnvironmentalHazards(s){
+ const round=s.completedTurns??0;if(round<=0||s.environmentalTick===round)return;
+ s.environmentalTick=round;
+ for(const h of s.environmentalHazards??[]){
+  for(const u of s.units.filter(u=>active(u)&&(!h.team||u.team===h.team))){
+   const amount=Math.min(Math.max(0,u.hp-(h.nonlethal?1:0)),Math.max(0,Math.floor(h.damage??u.maxHP*(h.fraction??0))));
+   if(amount){u.hp-=amount;s.log.push(u.name+' suffers '+amount+' '+(h.label??'environmental')+' damage.');}
+  }
  }
 }
