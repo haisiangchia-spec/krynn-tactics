@@ -177,3 +177,7 @@ Object.assign(bard,{x:4,y:3,skills:['fettering-winds']});Object.assign(bardEnemy
 assert(b.useAbility(bardState,bard,bardEnemy));assert.equal(b.movement(bardEnemy),0);
 assert.equal(rules.classes.filter(c=>c.tier>1).flatMap(c=>c.skills||[]).length,96);
 console.log('Bard proc and registry regression tests passed');
+
+let rolls=[.8,.2];assert(b.hitRoll(30,()=>rolls.shift()));rolls=[.8,.4];assert(!b.hitRoll(30,()=>rolls.shift()));assert.equal(b.actualHitChance(50),75);
+const audit=b.createBattle(),att=audit.units[0],def=audit.units.find(u=>u.id==='e1');att.spd=40;assert(b.forecast({...att,skills:['measured-strike']},def,0,audit).damage>b.forecast(att,def,0,audit).damage);
+let combos=0;for(const base of rules.classes.filter(c=>c.tier===1)){for(const mid of r.promotionOptions({tree:base.tree,tier:1,level:10},rules.classes)){for(const end of r.promotionOptions({tree:base.tree,tier:2,level:30},rules.classes)){const unit=r.promote({...r.promote({...att,tree:base.tree,tier:1,level:10},mid.id,rules.classes),level:30},end.id,rules.classes);assert.equal(unit.skills.length,4);for(let p=0;p<4;p++){const f=b.forecast(unit,def,p,audit);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),end.id+' '+p);}combos++;}}}assert.equal(combos,96);console.log('96 promotion combinations and 384 weapon forecasts passed');
