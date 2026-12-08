@@ -1,7 +1,7 @@
 import {dismount} from './dragons.mjs';
 import {initSharedHealth} from './encounters.mjs';
 import {applyRewards} from './rewards.mjs';
-import {movementCost,landingLegal} from './terrain.mjs';
+import {movementCost,landingLegal,width,height} from './terrain.mjs';
 import {setDifficulty,scaleEnemies,settings} from './difficulty.mjs';
 import {initInventory} from './inventory.mjs';
 import {createBattle,W,H,terrain,outcome} from './battle.mjs';
@@ -31,16 +31,38 @@ export function choosePromotion(p,u,id,classes){
 export function buyUpgrade(p,u,path){
  return !p.started&&roster(p).includes(u)&&upgradeWeapon(u,path,p.tokens);
 }
+export function deploymentAllowed(p,u,x,y){
+ const d=p.state.deployment,zone=d?.zones?.[u.id]??d?.tiles;
+ const fixed=d?.fixed?.[u.id];
+ return (!fixed||fixed.x===x&&fixed.y===y)&&footprint(u,x,y).every(t=>Number.isFinite(movementCost(p.state,t.x,t.y))&&(zone?zone.some(z=>z.x===t.x&&z.y===t.y):t.x<=2));
+}
+export function deploymentError(p){
+ const d=p.state.deployment??{},units=roster(p),chosen=units.filter(u=>u.deployed);
+ if(!chosen.length)return 'Deploy at least one unit.';
+ if(chosen.length>(d.max??Infinity))return 'Deployment limit exceeded.';
+ if((d.required??[]).some(id=>!chosen.some(u=>u.id===id)))return 'A mandatory unit is missing.';
+ if(chosen.some(u=>d.available&&!d.available.includes(u.id)))return 'An unavailable unit is deployed.';
+ if(chosen.some(u=>!deploymentAllowed(p,u,u.x,u.y)))return 'A unit is outside its deployment zone.';
+ const board={...p.state,units:p.state.units.filter(u=>u.team!=='ally'||u.deployed)};
+ if(board.units.some(u=>!landingLegal(board,u,u.x,u.y)))return 'Deployment positions overlap or are blocked.';
+ return '';
+}
+export function setDeployed(p,u,value){
+ if(p.started||!roster(p).includes(u))return false;
+ const d=p.state.deployment??{};
+ if(!value&&d.required?.includes(u.id))return false;
+ if(value&&(d.available&&!d.available.includes(u.id)||!u.deployed&&roster(p).filter(v=>v.deployed).length>=(d.max??Infinity)))return false;
+ u.deployed=value;return true;
+}
 export function deployAt(p,u,x,y){
- if(p.started||!roster(p).includes(u)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>2||!Number.isFinite(movementCost(p.state,x,y)))return false;
- if(u.size===2||roster(p).some(v=>v.size===2&&v!==u&&footprint(v).some(t=>t.x===x&&t.y===y))){if(x+(u.size===2?1:0)>2||!landingLegal(p.state,u,x,y))return false;u.x=x;u.y=y;return true;}
+ if(p.started||!roster(p).includes(u)||!Number.isInteger(x)||!Number.isInteger(y)||!deploymentAllowed(p,u,x,y))return false;
+ if(u.size===2||roster(p).some(v=>v.size===2&&v!==u&&footprint(v).some(t=>t.x===x&&t.y===y))){if(!landingLegal(p.state,u,x,y))return false;u.x=x;u.y=y;return true;}
  const other=roster(p).find(v=>v!==u&&v.x===x&&v.y===y);
- if(other){other.x=u.x;other.y=u.y;}
+ if(other){if(!deploymentAllowed(p,other,u.x,u.y))return false;other.x=u.x;other.y=u.y;}
  u.x=x;u.y=y;return true;
 }
 export function launch(p){
- if(p.started||!roster(p).some(u=>u.deployed)||roster(p).some(needsPromotion))return null;
- if(p.state.units.some(u=>!landingLegal(p.state,u,u.x,u.y)))return null;
+ if(p.started||deploymentError(p)||roster(p).some(needsPromotion))return null;
  scaleEnemies(p.state);initSharedHealth(p.state);p.started=true;p.state.units=p.state.units.filter(u=>u.team!=='ally'||u.deployed);
  return p.state;
 }
