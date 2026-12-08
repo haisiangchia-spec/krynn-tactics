@@ -65,14 +65,37 @@ assert.equal(victories+defeats+timeouts,120);
      for(const key of reachable(s,u)){
       const [x,y]=key.split(',').map(Number),probe={...u,x,y,tilesMoved:distance(u,{x,y})};
       const consider=(score,path=null,target=null,action=null)=>{if(!best||score>best.score)best={x,y,score,path,target,action};};
-      if(!escaping){for(const v of s.units.filter(v=>active(v)&&v.id!==u.id)){const d=distance(probe,v);if(v.team==='neutral'&&v.recruitable&&d===1)consider(10000,null,v,'recruit');else if(v.team==='ally'&&u.tree==='cleric'&&v.hp/v.maxHP<.75&&d===1)consider(300+(v.maxHP-v.hp),null,v,'ability');}}
+      if(!escaping){
+       // Preview the actual hypothetical board, not a detached actor (abilityPreview checks membership).
+       const board={...s,units:s.units.map(v=>v===u?probe:v)};
+       const gapToEnemy=t=>Math.min(Infinity,...targets.map(v=>distance(t,v)));
+       for(const v of board.units.filter(v=>active(v)&&v.id!==u.id)){
+        const d=distance(probe,v);
+        if(v.team==='neutral'){if(v.recruitable&&d===1)consider(10000,null,v,'recruit');continue;}
+        const ability=abilityPreview(board,probe,v);if(!ability)continue;
+        let score=-Infinity;
+        switch(ability.key){
+         case 'cleric':if(v.hp/v.maxHP<.75&&ability.heal>0)score=300+ability.heal;break;
+         case 'fighter':case 'wizard':{
+          if(v.team!=='ally'||v.done)break;
+          const gain=gapToEnemy(v)-gapToEnemy({x:ability.x,y:ability.y});
+          if(gain>0&&gapToEnemy(v)>2)score=8+gain*10;
+          break;
+         }
+         case 'ranger':if(!v.done&&!v.haste&&gapToEnemy(v)>v.mov)score=24;break;
+         case 'rogue':if(v.team==='enemy'&&!v.disarmed&&v.hp>10)score=12+Math.max(v.str??0,v.mag??0)*.6;break;
+         case 'bard':if(v.team==='enemy'&&!v.bound&&v.hp>10&&v.aiMode!=='stationary')score=12+(o.kind==='intercept'&&o.ids?.includes(v.id)?80:0);break;
+        }
+        if(Number.isFinite(score))consider(score-distance(u,probe)*.1,null,v,'ability');
+       }
+      }
       if(escaping){const gap=Math.min(...o.tiles.map(t=>distance(probe,t)));consider(-gap*100-distance(u,probe)*.1+(gap===0?10000:0));}
       for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*100-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,s);score+=f.damage*f.count*f.hit/100+10;if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
      }
      if(best){u.tilesMoved=distance(u,best);u.x=best.x;u.y=best.y;
       if(canEscape(s,u))assert(escapeUnit(s,u));
       else if(best.action==='recruit'){assert(recruits(s,u).includes(best.target));assert(recruit(p,u,best.target.id));support.recruits++;}
-      else if(best.action==='ability'){const preview=abilityPreview(s,u,best.target);if(preview){assert(useAbility(s,u,best.target,rng));support.abilities[preview.key]=(support.abilities[preview.key]??0)+1;if(preview.key==='cleric')support.heals++;}else u.done=true;}
+      else if(best.action==='ability'){const preview=abilityPreview(s,u,best.target);assert(preview,'Selected ability no longer legal: '+u.id);assert(useAbility(s,u,best.target,rng));assert(u.done);support.abilities[preview.key]=(support.abilities[preview.key]??0)+1;if(preview.key==='cleric')support.heals++;}
       else if(best.target)assert(resolve(s,u,best.target,best.path,rng));
       else {const door=availableObjects(s,u).find(v=>v.kind==='door');if(door)interact(s,u,door.id);else u.done=true;}
       runEvents(s);
