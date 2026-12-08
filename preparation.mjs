@@ -1,3 +1,4 @@
+import {setDifficulty,scaleEnemies,settings} from './difficulty.mjs';
 import {initInventory} from './inventory.mjs';
 import {createBattle,W,H,terrain} from './battle.mjs';
 import {gainLevel,promote,promotionOptions,applyClass} from './engine.mjs';
@@ -11,7 +12,7 @@ export function createPreparation(classes){
  Object.assign(u,{tree:c.tree,tier:1,classId:c.id,className:c.name,classProfile:c.stats,skills:[],upgrades:[0,0,0,0],deployed:true});
  Object.assign(u,applyClass(u));
  }
- state.progression=true;state.chapter=1;return initInventory({state,gold:5000,tokens:[12,8,6,4],started:false,army:state.units.filter(u=>u.team==='ally')});
+ state.progression=true;state.chapter=1;const p=initInventory({state,gold:5000,tokens:[12,8,6,4],started:false,army:state.units.filter(u=>u.team==='ally')});setDifficulty(p,'hero');return p;
 }
 export const roster=p=>p.state.units.filter(u=>u.team==='ally');
 export function train(p,u,classes,rng=Math.random){
@@ -33,14 +34,14 @@ export function deployAt(p,u,x,y){
 }
 export function launch(p){
  if(p.started||!roster(p).some(u=>u.deployed)||roster(p).some(needsPromotion))return null;
- p.started=true;p.state.units=p.state.units.filter(u=>u.team!=='ally'||u.deployed);
+ scaleEnemies(p.state);p.started=true;p.state.units=p.state.units.filter(u=>u.team!=='ally'||u.deployed);
  return p.state;
 }
 
 export function nextPreparation(p){
  if(!p.started||p.state.units.some(u=>u.team==='enemy'&&u.hp>0))return null;
  const fresh=createBattle();const allies=p.army.map(u=>{const start=fresh.units.find(v=>v.id===u.id);const copy={...u,x:start.x,y:start.y,hp:u.maxHP,done:false,tilesMoved:0,kills:0,aspectMarkedUntil:0,turnKills:0,dodges:0,furor:0,divinePurpose:0,healingQueue:[],wardUntil:0,personalDodgeTurn:0,bound:false,disarmed:false,haste:0,guideDef:1,guideFor:1,relish:false,superconductor:0,righteousCause:false};return copy;});
- fresh.units=[...allies,...fresh.units.filter(u=>u.team==='enemy')];fresh.progression=true;fresh.chapter=p.state.chapter+1;
+ fresh.units=[...allies,...fresh.units.filter(u=>u.team==='enemy')];fresh.progression=true;fresh.chapter=p.state.chapter+1;fresh.difficulty={...settings(p.state)};
  // Repeated training map and token rewards are explicit sandbox placeholders.
- return {state:fresh,army:allies,gold:p.gold+1000,convoy:[...p.convoy],tokens:p.tokens.map((n,i)=>n+[2,1,0,0][i]),started:false};
+ return {state:fresh,army:allies,gold:p.gold+Math.round(1000*settings(p.state).gold/100),convoy:[...p.convoy],tokens:p.tokens.map((n,i)=>n+[2,1,0,0][i]),started:false};
 }
