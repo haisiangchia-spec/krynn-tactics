@@ -557,3 +557,17 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(b.forecast(a,{...d,aspect:'ayn'},0,s).hit,plain.hit);
  console.log('Ylandra 20 percent power and Ayn dodge exclusion passed');
 }
+
+{
+ const p=prep.createPreparation(rules.classes),u=prep.roster(p)[0],s=p.state;
+ assert.equal(Object.keys(prog.woundStats).length,9);
+ assert.equal(new Set(Object.values(prog.woundStats)).size,9);
+ for(const [type,stat] of Object.entries(prog.woundStats)){const v={...u,wounds:[],hp:0,[stat]:40};prog.recordWound(s,v,type);assert.equal(v[stat],36,type);assert.equal(v.wounds[0].loss,4);assert.equal(v.wounds[0].stat,stat);assert.equal(v.hp,0);}
+ u.str=40;u.hp=0;for(const expected of [36,32,29]){prog.recordWound(s,u,'slashing');assert.equal(u.str,expected);}
+ u.maxHP=1;prog.recordWound(s,u,'piercing');assert.equal(u.maxHP,1);
+ u.mag=0;prog.recordWound(s,u,'lightning');assert.equal(u.mag,0);
+ u.def=1;prog.recordWound(s,u,'cleaving');assert.equal(u.def,0);
+ assert(prep.launch(p));for(const e of s.units.filter(v=>v.team==='enemy'))e.hp=0;
+ const next=prep.nextPreparation(p),v=prep.roster(next)[0];assert.equal(v.str,29);assert.equal(v.hp,1);assert.equal(v.wounds.length,6);
+ console.log('Approved Grave Wound mapping, stacking, floors and chapter persistence passed');
+}
