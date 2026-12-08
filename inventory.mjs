@@ -6,7 +6,7 @@ export const items=[...['Blood Orange','Vorrin Tuber','Crab Cake','Aramor Oyster
 export const itemById=id=>items.find(i=>i.id===id);
 export function syncAspect(u){u.aspect=itemById(u.inventory?.[0])?.kind==='aspect'?u.inventory[0]:null;}
 export function initInventory(p){p.convoy=items.flatMap(i=>Array(i.kind==='aspect'?1:2).fill(i.id));for(const u of p.army){u.inventory=[null,'heal-20',null,null];}return p;}
-export function eligible(p,u){return p.army.includes(u)&&(!p.started||(p.state.phase==='player'&&p.state.units.includes(u)&&u.hp>0&&!u.escaped&&!u.done));}
+export function eligible(p,u){return !!u&&u.team==='ally'&&(p.started?(p.army.includes(u)||u.scriptedArrival===true)&&p.state.phase==='player'&&p.state.units.includes(u)&&u.hp>0&&!u.escaped&&!u.done:p.army.includes(u));}
 export function exchangeItems(p,a,i,b,j){
  if(a===null&&b===null||a===b&&i===j)return false;
  if(a&&!eligible(p,a)||b&&!eligible(p,b))return false;
