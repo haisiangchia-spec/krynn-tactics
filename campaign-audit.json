@@ -1,0 +1,328 @@
+{
+  "scope": "Dark Deity 2021 base campaign; not DLC or sequel",
+  "status": "first-pass reference, not playable chapter data",
+  "sources": [
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=3185389784",
+    "https://darkdeity.wiki.gg/wiki/Chapter_1:_Journey_Afoot",
+    "https://darkdeity.wiki.gg/wiki/Chapter_2:_Desperate_Defense",
+    "https://darkdeity.wiki.gg/wiki/Chapter_28:_The_Edge_of_Ascension",
+    "https://www.cheatbook.de/files/darkdeity.htm"
+  ],
+  "notes": [
+    "Supported means generic engine primitive only; no chapter is fidelity-certified.",
+    "All exact coordinates, dimensions, enemy rosters, rewards, difficulty-specific stats and recruitment timing require individual verification.",
+    "Chapter 5 source describes teleportation at end of turn; current immediate movement teleportation needs review.",
+    "Chapter 16 dragon and Chapter 23 shared-health copies must be separate profiles.",
+    "Final boss HP differs between sources; do not hardcode without difficulty/version verification."
+  ],
+  "chapters": [
+    {
+      "chapter": 1,
+      "mechanics": "Training rout; four starting units",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 2,
+      "mechanics": "Defend 7 turns; six starting units",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 3,
+      "mechanics": "Rout within 9 turns",
+      "engine": "gap",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 4,
+      "mechanics": "Split force; locked prisoners Sophia and Sloane; boss",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 5,
+      "mechanics": "Paired symbols; split deployment; boss",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 6,
+      "mechanics": "Mixed immediate and reactive aggro",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 7,
+      "mechanics": "Aqueduct HP loss per occupying enemy; kill designated attackers",
+      "engine": "gap",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 8,
+      "mechanics": "Kill quota 30",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 9,
+      "mechanics": "Four corners; separate boss aggro",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 10,
+      "mechanics": "Defend 8 turns",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 11,
+      "mechanics": "Grouped enemy activation",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 12,
+      "mechanics": "Ship HP loss based on surviving spirits; kill spirits",
+      "engine": "gap",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 13,
+      "mechanics": "One-unit northwest escape",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 14,
+      "mechanics": "Relic triggers nonlethal poison and eight exit reinforcements; one-unit escape",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 15,
+      "mechanics": "Mirror deployed roster stats and weapons, not aspects; simultaneous aggro",
+      "engine": "gap",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 16,
+      "mechanics": "Segmented dragon; head-only counter; telegraphed breath; multiple attacks",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 17,
+      "mechanics": "Release prisoners then arrive at exit; optional boss",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 18,
+      "mechanics": "Reach Liberty; split deployment",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 19,
+      "mechanics": "Evacuate all deployed units; immediate enemy aggro",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 20,
+      "mechanics": "Mandatory Irving; enemy deaths reduce boss HP; distant attack",
+      "engine": "gap",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 21,
+      "mechanics": "Boss kill; individual aggro",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 22,
+      "mechanics": "Pincer; prevent enemy passage; repeated eastern reinforcements",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 23,
+      "mechanics": "Shared boss HP, supporting healers and disengagement behavior",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 24,
+      "mechanics": "Either gate crank completes objective",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 25,
+      "mechanics": "Stationary boss",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 26,
+      "mechanics": "3 lower / 11 upper; boss kill; recurring six enemies every three turns",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 27,
+      "mechanics": "Short route; boss",
+      "engine": "supported",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    },
+    {
+      "chapter": 28,
+      "mechanics": "Eight empowering crystals; mobile boss with aura and changing magic",
+      "engine": "partial",
+      "geometry": null,
+      "deployment": null,
+      "enemies": null,
+      "rewards": null,
+      "recruits": null,
+      "verified": false
+    }
+  ]
+}
