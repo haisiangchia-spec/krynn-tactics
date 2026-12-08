@@ -11,7 +11,7 @@ import {landingLegal,width,height} from './terrain.mjs';
 import {setBond} from './bonds.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
 function rngFor(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-const arms=['baseline','full-hp','budget-85','budget-70'];
+const arms=['baseline','full-hp','budget-85','budget-70','calibrated'];
 
 const pairs=[];
 function setup(seed,tier,difficulty,map){
@@ -28,7 +28,7 @@ function run(initial,arm,seed){
  const s=structuredClone(initial),rng=rngFor(seed),uses={ally:0,enemy:0};
  s.extensions={};const kind=s.creatureExperiment,foes=s.units.filter(u=>u.team==='enemy');
  if(arm!=='baseline'){
- const ratio=arm==='budget-85'?.85:arm==='budget-70'?.7:1;
+ const ratio=arm==='budget-85'?.85:arm==='budget-70'?.7:arm==='calibrated'?({draconians:.95,sivak:1,dragon:.9}[kind]):1;
  const affected=kind==='draconians'?foes:[foes[0]];
  if(kind==='draconians'){s.extensions.draconians=true;affected.forEach((u,i)=>u.draconian=['baaz','kapak','bozak','aurak'][i]);}
  if(kind==='sivak'){s.extensions.flight=true;s.extensions.draconians=true;affected[0].flying=true;affected[0].draconian='sivak';}
