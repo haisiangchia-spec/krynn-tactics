@@ -315,3 +315,17 @@ for(const kind of ['combat','kill','utility'])for(let d=-12;d<12;d++){const a={l
 assert.equal(xp.xpFor({level:20},{level:17},'kill'),4);assert.equal(xp.xpFor({level:20},{level:20},'kill'),35);
 console.log('Verified armor matchup fixtures, mastery formula examples and level-based XP tests passed');
 }
+
+{
+ const p=prep.createPreparation(rules.classes),u=prep.roster(p)[0];assert(prep.setLinearLevels(p,true));
+ const eng=await import('./engine.mjs'),pr=await import('./progression.mjs');
+ const base={...u,tier:3,level:1,classProfile:{...u.classProfile,growth:Array(9).fill(60)},personalGrowth:Array(9).fill(0)};
+ let v=base;for(let i=0;i<10;i++)v=eng.gainLevel(v,()=>{throw Error('Linear growth must not use RNG');},true);
+ for(const k of eng.growthKeys)assert.equal(v[k]-base[k],k==='maxHP'?16:6);
+ assert(v.growthRemainders.every(n=>n===0));
+ u.level=9;u.xp=90;const s=prep.launch(p);assert(s);pr.grantXP(s,u,130,()=>.99);assert.equal(u.level,10);assert.equal(u.xp,120);assert(pr.pendingPromotions(s).includes(u));
+ const mid=eng.promotionOptions(u,rules.classes)[0];assert(pr.promoteInBattle(s,u,mid.id,rules.classes,()=>.99));assert.equal(u.level,11);assert.equal(u.xp,20);assert.equal(u.tier,2);
+ u.level=29;u.xp=95;pr.grantXP(s,u,10,()=>.99);assert.equal(u.level,30);assert.equal(u.xp,5);const end=eng.promotionOptions(u,rules.classes);assert.equal(end.length,4);assert(pr.promoteInBattle(s,u,end[3].id,rules.classes));assert.equal(u.tier,3);assert.equal(u.xp,5);assert(!pr.pendingPromotions(s).length);
+ assert(!prep.setLinearLevels(p,false));for(const e of s.units.filter(u=>u.team==='enemy'))e.hp=0;assert.equal(prep.nextPreparation(p).state.linearLevels,true);
+ console.log('Linear growth and both mid-battle promotion milestones passed');
+}
