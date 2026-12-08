@@ -804,3 +804,18 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  heads[4].hp=0;enc.syncSharedHealth(s,heads[4]);assert(heads.every(u=>u.hp===0));assert.equal(b.outcome(s),'Victory');
  console.log('Aspect segmented boss shared pool, map reset and victory tests passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs'),evt=await import('./events.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'destroy'));
+ assert.equal(p.state.units.filter(u=>u.structure).length,2);
+ assert(maps.selectMap(p,'forest'));assert(!p.state.units.some(u=>u.structure));assert.equal(p.state.objective.kind,'rout');
+ assert(enc.selectEncounter(p,'destroy'));const s=prep.launch(p),targets=s.units.filter(u=>u.structure),a=s.units.find(u=>u.team==='ally');
+ const z=targets[0];a.x=z.x-1;a.y=z.y;
+ assert(!b.canAttack(z,a));assert(b.canAttack(a,z));
+ z.hp=1;assert(b.resolve(s,a,z,a.path,()=>0));assert.equal(z.hp,0);
+ assert(evt.matches(s,{kind:'destroyed',id:z.id}));assert.equal(b.outcome(s),null);
+ targets[1].hp=0;assert.equal(b.outcome(s),'Victory');
+ assert(s.units.some(u=>u.team==='enemy'&&!u.structure&&u.hp>0));
+ console.log('Destructible objectives: normal combat, no retaliation, reset and victory passed');
+}
