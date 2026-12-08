@@ -12,7 +12,7 @@ for(const base of classes.filter(c=>c.tier===1))for(const mid of classes.filter(
  const s=launch(p),enemy=s.units.filter(v=>v.team==='enemy')[sample%4];s.units=[u,enemy];Object.assign(u,{x:6,y:3,path,upgrades:Array(4).fill(sample%8)});const w=classWeapon(u,path);Object.assign(enemy,{x:6+w.minRange,y:3,hp:80,maxHP:80,def:20,for:20,str:25,mag:25,level:30});if(sample%3===1)u.hp=Math.max(1,Math.floor(u.maxHP*.3));if(sample%3===2)enemy.hp=25;
  assert(canAttack(u,enemy,path));assert(resolve(s,u,enemy,path,rng));assert(u.done);invariant(s);assert(!resolve(s,u,enemy,path,rng));duels++;strikes+=s.log.length-1;
 }
-let victories=0,defeats=0,timeouts=0,turns=0;
+let victories=0,defeats=0,timeouts=0,turns=0;const cohorts=Array.from({length:3},(_,tier)=>({tier,battles:0,victories:0,defeats:0,timeouts:0,turns:0,survivors:0}));
 for(let sample=0;sample<120;sample++){
  const rng=rngFor(50000+sample),p=createPreparation(classes);
  // Balanced sandbox cohorts, with comparable enemy stats; not campaign balance data.
@@ -26,8 +26,8 @@ for(let sample=0;sample<120;sample++){
  }
  if(!outcome(s))enemyPhase(s,rng);invariant(s);
  }
- const result=outcome(s);if(result==='Victory')victories++;else if(result==='Defeat')defeats++;else timeouts++;turns+=s.turn;
+ const result=outcome(s),cohort=cohorts[tier];cohort.battles++;if(result==='Victory'){victories++;cohort.victories++;}else if(result==='Defeat'){defeats++;cohort.defeats++;}else{timeouts++;cohort.timeouts++;}turns+=s.turn;cohort.turns+=s.turn;cohort.survivors+=s.units.filter(u=>u.team==='ally'&&u.hp>0).length;
 }
-console.log(JSON.stringify({duels,strikes,battles:120,victories,defeats,timeouts,meanTurns:turns/120},null,2));
+console.log(JSON.stringify({duels,strikes,battles:120,victories,defeats,timeouts,meanTurns:turns/120,cohorts:cohorts.map(c=>({...c,meanTurns:c.turns/c.battles,meanSurvivors:c.survivors/c.battles}))},null,2));
 assert.equal(duels,4608);
 assert.equal(victories+defeats+timeouts,120);
