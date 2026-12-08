@@ -1,3 +1,4 @@
+import {applyBaseTemplate} from './personal.mjs';
 import {configureChapter,chapterDefinition} from './campaign.mjs';
 import {dismount} from './dragons.mjs';
 import {initSharedHealth} from './encounters.mjs';
@@ -21,6 +22,8 @@ export function createPreparation(classes){
 }
 export function createCampaign(classes){
  const p=createPreparation(classes);
+ p.campaignClasses=classes;
+ for(const u of p.army)applyBaseTemplate(u);
  p.campaignTemplates=structuredClone(p.army);
  const names={f:'Aldren',r:'Lethariel',w:'Cael',c:'Serena',b:'Borin',q:'Pip'};
  for(const u of [...p.army,...p.campaignTemplates])u.name=names[u.id]??u.name;
@@ -97,7 +100,7 @@ export function nextPreparation(p){
  const arrived=p.state.units.filter(u=>!p.state.campaignChapter&&u.team==='ally'&&u.scriptedArrival&&u.permanentArrival!==false&&!p.army.some(v=>v.id===u.id));
  const fresh=createBattle();const allies=[...p.army,...arrived].map(u=>{const start=fresh.units.find(v=>v.id===u.id);const copy={...u,deployed:true,x:start?.x??2,y:start?.y??0,hp:u.maxHP,escaped:false,done:false,tilesMoved:0,kills:0,aspectMarkedUntil:0,turnKills:0,dodges:0,furor:0,divinePurpose:0,healingQueue:[],wardUntil:0,personalDodgeTurn:0,bound:false,disarmed:false,petrifiedWeapon:0,deathThroeTriggered:false,fearUntil:0,fearCheckedTurn:0,tacticalReady:{},tacticalStatus:{},controlUntil:0,haste:0,guideDef:1,guideFor:1,relish:false,superconductor:0,righteousCause:false};dismount(copy);delete copy.scriptedArrival;delete copy.permanentArrival;return copy;});
  const occupied=new Set();for(const u of allies){let key=u.x+','+u.y;if(occupied.has(key)){const slots=Array.from({length:24},(_,i)=>({x:i%3,y:Math.floor(i/3)}));const slot=slots.find(t=>!occupied.has(t.x+','+t.y)&&Number.isFinite(movementCost(fresh,t.x,t.y)));if(!slot)throw Error('No deployment slot');Object.assign(u,slot);key=u.x+','+u.y;}occupied.add(key);}fresh.units=[...allies,...fresh.units.filter(u=>u.team==='enemy')];fresh.progression=true;fresh.linearLevels=p.state.linearLevels===true;fresh.chapter=p.state.chapter+1;fresh.difficulty={...settings(p.state)};
- if(p.state.campaignChapter){const reward=p.state.campaignReward;const next=applyRewards(p,{state:fresh,army:allies,gold:p.gold+Math.round(reward.gold*settings(p.state).gold/100),convoy:[...p.convoy,...reward.loot],tokens:p.tokens.map((n,i)=>n+reward.tokens[i]),started:false,campaignTemplates:p.campaignTemplates});if(!configureChapter(next,p.state.campaignChapter+1))throw Error('Unable to configure next campaign chapter');return next;}
+ if(p.state.campaignChapter){const reward=p.state.campaignReward;const next=applyRewards(p,{state:fresh,army:allies,gold:p.gold+Math.round(reward.gold*settings(p.state).gold/100),convoy:[...p.convoy,...reward.loot],tokens:p.tokens.map((n,i)=>n+reward.tokens[i]),started:false,campaignTemplates:p.campaignTemplates,campaignClasses:p.campaignClasses});if(!configureChapter(next,p.state.campaignChapter+1))throw Error('Unable to configure next campaign chapter');return next;}
  // Repeated training map and token rewards are explicit sandbox placeholders.
  return applyRewards(p,{state:fresh,army:allies,gold:p.gold+Math.round(1000*settings(p.state).gold/100),convoy:[...p.convoy],tokens:p.tokens.map((n,i)=>n+[2,1,0,0][i]),started:false});
 }
