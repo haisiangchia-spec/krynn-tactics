@@ -680,3 +680,16 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const p=prep.createPreparation(rules.classes),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs');assert(enc.selectEncounter(p,'sivak'));assert(p.state.units.find(u=>u.id==='e1').flying);assert(maps.selectMap(p,'river'));assert(!p.state.units.some(u=>u.flying));assert(!p.state.extensions);
  console.log('Flight obstacle crossing, occupied landing exclusion, movement budget and baseline isolation passed');
 }
+
+{
+ const enc=await import('./encounters.mjs'),terrain=await import('./terrain.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'dragon'));
+ const s=p.state,d=s.units.find(u=>u.id==='e1');assert.equal(r.footprint(d).length,4);
+ assert(terrain.landingLegal(s,d,d.x,d.y));
+ for(const tile of r.footprint(d))assert.equal(b.at(s,tile.x,tile.y),d);
+ assert.equal(r.distance({...d,x:4,y:3},{x:6,y:4}),1);
+ assert.equal(r.anchorDistance({...d,x:4,y:3},{x:6,y:4}),3);
+ assert(!terrain.landingLegal(s,d,terrain.width(s)-1,0));
+ for(const key of b.reachable(s,d)){const [x,y]=key.split(',').map(Number);assert(terrain.landingLegal(s,d,x,y));}
+ console.log('Large creature spawn, occupancy, nearest-edge distance and landing regression passed');
+}
