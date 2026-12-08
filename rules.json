@@ -1321,9 +1321,20 @@
           10
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 1
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "inquisition",
+          "description": "Power +40% of target MAG"
+        },
+        {
+          "id": "righteous-cause",
+          "description": "Healing doubles accuracy on next enemy phase"
+        }
+      ]
     },
     {
       "id": "guardian",
@@ -1348,9 +1359,20 @@
           25
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 1
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "resonance",
+          "description": "Heal +25%, distributed across three turns"
+        },
+        {
+          "id": "last-to-fall",
+          "description": "DEF increases by missing HP fraction"
+        }
+      ]
     },
     {
       "id": "priest",
@@ -1375,9 +1397,20 @@
           30
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 2
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "righteous-horizon",
+          "description": "Heal range +1"
+        },
+        {
+          "id": "lights-river",
+          "description": "Dodge +15% of power"
+        }
+      ]
     },
     {
       "id": "acolyte",
@@ -1388,7 +1421,7 @@
       "stats": {
         "family": "radiant",
         "type": "radiant",
-        "armor": "robes",
+        "armor": "leather",
         "mov": 6,
         "growth": [
           15,
@@ -1402,9 +1435,20 @@
           45
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 2
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "consumption",
+          "description": "Heal 20% of damage dealt"
+        },
+        {
+          "id": "unholy-furor",
+          "description": "Heal grants +6 crit, up to four stacks, until next attack"
+        }
+      ]
     },
     {
       "id": "crusader",
@@ -1419,7 +1463,7 @@
         "mov": 7,
         "growth": [
           35,
-          45,
+          35,
           30,
           35,
           45,
@@ -1429,9 +1473,20 @@
           10
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 1
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "divine-purpose",
+          "description": "Attack increases next Heal by 10%, stacking"
+        },
+        {
+          "id": "zealous-rush",
+          "description": "MOV +3 if bonded ally below 20% HP"
+        }
+      ]
     },
     {
       "id": "paladin",
@@ -1456,9 +1511,20 @@
           25
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 1
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "indomitable",
+          "description": "Halve damage exceeding 20% max HP"
+        },
+        {
+          "id": "saviors-grace",
+          "description": "Heal grants three-turn healing ward; magnitude pending"
+        }
+      ]
     },
     {
       "id": "prophet",
@@ -1483,9 +1549,20 @@
           35
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 2
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "light-of-shaliz",
+          "description": "Heal range +1"
+        },
+        {
+          "id": "hand-of-god",
+          "description": "Dodge +15% of power"
+        }
+      ]
     },
     {
       "id": "phantom",
@@ -1510,9 +1587,20 @@
           50
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "minRange": 1,
+        "range": 2
       },
-      "skills": null
+      "skills": [
+        {
+          "id": "ethereal",
+          "description": "Pass through enemy units"
+        },
+        {
+          "id": "reaper",
+          "description": "Power +0.4% per percentage point of target missing HP (interpretation provisional)"
+        }
+      ]
     },
     {
       "id": "adept",
@@ -1817,7 +1905,11 @@
     "https://tacticsgames.org/dark-deity/rangers/",
     "https://tacticsgames.org/dark-deity/rogues/",
     "https://tacticsgames.org/dark-deity/mages/",
-    "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/mage-tree"
+    "https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/79479/mage-tree",
+    "https://tacticsgames.org/dark-deity/clerics/",
+    "https://darkdeity.wiki.gg/wiki/Healing",
+    "https://darkdeity.wiki.gg/wiki/Inquisitor",
+    "https://darkdeity.wiki.gg/wiki/Acolyte"
   ],
   "growthOrder": [
     "hp",
