@@ -201,12 +201,12 @@ const benched=prep.roster(pp)[1];benched.deployed=false;assert(prep.launch(pp));
 console.log('XP and post-battle persistence tests passed');
 
 const relics=await import('./aspects.mjs');
-assert.equal(relics.aspects.length,40);assert.equal(relics.aspects.filter(a=>a.status==='pending').length,1);
+assert.equal(relics.aspects.length,40);assert.equal(relics.aspects.filter(a=>a.status==='pending').length,0);
 const rp=prep.createPreparation(rules.classes),ru=prep.roster(rp)[0],rv=prep.roster(rp)[1];
 assert(relics.equipAspect(rp,ru,'innileth'));assert(!relics.equipAspect(rp,rv,'innileth'));
 const swapped=relics.aspectStats(ru);assert.equal(swapped.str,ru.def);assert.equal(swapped.def,ru.str);
 assert(relics.equipAspect(rp,ru,null));assert(relics.equipAspect(rp,rv,'innileth'));
-assert(!relics.equipAspect(rp,ru,'ylundera'));assert.equal(relics.resistance({aspect:'aethe'},'fire'),.6);assert.equal(relics.resistance({aspect:'aethe'},'force'),1);
+assert(!relics.equipAspect(rp,ru,'invalid-aspect'));assert.equal(relics.resistance({aspect:'aethe'},'fire'),.6);assert.equal(relics.resistance({aspect:'aethe'},'force'),1);
 assert.equal(relics.aspectDamage({aspect:'cassara'},()=>0),1.5);assert.equal(relics.aspectDamage({aspect:'cassara'},()=>.99),1);
 const re=rp.state.units.find(u=>u.team==='enemy');for(const aspect of relics.aspects.filter(a=>a.status!=='pending')){const f=b.forecast({...ru,aspect:aspect.id},re,0,rp.state);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),aspect.id);}
 assert.equal(b.forecast({...ru,aspect:'manos'},re,0,rp.state).hit,50);
@@ -251,6 +251,19 @@ personalUnit.mas+=2;personalData.syncPersonalHP(personalUnit);assert.equal(perso
 assert(personalData.selectPersonal(personalUnit,'irving'));assert.equal(personalUnit.maxHP,baseHP);assert.deepEqual(personalUnit.personalGrowth,personalData.personalGrowths.irving);
 assert(personalData.selectPersonal(personalUnit,'alden'));const oldPersonal={...personalUnit};assert(prep.train(personalPrep,personalUnit,rules.classes,()=>.99));assert(['maxHP','str','mag','def','for','dex','mas','spd','lck'].filter(k=>personalUnit[k]>oldPersonal[k]).length>=4);
 assert(personalData.selectPersonal(personalUnit,'samara'));assert.equal(b.movement(personalUnit,personalPrep.state),personalUnit.mov+1);
-assert(!personalData.selectPersonal(personalUnit,'wren'));
+assert(!personalData.selectPersonal(personalUnit,'invalid-template'));
 for(const skill of personalData.personalSkills.filter(s=>s.status!=='pending')){const f=b.forecast({...personalUnit,personalSkill:skill.id},personalPrep.state.units.find(u=>u.team==='enemy'),0,personalPrep.state);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),skill.id);}
 console.log('Personal growth registry, HP bonus, template switching and passive forecast tests passed');
+
+{
+const s=b.createBattle(),a=s.units[0],v=s.units.find(u=>u.id==='e1');
+const f=(changes={},target=v)=>b.forecast({...a,...changes},target,0,s);
+assert.equal(f({personalSkill:'brooke',skills:['ruthless']}).critMultiplier,3.1);
+assert.equal(f({personalSkill:'brooke',skills:['ruthless']},{...v,hp:v.hp-1}).critMultiplier,2.5);
+assert.equal(f({personalSkill:'alexa',tilesMoved:4,skills:['deft']}).damage,f({personalSkill:'alexa',tilesMoved:0,skills:['deft']}).damage+4);
+assert(f({personalSkill:'wren',mas:80,skills:['savage']}).damage>=f({mas:80,skills:['savage']}).damage);
+const converted=relics.aspectStats({...a,mag:20,aspect:'ylundera'});assert.equal(converted.mag,0);assert.equal(converted.def,a.def+10);assert.equal(converted.for,a.for+10);
+assert(f({skills:['sharpened-will'],aspect:'ziegrich'}).hit>=f({aspect:'ziegrich'}).hit);
+b.grantWard(s,a,3);b.grantWard(s,a,1);assert.equal(b.wardMultiplier(s,a),1.25);s.turn+=2;assert.equal(b.wardMultiplier(s,a),1.25);s.turn++;assert.equal(b.wardMultiplier(s,a),1);
+console.log('Remaining passive interaction and ward duration tests passed');
+}
