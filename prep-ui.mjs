@@ -1,3 +1,4 @@
+import {mountDragon,dismount} from './dragons.mjs';
 import {classLabel,skillLabel,traitNames,itemLabel,attackLabel,armourLabel,difficultyNames,itemNames} from './theme.mjs';
 import {woundLabel} from './progression.mjs';
 import {encounters,selectEncounter} from './encounters.mjs';
@@ -10,7 +11,7 @@ import {stock,purchase,sell} from './shop.mjs';
 import {renderInventory} from './inventory-ui.mjs';
 import {aspects,equipAspect} from './aspects.mjs';
 import {createPreparation,roster,train,choosePromotion,buyUpgrade,deployAt,launch,setLinearLevels} from './preparation.mjs';
-import {promotionOptions,promote,classWeapon,growthKeys} from './engine.mjs';
+import {promotionOptions,promote,classWeapon,growthKeys,footprint} from './engine.mjs';
 import {referenceWeapon,family} from './weapons.mjs';
 import {paths,H} from './battle.mjs';
 export async function mountPreparation(root,onLaunch,existing=null){
@@ -48,7 +49,8 @@ export async function mountPreparation(root,onLaunch,existing=null){
  }else if(tab==='aspects'){
  renderInventory(right,p,u,render);
  }else{
- const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{u.deployed=!u.deployed;render()});right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');for(let y=0;y<height(p.state);y++)for(let x=0;x<3;x++){const v=roster(p).find(a=>a.x===x&&a.y===y);const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()},!Number.isFinite(movementCost(p.state,x,y)));tile.classList.add('tile',terrainAt(p.state,x,y));tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
+ if(p.state.extensions?.dragonMount){right.append(button(u.mountedDragon?'Dismount silver dragon':'Mount silver dragon',()=>{if(u.mountedDragon)dismount(u);else mountDragon(p,u);render()},!u.mountedDragon&&p.army.some(v=>v.mountedDragon)),element('p','One sandbox companion; requires a free 2×2 deployment area.','note'));}
+ const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{u.deployed=!u.deployed;render()});right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');for(let y=0;y<height(p.state);y++)for(let x=0;x<3;x++){const v=roster(p).find(a=>footprint(a).some(t=>t.x===x&&t.y===y));const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()},!Number.isFinite(movementCost(p.state,x,y)));tile.classList.add('tile',terrainAt(p.state,x,y));tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
  }
  const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / '+roster(p).length+' units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state,p)},!deployed||roster(p).some(v=>promotionOptions(v,classes).length)));root.append(footer);
  }
