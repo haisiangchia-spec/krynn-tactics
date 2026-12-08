@@ -2,7 +2,7 @@ import {deathThroe,tickDraconianHazards} from './draconians.mjs';
 import {syncSharedHealth} from './encounters.mjs';
 import {runEvents} from './events.mjs';
 import {collectDrop,awardReward} from './rewards.mjs';
-import {defaultTerrain,terrainAt,movementCost,width,height,flightEnabled,traversalCost} from './terrain.mjs';
+import {defaultTerrain,terrainAt,movementCost,width,height,flightEnabled,traversalCost,landingLegal} from './terrain.mjs';
 import {active,objectiveOutcome,spawnReinforcements} from './objectives.mjs';
 import {settings} from './difficulty.mjs';
 import {personal,personalStats,personalCap} from './personal.mjs';
@@ -10,7 +10,7 @@ import {equipped,aspectStats,resistance,aspectDamage} from './aspects.mjs';
 import {awardXP,recordWound,grantXP} from './progression.mjs';
 import {referenceWeapon} from './weapons.mjs';
 import {profiles} from './class-profiles.mjs';
-import {accuracy,dodge,doubles,criticalDamage,distance,clamp,attackStats,masteryDamage,armorAdvantage,classWeapon,applyClass} from './engine.mjs';
+import {accuracy,dodge,doubles,criticalDamage,distance,clamp,attackStats,masteryDamage,armorAdvantage,classWeapon,applyClass,footprint,anchorDistance,footprintSize} from './engine.mjs';
 // Sandbox numbers are provisional; replace with audited tables without changing UI.
 export const W=10,H=8;
 export const terrain=defaultTerrain;
@@ -21,10 +21,20 @@ export function createBattle(){
  const state={turn:1,phase:'player',mapRate:0,units:[unit('f','Fighter','ally',1,3,'slashing','plate',false,1,[32,12,9,10,9,3]),unit('r','Ranger','ally',1,4,'projectile','leather',false,2,[25,10,13,12,4,5]),unit('w','Wizard','ally',0,3,'fire','robes',true,2,[23,13,10,10,3,8]),unit('c','Cleric','ally',0,5,'radiant','mail',true,1,[27,9,9,9,6,9]),unit('b','Bard','ally',2,5,'piercing','mail',false,1,[28,10,11,13,6,6]),unit('q','Rogue','ally',1,6,'piercing','leather',false,1,[24,10,13,15,4,4]),unit('e1','Guard','enemy',7,3,'cleaving','plate',false,1,[30,11,9,9,8,3]),unit('e2','Archer','enemy',8,2,'projectile','leather',false,2,[23,9,11,11,4,4]),unit('e3','Mage','enemy',8,6,'force','robes',true,2,[22,11,10,9,3,7]),unit('e4','Raider','enemy',7,6,'slashing','mail',false,1,[28,10,10,10,6,4])],log:['Training encounter started.']};
  for(const u of state.units){if(u.team==='enemy'){u.aiMode='advance';u.aiHome={x:u.x,y:u.y};}const key=u.team==='ally'?u.name.toLowerCase():({e2:'ranger',e3:'wizard'}[u.id]);if(profiles[key])Object.assign(u,profiles[key]);}return state;
 }
-export const at=(s,x,y)=>s.units.find(u=>active(u)&&u.x===x&&u.y===y);
+export const at=(s,x,y)=>s.units.find(u=>active(u)&&footprint(u).some(t=>t.x===x&&t.y===y));
 export const movement=(u,s)=>u.bound?0:u.mov+Number(personal(u,'samara'))+(u.haste||0)+(has(u,'zealous-rush')&&(s?.units??[]).some(v=>v.team===u.team&&active(v)&&v.hp/v.maxHP<.2&&u.bondedIds?.includes(v.id))?3:0);
 export const weaponFor=(u,path=u.path)=>(u.disarmed||u.petrifiedWeapon)?{power:0,hit:0,crit:0,weight:0}:referenceWeapon(u,path)||weapons[path];
-export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b,o=at(s,a,b),cost=traversalCost(s,u,a,b),n=c+cost;if(!Number.isFinite(cost)||o&&o.team!==u.team&&!has(u,'ethereal')&&!flightEnabled(s,u)||n>movement(u,s)||n>=(costs.get(k)??Infinity))continue;costs.set(k,n);q.push([a,b,n]);}}return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);const o=at(s,x,y);return (!o||o===u)&&Number.isFinite(movementCost(s,x,y))}));}
+export function reachable(s,u){
+ const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];
+ while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+ const a=x+dx,b=y+dy,k=a+','+b,cells=footprint(u,a,b),cost=Math.max(...cells.map(t=>traversalCost(s,u,t.x,t.y))),n=c+cost;
+ if(!Number.isFinite(cost)||n>movement(u,s)||n>=(costs.get(k)??Infinity))continue;
+ if(!flightEnabled(s,u)&&cells.some(t=>{const o=at(s,t.x,t.y);return o&&o.id!==u.id&&o.team!==u.team&&!has(u,'ethereal');}))continue;
+ costs.set(k,n);q.push([a,b,n]);
+ }}
+ return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);return landingLegal(s,u,x,y);}));
+}
 export const canAttack=(a,b,path=a.path)=>{const w=classWeapon(a,path);return active(a)&&active(b)&&((a.team==='ally'&&b.team==='enemy')||(a.team==='enemy'&&b.team==='ally'))&&distance(a,b)>=w.minRange&&distance(a,b)<=w.range;};
 export const has=(u,id)=>u.skills?.includes(id)??false;
 const neighbors=(s,u)=>(s?.units??[]).filter(v=>v.id!==u.id&&v.team===u.team&&active(v)&&distance(v,u)===1);
@@ -95,7 +105,7 @@ export function enemyTiles(s,e){
 }
 export function enemyChoices(s,e){
  const allies=s.units.filter(u=>u.team==='ally'&&active(u)),choices=[];
- for(const k of enemyTiles(s,e)){const [x,y]=k.split(',').map(Number),p={...e,x,y,tilesMoved:distance(e,{x,y})};const w=classWeapon(p,e.path);
+ for(const k of enemyTiles(s,e)){const [x,y]=k.split(',').map(Number),p={...e,x,y,tilesMoved:anchorDistance(e,{x,y})};const w=classWeapon(p,e.path);
  for(const a of allies){const d=distance(p,a),gap=Math.max(0,w.minRange-d,d-w.range);
  if(!gap){const f=forecast(p,a,e.path,s);choices.push({x,y,target:a,gap,priority:targetPriority(a),damage:f.damage*f.count,moved:p.tilesMoved});}
  else choices.push({x,y,target:null,gap,priority:0,damage:0,moved:p.tilesMoved});}}
@@ -107,7 +117,7 @@ export function activateEnemies(s){
  const groups=new Set(enemies.filter(e=>e.alerted&&e.aiGroup).map(e=>e.aiGroup));
  for(const e of enemies)if(e.aiGroup&&groups.has(e.aiGroup))e.alerted=true;
 }
-export function enemyPhase(s,rng=Math.random,record=null){s.phase='enemy';tickDraconianHazards(s,(v,n,t,k)=>extensionDamage(s,v,n,t,k));activateEnemies(s);for(const e of s.units.filter(u=>u.team==='enemy'&&active(u))){if(outcome(s))break;if(!e.hp)continue;e.done=false;if(!e.alerted){e.done=true;continue;}if(e.aiMode==='escape'){const exits=e.escapeTiles??[];const choices=[...enemyTiles(s,e)].map(k=>{const [x,y]=k.split(',').map(Number);return {x,y,gap:Math.min(...exits.map(t=>distance(t,{x,y}))),moved:distance(e,{x,y})};}).sort((a,b)=>a.gap-b.gap||a.moved-b.moved);if(choices.length){const c=choices[0];e.tilesMoved=c.moved;e.x=c.x;e.y=c.y;if(c.gap===0){e.escaped=true;s.log.push(e.name+' escaped.');}}e.done=true;runEvents(s);continue;}const c=enemyChoices(s,e)[0];if(c){e.tilesMoved=distance(e,c);e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng,record);}e.done=true;}for(const u of s.units){if(u.team==='enemy'){u.bound=false;u.disarmed=false;u.haste=0;u.guideDef=1;u.guideFor=1;}else{u.done=false;u.tilesMoved=0;u.haste=0;u.guideDef=1;u.guideFor=1;u.bound=false;u.disarmed=false;}}s.completedTurns=(s.completedTurns??0)+1;s.turn++;runEvents(s);if(!outcome(s))spawnReinforcements(s,(x,y)=>Number.isFinite(movementCost(s,x,y)),u=>{const rate=settings(s).enemy/100;if(u.team==='enemy'&&!u.difficultyScaled){for(const k of ['maxHP','str','mag','def','for','dex','mas','spd','lck'])u[k]=Math.max(k==='maxHP'?1:0,Math.round(u[k]*rate));u.hp=u.maxHP;u.difficultyScaled=true;}});for(const u of s.units){u.righteousCause=false;tickHealing(u,s);u.turnKills=0;if(u.superconductorUntil<s.turn)u.superconductor=0;if(u.relishUntil<s.turn)u.relish=false;}s.phase='player';tickDraconianHazards(s,(v,n,t,k)=>extensionDamage(s,v,n,t,k));runEvents(s);}
+export function enemyPhase(s,rng=Math.random,record=null){s.phase='enemy';tickDraconianHazards(s,(v,n,t,k)=>extensionDamage(s,v,n,t,k));activateEnemies(s);for(const e of s.units.filter(u=>u.team==='enemy'&&active(u))){if(outcome(s))break;if(!e.hp)continue;e.done=false;if(!e.alerted){e.done=true;continue;}if(e.aiMode==='escape'){const exits=e.escapeTiles??[];const choices=[...enemyTiles(s,e)].map(k=>{const [x,y]=k.split(',').map(Number);return {x,y,gap:Math.min(...exits.map(t=>distance(t,{x,y}))),moved:anchorDistance(e,{x,y})};}).sort((a,b)=>a.gap-b.gap||a.moved-b.moved);if(choices.length){const c=choices[0];e.tilesMoved=c.moved;e.x=c.x;e.y=c.y;if(c.gap===0){e.escaped=true;s.log.push(e.name+' escaped.');}}e.done=true;runEvents(s);continue;}const c=enemyChoices(s,e)[0];if(c){e.tilesMoved=anchorDistance(e,c);e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng,record);}e.done=true;}for(const u of s.units){if(u.team==='enemy'){u.bound=false;u.disarmed=false;u.haste=0;u.guideDef=1;u.guideFor=1;}else{u.done=false;u.tilesMoved=0;u.haste=0;u.guideDef=1;u.guideFor=1;u.bound=false;u.disarmed=false;}}s.completedTurns=(s.completedTurns??0)+1;s.turn++;runEvents(s);if(!outcome(s))spawnReinforcements(s,(x,y)=>Number.isFinite(movementCost(s,x,y)),u=>{const rate=settings(s).enemy/100;if(u.team==='enemy'&&!u.difficultyScaled){for(const k of ['maxHP','str','mag','def','for','dex','mas','spd','lck'])u[k]=Math.max(k==='maxHP'?1:0,Math.round(u[k]*rate));u.hp=u.maxHP;u.difficultyScaled=true;}});for(const u of s.units){u.righteousCause=false;tickHealing(u,s);u.turnKills=0;if(u.superconductorUntil<s.turn)u.superconductor=0;if(u.relishUntil<s.turn)u.relish=false;}s.phase='player';tickDraconianHazards(s,(v,n,t,k)=>extensionDamage(s,v,n,t,k));runEvents(s);}
 
 export const abilities={fighter:{name:'Shove',description:'Push an adjacent unit one tile away.'},ranger:{name:'Guide',description:'Grant an adjacent ally +1 movement this turn.'},rogue:{name:'Disarm',description:'Suppress an adjacent enemy’s weapon stats through its next phase.'},wizard:{name:'Dimension Step',description:'Move an adjacent ally to your opposite side.'},cleric:{name:'Cure Wounds',description:'Restore HP to an adjacent ally.'},bard:{name:'Enthralling Melody',description:'Prevent an adjacent enemy moving during its next phase.'}};
 export const abilityKey=u=>u.tree||u.name.toLowerCase();
@@ -122,7 +132,7 @@ export function abilityPreview(s,a,b){
   if(key==='wizard'&&!ally)return null;
   if(key==='fighter'&&a.x!==b.x&&a.y!==b.y)return null;
   const x=key==='fighter'?b.x+Math.sign(b.x-a.x):2*a.x-b.x,y=key==='fighter'?b.y+Math.sign(b.y-a.y):2*a.y-b.y;
-  if(!Number.isFinite(movementCost(s,x,y))||at(s,x,y))return null;
+  if(footprintSize(a)>1||footprintSize(b)>1||!landingLegal(s,b,x,y))return null;
   return {key,x,y,text:'Move '+b.name+' to tile '+(x+1)+', '+(y+1)};
  }
  if(key==='ranger'&&ally)return {key,text:'+1 movement'+(has(a,'stand-together')?', +40% DEF':'')+(has(a,'foresters-blessing')?', +40% FOR':'')};
