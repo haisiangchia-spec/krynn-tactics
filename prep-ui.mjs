@@ -1,3 +1,4 @@
+import {woundLabel} from './progression.mjs';
 import {encounters,selectEncounter} from './encounters.mjs';
 import {maps,selectMap,exitTiles} from './maps.mjs';
 import {height,movementCost,terrainAt} from './terrain.mjs';
@@ -27,7 +28,7 @@ export async function mountPreparation(root,onLaunch,existing=null){
  const layout=element('div',null,'prep-layout'),left=element('div',null,'prep-roster'),right=element('div',null,'prep-detail');layout.append(left,right);root.append(layout);
  for(const v of roster(p)){const row=button(v.name+' · '+v.className+' · Lv '+v.level,()=>{u=v;candidate=null;render()});row.className='roster-row'+(v===u?' active':'');row.setAttribute('aria-pressed',String(v===u));left.append(row);}
  right.append(element('h2',u.name+' — '+u.className),element('p','Level '+u.level+' · XP '+(u.xp||0)+'/100 · Tier '+u.tier+' · '+u.armor+' · MOV '+u.mov));
- const stats=element('div',null,'prep-stats');growthKeys.forEach((key,i)=>stats.append(element('span',statLabels[i]+' '+u[key])));right.append(stats);
+ const stats=element('div',null,'prep-stats');growthKeys.forEach((key,i)=>stats.append(element('span',statLabels[i]+' '+u[key])));right.append(stats);if(u.wounds?.length){const history=element('details');history.append(element('summary','Grave Wounds ('+u.wounds.length+')'));for(const wound of u.wounds)history.append(element('p',woundLabel(wound),'note'));right.append(history);}
  const controls=element('div',null,'prep-controls');controls.append(button('Train +1 level',()=>{train(p,u,classes);render()},u.level>=50||promotionOptions(u,classes).length>0),button('Train to next milestone',()=>{while(train(p,u,classes)){}render()},u.level>=50||promotionOptions(u,classes).length>0));right.append(controls);
  const tabs=element('div',null,'prep-controls');for(const [key,name] of [['classes','Classes'],['weapons','Weapons'],['aspects','Inventory'],['shop','Shop'],['deploy','Deployment']]){const b=button(name,()=>{tab=key;render()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);}right.append(tabs);
  if(tab==='classes'){
