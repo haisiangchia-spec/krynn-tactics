@@ -2,12 +2,26 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='bonds'){
+ if(id==='aspect'){
+ // Sandbox only: retain the existing total enemy HP budget, with five stationary targets.
+ const enemies=s.units.filter(u=>u.team==='enemy'),budget=enemies.reduce((n,u)=>n+u.maxHP,0);
+ const spots=[{x:7,y:1},{x:8,y:2},{x:7,y:3},{x:8,y:4},{x:7,y:5}];
+ const heads=['Red','Blue','Green','Black','White'],types=['fire','lightning','force','force','force'];
+ const fifth={...structuredClone(enemies[0]),id:'aspect-fifth',aspectExtra:true};
+ s.units.push(fifth);enemies.push(fifth);
+ enemies.forEach((u,i)=>{
+  u.aspectBase=structuredClone(u);delete u.aspectBase.aspectExtra;
+  const hp=Math.floor(budget/5)+(i<budget%5?1:0);
+  Object.assign(u,spots[i],{name:heads[i]+' Head',aspectHead:heads[i].toLowerCase(),sharedHealth:'aspect',aiMode:'stationary',aiHome:spots[i],classProfile:undefined,type:types[i],magical:true,minRange:1,range:2,maxHP:hp,hp,mov:0});
+  delete u.drop;
+ });
+ s.objective={kind:'boss',ids:enemies.map(u=>u.id)};
+ }else if(id==='bonds'){
  s.extensions={bonds:true};s.objective={kind:'rout'};
  const enemies=s.units.filter(u=>u.team==='enemy');setBond(enemies[0],enemies[1],'A');setBond(enemies[2],enemies[3],'B');
  }else if(id==='tactics'){
@@ -43,5 +57,5 @@ export function selectEncounter(p,id){
  return true;
 }
 // A linked pool uses the same absolute HP and maximum HP for all linked enemies.
-export function initSharedHealth(s){const groups=new Set(s.units.map(u=>u.sharedHealth).filter(Boolean));for(const id of groups){const members=s.units.filter(u=>u.sharedHealth===id);const hp=members.reduce((n,u)=>n+u.maxHP,0);for(const u of members){u.maxHP=hp;u.hp=hp;}}}
+export function initSharedHealth(s){const groups=new Set(s.units.map(u=>u.sharedHealth).filter(Boolean));for(const id of groups){const members=s.units.filter(u=>u.sharedHealth===id);if(members.every(u=>u.sharedHealthInitialized))continue;const hp=members.reduce((n,u)=>n+u.maxHP,0);for(const u of members){u.maxHP=hp;u.hp=hp;u.sharedHealthInitialized=true;}}}
 export function syncSharedHealth(s,u){if(!u.sharedHealth)return [];const defeated=[];for(const v of s.units.filter(v=>v!==u&&v.sharedHealth===u.sharedHealth)){if(active(v)&&u.hp===0)defeated.push(v);v.hp=u.hp;}return defeated;}
