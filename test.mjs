@@ -769,3 +769,18 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert(bonds.setBond(a,friends[1],'none'));assert(!bonds.isBonded(a,friends[1]));assert(!bonds.isBonded(friends[1],a));assert.equal(bonds.bondBonus(s,a).rank,0);
  console.log('C+ legacy bond effects, independent generic bonuses, strongest-rank cap, range, death and downgrade passed');
 }
+
+{
+ const s=b.createBattle(),u=s.units[0];
+ s.waygates=[{id:'A',ends:[{x:2,y:3},{x:6,y:3}]}];
+ assert(b.reachable(s,u).has('2,3'));
+ assert.deepEqual(b.movementDestination(s,u,2,3),{x:6,y:3,moved:1,gate:'A'});
+ assert(b.enemyTiles(s,u).has('6,3'));
+ u.x=6;u.y=3;
+ assert.deepEqual(b.movementDestination(s,u,6,3),{x:6,y:3,moved:0});
+ u.x=1;u.y=3;
+ const blocker=s.units.find(v=>v.team==='enemy');blocker.x=6;blocker.y=3;
+ assert.equal(b.movementDestination(s,u,2,3),null);
+ assert(!b.reachable(s,u).has('2,3'));
+ console.log('Paired Waygate movement, AI destinations, no bounce and blocked exit tests passed');
+}
