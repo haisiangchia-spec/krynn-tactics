@@ -267,3 +267,9 @@ assert(f({skills:['sharpened-will'],aspect:'ziegrich'}).hit>=f({aspect:'ziegrich
 b.grantWard(s,a,3);b.grantWard(s,a,1);assert.equal(b.wardMultiplier(s,a),1.25);s.turn+=2;assert.equal(b.wardMultiplier(s,a),1.25);s.turn++;assert.equal(b.wardMultiplier(s,a),1);
 console.log('Remaining passive interaction and ward duration tests passed');
 }
+
+{
+const diff=await import('./difficulty.mjs');
+for(const id of ['mortal','hero','deity']){const p=prep.createPreparation(rules.classes),a=prep.roster(p)[0],e=p.state.units.find(u=>u.team==='enemy'),base=e.maxHP;assert(diff.setDifficulty(p,id));assert(prep.launch(p));assert.equal(e.maxHP,Math.round(base*diff.difficulties[id].enemy/100));const hp=e.maxHP;diff.scaleEnemies(p.state);assert.equal(e.maxHP,hp);assert(!diff.setDifficulty(p,'hero'));prog.awardXP(p.state,a,e,'combat',()=>.99);assert.equal(a.xp,Math.round(15*diff.difficulties[id].xp/100));for(const enemy of p.state.units.filter(u=>u.team==='enemy'))enemy.hp=0;const next=prep.nextPreparation(p);assert.equal(next.gold,5000+Math.round(1000*diff.difficulties[id].gold/100));assert.equal(next.state.difficulty.id,id);}
+console.log('Difficulty scaling, XP, gold and persistence tests passed');
+}
