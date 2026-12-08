@@ -1,3 +1,4 @@
+import {aspects,equipAspect} from './aspects.mjs';
 import {createPreparation,roster,train,choosePromotion,buyUpgrade,deployAt,launch} from './preparation.mjs';
 import {promotionOptions,promote,classWeapon,growthKeys} from './engine.mjs';
 import {referenceWeapon,family} from './weapons.mjs';
@@ -17,7 +18,7 @@ export async function mountPreparation(root,onLaunch,existing=null){
  right.append(element('h2',u.name+' — '+u.className),element('p','Level '+u.level+' · XP '+(u.xp||0)+'/100 · Tier '+u.tier+' · '+u.armor+' · MOV '+u.mov));
  const stats=element('div',null,'prep-stats');growthKeys.forEach((key,i)=>stats.append(element('span',statLabels[i]+' '+u[key])));right.append(stats);
  const controls=element('div',null,'prep-controls');controls.append(button('Train +1 level',()=>{train(p,u,classes);render()},u.level>=50||promotionOptions(u,classes).length>0),button('Train to next milestone',()=>{while(train(p,u,classes)){}render()},u.level>=40||promotionOptions(u,classes).length>0));right.append(controls);
- const tabs=element('div',null,'prep-controls');for(const [key,name] of [['classes','Classes'],['weapons','Weapons'],['deploy','Deployment']]){const b=button(name,()=>{tab=key;render()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);}right.append(tabs);
+ const tabs=element('div',null,'prep-controls');for(const [key,name] of [['classes','Classes'],['weapons','Weapons'],['aspects','Relics'],['deploy','Deployment']]){const b=button(name,()=>{tab=key;render()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);}right.append(tabs);
  if(tab==='classes'){
  const skills=classes.flatMap(c=>c.skills||[]);right.append(element('h3','Retained passives'));for(const id of u.skills)right.append(element('p',id+' — '+(skills.find(s=>s.id===id)?.description||''),'note'));if(!u.skills.length)right.append(element('p','No promoted-class passives yet.','note'));
  const options=promotionOptions(u,classes);right.append(element('h3','Promotion'));if(!options.length)right.append(element('p',u.tier===3?'Final class tier reached.':'Available at level '+(u.tier===1?10:30)+'.'));
@@ -27,6 +28,10 @@ export async function mountPreparation(root,onLaunch,existing=null){
  right.append(element('h3','Weapon tokens'),element('p',p.tokens.map((n,i)=>'Tier '+(i+1)+': '+n).join(' · ')));
  const fmt=w=>w?'PWR '+w.power+' · ACC '+w.hit+' · CRT '+w.crit+' · WT '+w.weight:'Unavailable';
  for(let i=0;i<4;i++){const stage=u.upgrades[i],w=referenceWeapon(u,i),next=referenceWeapon(u,i,stage+1),block=element('div',null,'prep-weapon');block.append(element('h3',paths[i]+' · '+family(u,i)+' · Stage '+(stage+1)+'/8'),element('p',fmt(w)),element('p',next?'Next: '+fmt(next):'Maximum stage','note'));block.append(button('Upgrade · Tier '+(Math.floor(stage/2)+1)+' token',()=>{buyUpgrade(p,u,i);render()},!next||!p.tokens[Math.floor(stage/2)]));right.append(block);}
+ }else if(tab==='aspects'){
+ right.append(element('h3','Eternal Aspects'),element('p','One active relic per character. All implemented relics are unlocked for sandbox testing.','note'));
+ const current=aspects.find(a=>a.id===u.aspect);right.append(element('p','Equipped: '+(current?.name||'None')),button('Unequip',()=>{equipAspect(p,u,null);render()},!current));
+ for(const a of aspects){const owner=p.army.find(v=>v.aspect===a.id);const block=element('div',null,'prep-weapon');block.append(element('h3',a.name),element('p',a.description+(a.status==='provisional'?' (provisional)':'')));block.append(button(owner?'Equipped by '+owner.name:a.status==='pending'?'Pending verification':'Equip',()=>{equipAspect(p,u,a.id);render()},!!owner||a.status==='pending'));right.append(block);}
  }else{
  const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{u.deployed=!u.deployed;render()});right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');for(let y=0;y<H;y++)for(let x=0;x<3;x++){const v=roster(p).find(a=>a.x===x&&a.y===y);const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()});tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
  }
