@@ -30,11 +30,11 @@ export function configureChapter(p,n){
  if(!(c.encounter?selectEncounter(p,c.encounter):selectMap(p,c.map)))return false;
  s.chapter=n;s.campaignChapter=n;s.chapterTitle=c.title;
  if(!campaignTerrain(s,n))return false;
- if(n===19||n===27){
+ if(n===12||n===19||n===27){
  const dragon=s.units.find(u=>u.id==='e1');s.extensions={...s.extensions,flight:true,dragonBreath:true,dragonFear:true};
  const probe={...dragon,size:2};const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));
  const spot=spots.find(t=>landingLegal(s,probe,t.x,t.y));if(!spot)throw Error('No dragon landing site in chapter '+n);
- Object.assign(dragon,spot,{name:n===19?'Red Dragon':'Blue Dragon',dragon:n===19?'red':'blue',size:2,flying:true,aiHome:{...spot},classProfile:undefined,weaponFamily:'axe'});
+ Object.assign(dragon,spot,{name:n===12?'Black Dragon':n===19?'Green Dragon':'Blue Dragon',dragon:n===12?'black':n===19?'green':'blue',size:2,flying:true,aiHome:{...spot},classProfile:undefined,weaponFamily:'axe'});
  }
  const initial=s.units.filter(u=>u.team==='enemy'),normal=initial.filter(u=>!u.structure&&!u.sharedHealth&&!u.supportHeal&&!u.crystalLink&&!u.dragon);
  if(n===28){
