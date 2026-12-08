@@ -651,3 +651,20 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  for(const names of Object.values(theme.attackNames))assert.equal(names.length,4);
  console.log('Complete Krynn theme mappings for classes, passives, equipment, traits and injuries passed');
 }
+
+{
+ const dr=await import('./draconians.mjs'),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs');
+ const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),v=s.units.find(u=>u.id==='e1'),other=s.units.find(u=>u.id==='e2');
+ s.units=[a,v,other];s.extensions={draconians:true};Object.assign(a,{x:3,y:3,hp:100,maxHP:100});Object.assign(v,{x:4,y:3,hp:0,draconian:'baaz'});Object.assign(other,{x:5,y:3,hp:100,maxHP:100});
+ const hurt=(u,n,type,source)=>b.extensionDamage(s,u,n,type,source);
+ dr.deathThroe(s,v,a,hurt,{magical:false});assert.equal(a.petrifiedWeapon,1);assert.equal(b.weaponFor(a).power,0);
+ dr.deathThroe(s,v,a,hurt,{magical:false});assert.equal(a.petrifiedWeapon,1);
+ v.deathThroeTriggered=false;dr.deathThroe(s,v,a,hurt,{magical:true});assert.equal(a.petrifiedWeapon,1);
+ v.deathThroeTriggered=false;v.draconian='bozak';dr.deathThroe(s,v,a,hurt,{magical:false});assert.equal(a.hp,85);assert.equal(other.hp,85);
+ v.deathThroeTriggered=false;v.draconian='kapak';dr.deathThroe(s,v,a,hurt,{magical:false});a.x=4;
+ assert.equal(dr.hazardLabels(s,4,3)[0].kind,'acid');dr.tickDraconianHazards(s,hurt);assert.equal(a.hp,75);dr.tickDraconianHazards(s,hurt);assert.equal(a.hp,75);
+ v.deathThroeTriggered=false;v.draconian='aurak';dr.deathThroe(s,v,a,hurt,{magical:false});assert.equal(dr.hazardLabels(s,5,3)[0].kind,'burst');s.turn++;dr.tickDraconianHazards(s,hurt);assert.equal(a.hp,45);assert.equal(other.hp,65);
+ s.turn++;dr.tickDraconianHazards(s,hurt);assert.equal(s.hazards.length,0);
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'draconians'));assert.equal(p.state.units.filter(u=>u.draconian).length,4);assert(maps.selectMap(p,'forest'));assert(!p.state.extensions);assert(!p.state.units.some(u=>u.draconian));assert.equal(p.state.units.find(u=>u.id==='e1').maxHP,30);
+ console.log('Draconian death effects, duplicate prevention, hazard timing and baseline reset passed');
+}
