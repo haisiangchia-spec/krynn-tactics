@@ -1,3 +1,4 @@
+import {itemLabel} from './theme.mjs';
 import {syncPersonalHP} from './personal.mjs';
 import {aspects} from './aspects.mjs';
 // Item values: https://mgn.gg/dark-deity-game-manual-player-guide-and-more (section 6b).
@@ -19,6 +20,6 @@ export function consumeItem(p,u,i){
  const item=itemById(u.inventory[i]);if(!item||item.kind==='aspect')return false;
  if(item.kind==='boost'){u[item.stat]+=item.amount;if(item.stat==='maxHP')u.hp=Math.min(u.maxHP,u.hp+item.amount);}
  else{if(u.hp>=u.maxHP)return false;u.hp=Math.min(u.maxHP,u.hp+(Math.round((item.kind==='heal'?item.amount:u.maxHP*item.amount/100)*(u.personalSkill==='cia'?1.5:1))));}
- syncPersonalHP(u);u.inventory[i]=null;syncAspect(u);if(p.started){u.done=true;p.state.log.push(u.name+' used '+item.name+'.');}return true;
+ syncPersonalHP(u);u.inventory[i]=null;syncAspect(u);if(p.started){u.done=true;p.state.log.push(u.name+' used '+itemLabel(item)+'.');}return true;
 }
 export const describeItem=i=>i.kind==='aspect'?i.description:i.kind==='boost'?'Permanent +'+i.amount+' '+i.stat:i.kind==='percent'?'Restore '+i.amount+'% maximum HP':'Restore '+i.amount+' HP';
