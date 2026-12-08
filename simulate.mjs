@@ -1,3 +1,4 @@
+import {footprint} from './engine.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createPreparation,roster,train,choosePromotion,launch} from './preparation.mjs';
@@ -16,7 +17,7 @@ import {nextPreparation} from './preparation.mjs';
 import {distance,promotionOptions,classWeapon} from './engine.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
 function rngFor(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-function invariant(s){const occupied=new Set();for(const u of s.units){assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.maxHP,u.id+' invalid HP');if(active(u)){assert(Number.isInteger(u.x)&&Number.isInteger(u.y)&&u.x>=0&&u.x<width(s)&&u.y>=0&&u.y<height(s),`${s.mapId??'training'}: ${u.id} outside map at ${u.x},${u.y}`);assert(Number.isFinite(movementCost(s,u.x,u.y)),`${s.mapId??'training'}: ${u.id} on impassable tile ${u.x},${u.y}`);const key=u.x+','+u.y;assert(!occupied.has(key),'Overlap '+key);occupied.add(key);}}}
+function invariant(s){const occupied=new Set();for(const u of s.units){assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.maxHP,u.id+' invalid HP');if(active(u)){assert(Number.isInteger(u.x)&&Number.isInteger(u.y)&&u.x>=0&&u.x<width(s)&&u.y>=0&&u.y<height(s),`${s.mapId??'training'}: ${u.id} outside map at ${u.x},${u.y}`);assert(Number.isFinite(movementCost(s,u.x,u.y)),`${s.mapId??'training'}: ${u.id} on impassable tile ${u.x},${u.y}`);for(const t of footprint(u)){assert(Number.isFinite(movementCost(s,t.x,t.y)));const key=t.x+','+t.y;assert(!occupied.has(key),'Overlap '+key);occupied.add(key);}}}}
 let duels=0, strikes=0;
 for(const base of classes.filter(c=>c.tier===1))for(const mid of classes.filter(c=>c.tree===base.tree&&c.tier===2))for(const end of classes.filter(c=>c.tree===base.tree&&c.tier===3))for(let path=0;path<4;path++)for(let sample=0;sample<12;sample++){
  const rng=rngFor(1+duels);const p=createPreparation(classes),u=roster(p).find(v=>v.tree===base.tree);while(train(p,u,classes,rng)){}assert(choosePromotion(p,u,mid.id,classes));while(train(p,u,classes,rng)){}assert(choosePromotion(p,u,end.id,classes));
@@ -111,7 +112,7 @@ assert.equal(victories+defeats+timeouts,120);
   report.push(row);
  }
  const total=report.reduce((a,r)=>({battles:a.battles+r.battles,victories:a.victories+r.victories,defeats:a.defeats+r.defeats,timeouts:a.timeouts+r.timeouts}),{battles:0,victories:0,defeats:0,timeouts:0});
- assert.equal(total.battles,256);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
+ assert.equal(total.battles,272);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
  // Coverage gates: do not silently lose an entire mechanic when the bot changes.
  for(const key of ['fighter','ranger','rogue','wizard','cleric','bard'])assert(support.abilities[key]>0,'No simulated uses of '+key);
  assert(support.items>0,'No simulated consumable uses');
