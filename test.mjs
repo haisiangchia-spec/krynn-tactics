@@ -239,3 +239,18 @@ assert(b.targetPriority({...aa,aspect:'hecleon'})<b.targetPriority(aa));assert(b
 for(const id of ['ancara','linhera','huss','varden','vosh','theron','sarathel']){const f=b.forecast({...aa,aspect:id},ab,0,aspectAudit);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),id);}
 const theronPrep=prep.createPreparation(rules.classes),theronUnit=prep.roster(theronPrep)[0];theronUnit.aspectCrits=7;assert(prep.launch(theronPrep));for(const e of theronPrep.state.units.filter(u=>u.team==='enemy'))e.hp=0;const theronNext=prep.nextPreparation(theronPrep);assert.equal(prep.roster(theronNext)[0].aspectCrits,7);assert(prep.train(theronNext,prep.roster(theronNext)[0],rules.classes,()=>.99));assert.equal(prep.roster(theronNext)[0].aspectCrits,0);
 console.log('Expanded aspect targeting, forecast and persistence tests passed');
+
+const personalData=await import('./personal.mjs');
+assert.equal(personalData.personalSkills.length,30);
+assert.equal(Object.keys(personalData.personalGrowths).length,30);
+for(const entry of personalData.personalSkills){const rates=personalData.personalGrowths[entry.id];assert.equal(rates.length,9);assert(rates.every(n=>Number.isFinite(n)&&n>=0));}
+const personalPrep=prep.createPreparation(rules.classes),personalUnit=prep.roster(personalPrep)[0],baseHP=personalUnit.maxHP;
+assert(personalData.selectPersonal(personalUnit,'monroe'));assert.equal(personalUnit.maxHP,baseHP+Math.floor(personalUnit.mas/2));const withBonus=personalUnit.maxHP;
+personalData.syncPersonalHP(personalUnit);assert.equal(personalUnit.maxHP,withBonus);
+personalUnit.mas+=2;personalData.syncPersonalHP(personalUnit);assert.equal(personalUnit.maxHP,withBonus+1);
+assert(personalData.selectPersonal(personalUnit,'irving'));assert.equal(personalUnit.maxHP,baseHP);assert.deepEqual(personalUnit.personalGrowth,personalData.personalGrowths.irving);
+assert(personalData.selectPersonal(personalUnit,'alden'));const old={...personalUnit};assert(prep.train(personalPrep,personalUnit,rules.classes,()=>.99));assert(['maxHP','str','mag','def','for','dex','mas','spd','lck'].filter(k=>personalUnit[k]>old[k]).length>=4);
+assert(personalData.selectPersonal(personalUnit,'samara'));assert.equal(b.movement(personalUnit,personalPrep.state),personalUnit.mov+1);
+assert(!personalData.selectPersonal(personalUnit,'wren'));
+for(const skill of personalData.personalSkills.filter(s=>s.status!=='pending')){const f=b.forecast({...personalUnit,personalSkill:skill.id},personalPrep.state.units.find(u=>u.team==='enemy'),0,personalPrep.state);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),skill.id);}
+console.log('Personal growth registry, HP bonus, template switching and passive forecast tests passed');
