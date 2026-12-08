@@ -46,7 +46,7 @@ export function gainLevel(unit,rng=Math.random){
  const growth=unit.classProfile?.growth??unit.growth;
  if(!growth||growth.length!==9)throw Error('Missing class growth data');
  if((unit.tier===1&&unit.level>=10)||(unit.tier===2&&unit.level>=30))throw Error('Promotion required');
- const next={...unit,level:unit.level+1};
+ const next={...unit,level:unit.level+1,aspectCrits:0};
  for(const [i,k] of growthKeys.entries()){
   const total=Math.max(0,growth[i]+(unit.personalGrowth?.[i]??0));
   const gain=(k==='maxHP'?1:0)+Math.floor(total/100)+(rng()*100<total%100?1:0);
