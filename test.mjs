@@ -1004,3 +1004,27 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const u=structuredClone(q.campaignTemplates[0]);camp.developUnit(u,32,rules.classes,['knight','champion']);assert.equal(u.level,32);assert.equal(u.tier,3);assert.equal(u.classId,'champion');assert(u.maxHP>q.campaignTemplates[0].maxHP);
  console.log('Campaign entry, first transition, checkpoint and deterministic promotion passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),camp=await import('./campaign.mjs'),terrain=await import('./terrain.mjs'),save=await import('./save.mjs');
+ const {chapters}=await import('./campaign-data.mjs');
+ let p=prep.createCampaign(rules.classes);
+ for(const c of chapters){
+  assert.equal(p.state.campaignChapter,c.chapter);
+  assert.equal(prep.deploymentError(p),'','Chapter '+c.chapter+' deployment');
+  assert.equal(new Set(p.army.map(u=>u.id)).size,p.army.length);
+  assert(p.army.every(u=>u.personalSkill&&u.level>=1));
+  const saved=save.decodeSave(save.encodeSave(p));assert.equal(saved.state.campaignChapter,c.chapter);
+  const s=prep.launch(p);assert(s,'Chapter '+c.chapter+' launch');
+  const enemies=s.units.filter(u=>u.team==='enemy');assert.equal(enemies.length,c.chapter===15?s.units.filter(u=>u.team==='ally').length:c.enemyCount,'Chapter '+c.chapter+' enemy count');
+  for(const u of s.units)assert(terrain.landingLegal(s,u,u.x,u.y),'Chapter '+c.chapter+' invalid footprint '+u.id);
+  if([19,21,27].includes(c.chapter))assert(enemies.some(u=>u.dragon&&u.size===2),'Missing dragon '+c.chapter);
+  if(c.chapter===28)assert.equal(enemies.find(u=>u.crystalLink).crystalLink.ids.length,8);
+  // Synthetic victory: checks transition plumbing, not battle difficulty.
+  s.objective={kind:'boss',ids:enemies.map(u=>u.id)};s.protectedAssets=[];for(const u of enemies)u.hp=0;
+  const next=prep.nextPreparation(p);
+  if(c.chapter===28){assert.equal(next,null);break;}
+  assert(next,'Transition after '+c.chapter);assert(next.gold>=p.gold);p=next;
+ }
+ console.log('All 28 campaign setups, legal deployments, enemy counts, saves and synthetic victory transitions passed');
+}
