@@ -12,7 +12,7 @@ export const maps={
 export function exitTiles(s){const x=width(s)-1;return Array.from({length:height(s)},(_,y)=>({x,y})).filter(t=>Number.isFinite(movementCost(s,t.x,t.y))).filter((t,i,a)=>i===Math.floor(a.length/3)||i===Math.floor(2*a.length/3));}
 export function selectMap(p,id){
  if(p.started||!Object.hasOwn(maps,id))return false;
- const s=p.state,rows=maps[id].rows,probe={terrain:rows},w=width(probe),h=height(probe);
+ const s=p.state; s.units=s.units.filter(u=>u.team!=='neutral');delete s.speedBonus;const rows=maps[id].rows,probe={terrain:rows},w=width(probe),h=height(probe);
  const slots=(side)=>Array.from({length:h},(_,y)=>Array.from({length:3},(_,i)=>({x:side==='ally'?i:w-1-i,y}))).flat().filter(t=>Number.isFinite(movementCost(probe,t.x,t.y))).sort((a,b)=>Math.abs(a.y-(h-1)/2)-Math.abs(b.y-(h-1)/2)||a.x-b.x||a.y-b.y);
  const allies=slots('ally'),enemies=slots('enemy'),a=s.units.filter(u=>u.team==='ally'),e=s.units.filter(u=>u.team==='enemy');
  if(allies.length<a.length||enemies.length<e.length)return false;
