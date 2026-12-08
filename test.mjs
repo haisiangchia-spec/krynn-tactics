@@ -306,7 +306,7 @@ console.log('Objective variants, escape legality and scheduled reinforcement tes
 const eng=await import('./engine.mjs'),xp=await import('./progression.mjs');
 // Original wiki table, transposed from armor rows; independent expected fixtures.
 const types=['bludgeoning','piercing','slashing','cleaving','projectile','force','fire','radiant','lightning'];
-const expected=[[35,-10,-5,20,-5,35,-5,20,-5],[15,40,-10,-5,20,15,-10,-5,20],[-10,-5,30,-10,30,-30,30,-10,30],[-5,10,20,30,-10,-5,20,30,-10]];
+const expected=[[35,-10,-5,20,-5,35,-5,20,-5],[15,40,-10,-5,20,15,-10,-5,20],[-10,-5,30,-10,30,-10,30,-10,30],[-5,10,20,30,-10,-5,20,30,-10]];
 for(const [i,armor] of eng.armorTypes.entries())for(const [j,type] of types.entries())assert.equal(eng.armorAdvantage(type,armor),expected[i][j]);
 assert.throws(()=>eng.armorAdvantage('invalid','plate'));
 assert.equal(eng.masteryDamage(30,10,30,30),34);
@@ -513,3 +513,5 @@ console.log('Custom difficulty and original level-one template tests passed');
  for(let path=0;path<4;path++){const w=r.classWeapon(u,path);assert(wd.referenceWeapon(u,path));assert(w.minRange>=1&&w.range>=w.minRange&&w.range<=3,c.id);for(let dist=0;dist<5;dist++){const target={...u,id:'test',team:'enemy',x:u.x+dist};assert.equal(b.canAttack(u,target,path),dist>=w.minRange&&dist<=w.range,c.id+' '+path+' '+dist);}}}
  console.log('All 320 weapon stages, token transitions and 216 class weapon ranges tested');
 }
+
+assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double Axe+1
