@@ -166,3 +166,14 @@ assert.equal(patient.healingQueue.length,0);
 const rush={...healer,skills:['zealous-rush'],bondedIds:[patient.id]};
 patient.hp=1;assert.equal(b.movement(rush,regen),rush.mov+3);
 console.log('Cleric passive regression tests passed');
+
+const bardState=b.createBattle(), bard=bardState.units.find(u=>u.id==='b'), bardEnemy=bardState.units.find(u=>u.id==='e1');
+const trio={...bard,skills:['storm-strike','squall-strike','tempest-strike']};
+assert(Math.abs(b.bardProcRolls(trio,()=>0).damageMultiplier-1.3**3)<1e-9);
+assert.equal(b.bardProcRolls(trio,()=>.99).damageMultiplier,1);
+assert.equal(b.bardProcRolls({...bard,skills:['eye-of-the-storm']},()=>.34).eye,true);
+assert.equal(b.bardProcRolls({...bard,skills:['eye-of-the-storm']},()=>.35).eye,false);
+Object.assign(bard,{x:4,y:3,skills:['fettering-winds']});Object.assign(bardEnemy,{x:7,y:3});
+assert(b.useAbility(bardState,bard,bardEnemy));assert.equal(b.movement(bardEnemy),0);
+assert.equal(rules.classes.filter(c=>c.tier>1).flatMap(c=>c.skills||[]).length,96);
+console.log('Bard proc and registry regression tests passed');
