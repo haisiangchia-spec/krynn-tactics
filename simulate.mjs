@@ -10,6 +10,8 @@ import {pendingPromotions,promoteInBattle} from './progression.mjs';
 import {setDifficulty,setModifier} from './difficulty.mjs';
 import {runEvents} from './events.mjs';
 import {availableObjects,interact} from './rewards.mjs';
+import {recruits,recruit} from './recruitment.mjs';
+import {consumeItem,itemById} from './inventory.mjs';
 import {nextPreparation} from './preparation.mjs';
 import {distance,promotionOptions,classWeapon} from './engine.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
@@ -43,7 +45,7 @@ assert.equal(victories+defeats+timeouts,120);
 
  // Objective-aware stress tests, independent of the legacy training cohorts.
  const scenarios=[...Object.keys(maps).map(id=>({id:'map:'+id,map:id})),...Object.keys(encounters).map(id=>({id:'encounter:'+id,encounter:id})),...['defend','timed-rout','quota','escape-one','escape-all'].map(kind=>({id:'objective:'+kind,map:'river',kind}))];
- const report=[];
+ const report=[];const support={heals:0,items:0,recruits:0,abilities:{}};
  function promotions(s,rng){for(let i=0;i<100;i++){const u=pendingPromotions(s)[0];if(!u)return;const options=promotionOptions(u,classes);assert(options.length);assert(promoteInBattle(s,u,options[Math.floor(rng()*options.length)].id,classes,rng));}throw Error('Promotion loop');}
  for(const scenario of scenarios)for(const difficulty of ['mortal','hero','deity','custom']){
   const row={scenario:scenario.id,difficulty,battles:0,victories:0,defeats:0,timeouts:0,turns:0};
@@ -58,15 +60,19 @@ assert.equal(victories+defeats+timeouts,120);
    for(let round=0;round<40&&!outcome(s);round++){
     for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done)){
      if(outcome(s))break;promotions(s,rng);
+     if(u.hp/u.maxHP<=.5){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
      const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;
      for(const key of reachable(s,u)){
       const [x,y]=key.split(',').map(Number),probe={...u,x,y,tilesMoved:distance(u,{x,y})};
-      const consider=(score,path=null,target=null)=>{if(!best||score>best.score)best={x,y,score,path,target};};
+      const consider=(score,path=null,target=null,action=null)=>{if(!best||score>best.score)best={x,y,score,path,target,action};};
+      if(!escaping){for(const v of s.units.filter(v=>active(v)&&v.id!==u.id)){const d=distance(probe,v);if(v.team==='neutral'&&v.recruitable&&d===1)consider(10000,null,v,'recruit');else if(v.team==='ally'&&u.tree==='cleric'&&v.hp/v.maxHP<.75&&d===1)consider(300+(v.maxHP-v.hp),null,v,'ability');}}
       if(escaping){const gap=Math.min(...o.tiles.map(t=>distance(probe,t)));consider(-gap*100-distance(u,probe)*.1+(gap===0?10000:0));}
       for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*100-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,s);score+=f.damage*f.count*f.hit/100+10;if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
      }
      if(best){u.tilesMoved=distance(u,best);u.x=best.x;u.y=best.y;
       if(canEscape(s,u))assert(escapeUnit(s,u));
+      else if(best.action==='recruit'){assert(recruits(s,u).includes(best.target));assert(recruit(p,u,best.target.id));support.recruits++;}
+      else if(best.action==='ability'){const preview=abilityPreview(s,u,best.target);if(preview){assert(useAbility(s,u,best.target,rng));support.abilities[preview.key]=(support.abilities[preview.key]??0)+1;if(preview.key==='cleric')support.heals++;}else u.done=true;}
       else if(best.target)assert(resolve(s,u,best.target,best.path,rng));
       else {const door=availableObjects(s,u).find(v=>v.kind==='door');if(door)interact(s,u,door.id);else u.done=true;}
       runEvents(s);
@@ -83,4 +89,4 @@ assert.equal(victories+defeats+timeouts,120);
  }
  const total=report.reduce((a,r)=>({battles:a.battles+r.battles,victories:a.victories+r.victories,defeats:a.defeats+r.defeats,timeouts:a.timeouts+r.timeouts}),{battles:0,victories:0,defeats:0,timeouts:0});
  assert.equal(total.battles,224);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
- console.log(JSON.stringify({expandedScenarios:total,byScenario:report},null,2));
+ console.log(JSON.stringify({expandedScenarios:total,support,byScenario:report},null,2));
