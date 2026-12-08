@@ -1,7 +1,7 @@
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
@@ -13,6 +13,8 @@ export function selectEncounter(p,id){
  }else if(id==='sivak'){
  s.extensions={draconians:true,flight:true};s.objective={kind:'rout'};
  guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};guard.name='Sivak';guard.draconian='sivak';guard.flying=true;guard.maxHP=Math.round(guard.maxHP*.85);guard.hp=guard.maxHP;
+ }else if(id==='dragonrider'){
+ s.extensions={flight:true,dragonBreath:true,dragonFear:true,dragonMount:true};s.objective={kind:'rout'};
  }else if(id==='dragon'){
  s.extensions={flight:true,dragonBreath:true,dragonFear:true};s.objective={kind:'rout'};
  guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};Object.assign(guard,{name:'Red Dragon',dragon:'red',size:2,flying:true});
