@@ -1,3 +1,4 @@
+import {initSharedHealth} from './encounters.mjs';
 import {applyRewards} from './rewards.mjs';
 import {movementCost} from './terrain.mjs';
 import {setDifficulty,scaleEnemies,settings} from './difficulty.mjs';
@@ -36,7 +37,7 @@ export function deployAt(p,u,x,y){
 }
 export function launch(p){
  if(p.started||!roster(p).some(u=>u.deployed)||roster(p).some(needsPromotion))return null;
- scaleEnemies(p.state);p.started=true;p.state.units=p.state.units.filter(u=>u.team!=='ally'||u.deployed);
+ scaleEnemies(p.state);initSharedHealth(p.state);p.started=true;p.state.units=p.state.units.filter(u=>u.team!=='ally'||u.deployed);
  return p.state;
 }
 
