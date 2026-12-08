@@ -1,3 +1,4 @@
+import {chooseTechnique,useTechnique} from './tactics.mjs';
 import {mountDragon,breathPreview,breathTargets,scheduleBreath} from './dragons.mjs';
 import {footprint} from './engine.mjs';
 import assert from 'node:assert/strict';
@@ -47,7 +48,7 @@ assert.equal(victories+defeats+timeouts,120);
 
  // Objective-aware stress tests, independent of the legacy training cohorts.
  const scenarios=[...Object.keys(maps).map(id=>({id:'map:'+id,map:id})),...Object.keys(encounters).map(id=>({id:'encounter:'+id,encounter:id})),...['defend','timed-rout','quota','escape-one','escape-all'].map(kind=>({id:'objective:'+kind,map:'river',kind}))];
- const report=[];const support={heals:0,items:0,recruits:0,abilities:{}};
+ const report=[];const support={heals:0,items:0,recruits:0,abilities:{},techniques:{},enemyTechniques:{}};
  function promotions(s,rng){for(let i=0;i<100;i++){const u=pendingPromotions(s)[0];if(!u)return;const options=promotionOptions(u,classes);assert(options.length);assert(promoteInBattle(s,u,options[Math.floor(rng()*options.length)].id,classes,rng));}throw Error('Promotion loop');}
  for(const scenario of scenarios)for(const difficulty of ['mortal','hero','deity','custom']){
   const row={scenario:scenario.id,difficulty,battles:0,victories:0,defeats:0,timeouts:0,turns:0};
@@ -64,6 +65,7 @@ assert.equal(victories+defeats+timeouts,120);
    for(let round=0;round<40&&!outcome(s);round++){
     for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done)){
      if(outcome(s))break;promotions(s,rng);
+     if(s.extensions?.tactics){const tactic=chooseTechnique(s,u);if(tactic&&useTechnique(s,u,tactic.id,tactic.t,tactic.dest)){support.techniques[tactic.id]=(support.techniques[tactic.id]??0)+1;invariant(s);continue;}}
      if(u.mountedDragon){const aims=s.units.filter(v=>active(v)&&v.team==='enemy').map(v=>({x:v.x,y:v.y}));const aim=aims.find(t=>{const p=breathPreview(s,u,t);return p&&breathTargets(s,u,p.tiles).filter(v=>v.team==='enemy').length>=2&&!breathTargets(s,u,p.tiles).some(v=>v.team==='ally');});if(aim&&scheduleBreath(s,u,aim)){invariant(s);continue;}}
      if(u.hp/u.maxHP<=.5){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
      const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;
@@ -109,6 +111,7 @@ assert.equal(victories+defeats+timeouts,120);
     }
     if(!outcome(s))enemyPhase(s,rng);promotions(s,rng);invariant(s);
    }
+   if(s.extensions?.tactics)for(const line of s.log){const match=/^(.*?) uses (.*)\.$/.exec(line);if(match&&s.units.some(v=>v.team==='enemy'&&v.name===match[1]))support.enemyTechniques[match[2]]=(support.enemyTechniques[match[2]]??0)+1;}
    const result=outcome(s);row.battles++;row.turns+=s.turn;
    if(result==='Victory'){row.victories++;const next=nextPreparation(p);assert(next);assert.equal(next.state.chapter,s.chapter+1);assert(next.army.every(u=>u.hp===u.maxHP&&!u.escaped));assert.equal(next.state.difficulty.id,s.difficulty.id);invariant(next.state);}
    else if(result==='Defeat')row.defeats++;else row.timeouts++;
