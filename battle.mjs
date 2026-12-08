@@ -9,13 +9,12 @@ import {equipped,aspectStats,resistance,aspectDamage} from './aspects.mjs';
 import {awardXP,recordWound,grantXP} from './progression.mjs';
 import {referenceWeapon} from './weapons.mjs';
 import {profiles} from './class-profiles.mjs';
-import {accuracy,dodge,doubles,criticalDamage,distance,clamp,attackStats,masteryDamage,classWeapon,applyClass} from './engine.mjs';
+import {accuracy,dodge,doubles,criticalDamage,distance,clamp,attackStats,masteryDamage,armorAdvantage,classWeapon,applyClass} from './engine.mjs';
 // Sandbox numbers are provisional; replace with audited tables without changing UI.
 export const W=10,H=8;
 export const terrain=defaultTerrain;
 export const paths=['Power','Finesse','Focus','Balance'];
 export const weapons=[{power:9,hit:0,crit:0,weight:5},{power:5,hit:0,crit:18,weight:3},{power:5,hit:8,crit:0,weight:3},{power:6,hit:3,crit:4,weight:1}];
-const matrix={slashing:[-5,-10,30,20],cleaving:[20,-5,-10,30],piercing:[-10,40,-5,10],bludgeoning:[35,15,-10,-5],projectile:[-5,20,30,-10],force:[35,15,-30,-5],fire:[-5,-10,30,20],lightning:[-5,20,30,-10],radiant:[20,-5,-10,30]};
 export function createBattle(){
  const unit=(id,name,team,x,y,type,armor,magical,range,stats)=>({id,name,team,x,y,type,armor,magical,range,level:1,hp:stats[0],maxHP:stats[0],str:stats[1],mag:stats[1],dex:stats[2],spd:stats[3],def:stats[4],for:stats[5],mov:4,minRange:range,lck:10,mas:10,path:3,done:false});
  const state={turn:1,phase:'player',mapRate:0,units:[unit('f','Fighter','ally',1,3,'slashing','plate',false,1,[32,12,9,10,9,3]),unit('r','Ranger','ally',1,4,'projectile','leather',false,2,[25,10,13,12,4,5]),unit('w','Wizard','ally',0,3,'fire','robes',true,2,[23,13,10,10,3,8]),unit('c','Cleric','ally',0,5,'radiant','mail',true,1,[27,9,9,9,6,9]),unit('b','Bard','ally',2,5,'piercing','mail',false,1,[28,10,11,13,6,6]),unit('q','Rogue','ally',1,6,'piercing','leather',false,1,[24,10,13,15,4,4]),unit('e1','Guard','enemy',7,3,'cleaving','plate',false,1,[30,11,9,9,8,3]),unit('e2','Archer','enemy',8,2,'projectile','leather',false,2,[23,9,11,11,4,4]),unit('e3','Mage','enemy',8,6,'force','robes',true,2,[22,11,10,9,3,7]),unit('e4','Raider','enemy',7,6,'slashing','mail',false,1,[28,10,10,10,6,4])],log:['Training encounter started.']};
@@ -54,7 +53,7 @@ export function forecast(a,b,path=a.path,s=null,cosmic=false){a=aspectStats(pers
  if(has(a,'reaper'))power*=1+.4*(1-b.hp/b.maxHP);power+=luckA;power*=1+.08*(s?.units??[]).filter(u=>u.id!==a.id&&u.hp>0&&u.team===a.team&&personal(u,'bianca')&&distance(u,a)<=2).length;if(equipped(a,'linhera'))[power,speed]=[speed,power];if(equipped(b,'linhera'))other=(b.magical?b.mag:b.str)+v.power;
  if(has(a,'dancers-grace'))power*=1+Math.min(.30,.02*(a.dodges||0));
  const aura=(u,id)=>(s?.units??[]).filter(v=>v.id!==u.id&&v.team===u.team&&v.hp>0&&distance(v,u)<=2&&has(v,id)).length;
- const adv=matrix[a.type][['plate','mail','leather','robes'].indexOf(b.armor)];let avoid=(dodge(other,b.dex,b.level)+bd+.15*(Number(has(b,'lights-river'))+Number(has(b,'hand-of-god')))*((b.magical?b.mag:b.str)+v.power))*(defenderIsolated?1.15:1)*(1+.1*aura(b,'mirror-images'));
+ const adv=armorAdvantage(a.type,b.armor);let avoid=(dodge(other,b.dex,b.level)+bd+.15*(Number(has(b,'lights-river'))+Number(has(b,'hand-of-god')))*((b.magical?b.mag:b.str)+v.power))*(defenderIsolated?1.15:1)*(1+.1*aura(b,'mirror-images'));
  avoid+=luckB+(b.personalDodgeTurn===(s?.turn??1)?30:0);if(equipped(b,'jahno'))avoid*=.4;if(equipped(b,'altum'))avoid+=.3*b.str;if(equipped(b,'vosh'))avoid+=Math.min(8,.1*b.maxHP);if(equipped(b,'kyne'))avoid*=1+.01*Math.max(0,(s?.turn??1)-1);if(equipped(b,'kitara'))avoid=accuracy(b.dex,v.hit,b.level);
  let crit=.7*a.lck+w.crit+ad+6*(a.furor||0)+(has(a,'burning-heart')?100*(1-a.hp/a.maxHP):0)+(has(a,'specialist')?7.5*n.length:0)+(has(a,'outcast')&&adjacent<=1?30:0)+(has(a,'deft')?2.5*(a.tilesMoved||0):0)+(has(a,'precision')?.2*(dodge(speed,a.dex,a.level)+ad):0);
  crit+=(personal(a,'benji')?.33*(s?.units??[]).filter(u=>u.hp>0&&u.level<a.level).length:0)+(a.personalCrits||0)+8*(s?.units??[]).filter(u=>u.id!==a.id&&u.hp>0&&u.team===a.team&&personal(u,'faust')&&distance(u,a)<=2).length;
