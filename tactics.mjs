@@ -48,7 +48,7 @@ export function previewTechnique(s,u,id,t,dest=null){
  let targets=s.units.filter(v=>active(v)&&intersects(v,tiles));
  if(['shield','rally','bless','inspire','smoke'].includes(id))targets=targets.filter(v=>v.team===u.team);
  if(['suppress','hamstring'].includes(id))targets=targets.filter(v=>v.team!==u.team&&v.team!=='neutral'&&!controlled(s,v));
- if(id==='web')targets=targets.filter(v=>!controlled(s,v));
+ if(id==='web')targets=targets.filter(v=>!controlled(s,v)&&v.team!=='neutral');
  if(id==='gust')targets=targets.filter(v=>v!==u&&!controlled(s,v));
  if(id==='dimension'){targets=targets.filter(v=>v.team===u.team&&v.size!==2);if(targets.length!==1)return null;if(dest&&(!bounds(s,dest)||distance(targets[0],dest)>3||distance(targets[0],dest)===0||!landingLegal(s,targets[0],dest.x,dest.y)))return null;}
  if(['web','gust','suppress','hamstring','shield','rally','bless','inspire','smoke'].includes(id)&&!targets.length)return null;
@@ -61,7 +61,7 @@ export function useTechnique(s,u,id,t,dest=null){
  else if(id==='dispel'){for(const v of p.targets){for(const k of ['web','bless','inspire'])delete v.tacticalStatus?.[k];v.fearUntil=0;v.haste=0;v.guideDef=1;v.guideFor=1;v.wardUntil=0;}s.tacticalZones=(s.tacticalZones??[]).map(z=>['grease','firewall'].includes(z.id)?{...z,tiles:z.tiles.filter(v=>!p.tiles.some(t=>t.x===v.x&&t.y===v.y))}:z).filter(z=>z.tiles.length);}
  else for(const v of p.targets){
   if(id==='web'){tag(s,v,'web');v.controlUntil=v.tacticalStatus.web+1;}
-  else if(id==='suppress'||id==='hamstring'){tag(s,v,'slow');v.controlUntil=s.turn+2;}
+  else if(id==='suppress'||id==='hamstring'){tag(s,v,'slow');v.controlUntil=v.tacticalStatus.slow+1;}
   else if(id==='gust'){const dx=v.x-u.x,dy=v.y-u.y,step=Math.abs(dx)>=Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)};if(landingLegal(s,v,v.x+step.x,v.y+step.y)){v.x+=step.x;v.y+=step.y;v.controlUntil=s.turn+1;}}
   else if(id==='rally')v.fearUntil=0;
   else tag(s,v,id);
@@ -70,15 +70,18 @@ export function useTechnique(s,u,id,t,dest=null){
 }
 export function tickTactics(s,damage){if(!s.extensions?.tactics)return;const key=s.turn+':'+s.phase;if(s.tacticalTick===key)return;s.tacticalTick=key;const team=s.phase==='player'?'ally':'enemy';s.tacticalZones=(s.tacticalZones??[]).filter(z=>z.expires>=s.turn);for(const u of s.units.filter(v=>active(v)&&v.team===team)){if(footprint(u).some(t=>zones(s,t.x,t.y).some(z=>z.id==='firewall')))damage(u,Math.max(1,Math.round(u.maxHP*.15)),'fire',null);}}
 export function chooseTechnique(s,u){
- let best=null;
- for(const id of equippedTechniques(u)){if(!ready(s,u,id)||id==='dimension')continue;
+ let best=null;const opponents=s.units.filter(v=>active(v)&&v.team!==u.team&&v.team!=='neutral');
+ const gap=v=>Math.min(Infinity,...opponents.map(e=>distance(v,e)));
+ const consider=(id,t,score,dest=null)=>{if(score>=10&&(!best||score>best.score))best={id,t,score,dest};};
+ for(const id of equippedTechniques(u)){if(!ready(s,u,id))continue;
  for(const t of area(s,u,techniques[id].range)){
  const p=previewTechnique(s,u,id,t);if(!p)continue;const foes=p.targets.filter(v=>v.team!==u.team&&v.team!=='neutral'),friends=p.targets.filter(v=>v.team===u.team);let score=0;
+ if(id==='dimension'){const v=friends[0];if(!v||v===u||v.done||!opponents.length)continue;for(const dest of area(s,v,3)){if(!previewTechnique(s,u,id,t,dest))continue;const gain=gap(v)-gap({...v,...dest});if(v.hp/v.maxHP<.35)consider(id,t,-gain*8,dest);else if(gap(v)>v.mov)consider(id,t,gain*8,dest);}continue;}
  if(['web','gust','firewall','grease','caltrops'].includes(id))score=foes.length*12-friends.length*18;
- if(['suppress','hamstring'].includes(id))score=foes.filter(v=>!status(s,v,'slow')).length*9;
- if(['shield','smoke','bless','inspire'].includes(id))score=friends.filter(v=>!status(s,v,id)).length*7;
+ if(['suppress','hamstring'].includes(id))score=foes.filter(v=>!status(s,v,'slow')&&v.mov>0).length*12;
+ if(['shield','smoke','bless','inspire'].includes(id))score=friends.filter(v=>!status(s,v,id)&&gap(v)<=v.mov+2).length*9;
  if(id==='rally')score=friends.filter(v=>v.fearUntil>=s.turn).length*15;
  if(id==='dispel')score=foes.filter(v=>status(s,v,'bless')||status(s,v,'inspire')).length*15+friends.filter(v=>status(s,v,'web')||v.fearUntil>=s.turn).length*15;
- if(score>=18&&(!best||score>best.score))best={id,t,score};
+ consider(id,t,score);
  }}return best;
 }
