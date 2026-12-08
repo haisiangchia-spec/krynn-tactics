@@ -17,3 +17,6 @@ export function scaleEnemies(s){
  u.hp=u.maxHP;u.difficultyScaled=true;
  }
 }
+
+export const modifierBounds={enemy:[50,200],xp:[25,200],gold:[25,200]};
+export function setModifier(p,key,value){if(p.started||!Object.hasOwn(modifierBounds,key)||!Number.isInteger(value))return false;const [lo,hi]=modifierBounds[key];if(value<lo||value>hi)return false;p.state.difficulty={...settings(p.state),[key]:value,id:'custom',name:'Custom'};return true;}
