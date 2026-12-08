@@ -1,6 +1,6 @@
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
@@ -12,6 +12,8 @@ export function selectEncounter(p,id){
  s.events=[{id:'Gate alarm',trigger:{kind:'opened',id:'gate'},actions:[{kind:'alert',group:'garrison'},{kind:'message',text:'The garrison has been alerted.'}]},{id:'Commander defeated',trigger:{kind:'defeated',id:guard.id},actions:[{kind:'objective',objective:{kind:'escape-all',tiles:exitTiles(s)}},{kind:'message',text:'Commander defeated. Evacuate the army!'}]}];
  }else if(id==='twins'){
  guard.sharedHealth='commanders';mage.sharedHealth='commanders';s.objective={kind:'boss',ids:[guard.id,mage.id]};
+ }else if(id==='rescue'){
+ const base=s.units.find(u=>u.id==='w');const v=structuredClone(base);Object.assign(v,{id:'recruit-mage',name:'Traveling Mage',team:'neutral',recruitable:true,x:5,y:3,done:true,deployed:false,inventory:[null,null,null,null]});if(!p.army.some(u=>u.id===v.id))s.units.push(v);s.objective={kind:'rout'};s.speedBonus={max:600,decay:50};
  }else{
  guard.aiMode='escape';guard.escapeTiles=[{x:0,y:3},{x:0,y:6}];s.objective={kind:'intercept',ids:[guard.id]};
  }
