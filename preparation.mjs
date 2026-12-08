@@ -1,3 +1,4 @@
+import {applyRewards} from './rewards.mjs';
 import {movementCost} from './terrain.mjs';
 import {setDifficulty,scaleEnemies,settings} from './difficulty.mjs';
 import {initInventory} from './inventory.mjs';
@@ -44,5 +45,5 @@ export function nextPreparation(p){
  const fresh=createBattle();const allies=p.army.map(u=>{const start=fresh.units.find(v=>v.id===u.id);const copy={...u,x:start.x,y:start.y,hp:u.maxHP,escaped:false,done:false,tilesMoved:0,kills:0,aspectMarkedUntil:0,turnKills:0,dodges:0,furor:0,divinePurpose:0,healingQueue:[],wardUntil:0,personalDodgeTurn:0,bound:false,disarmed:false,haste:0,guideDef:1,guideFor:1,relish:false,superconductor:0,righteousCause:false};return copy;});
  fresh.units=[...allies,...fresh.units.filter(u=>u.team==='enemy')];fresh.progression=true;fresh.chapter=p.state.chapter+1;fresh.difficulty={...settings(p.state)};
  // Repeated training map and token rewards are explicit sandbox placeholders.
- return {state:fresh,army:allies,gold:p.gold+Math.round(1000*settings(p.state).gold/100),convoy:[...p.convoy],tokens:p.tokens.map((n,i)=>n+[2,1,0,0][i]),started:false};
+ return applyRewards(p,{state:fresh,army:allies,gold:p.gold+Math.round(1000*settings(p.state).gold/100),convoy:[...p.convoy],tokens:p.tokens.map((n,i)=>n+[2,1,0,0][i]),started:false});
 }
