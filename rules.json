@@ -313,7 +313,8 @@
           30
         ],
         "growthSource": "2025 GameFAQs",
-        "rangeVerified": false
+        "rangeVerified": false,
+        "rangeSource": "Conflicting guide and player reports; retain 1–2 for magical paths pending direct verification"
       },
       "skills": [
         {
@@ -871,7 +872,10 @@
           15
         ],
         "growthSource": "2022 MGN (version comparison pending)",
-        "rangeVerified": false
+        "rangeVerified": true,
+        "minRange": 1,
+        "range": 2,
+        "rangeSource": "https://mgn.gg/dark-deity-class-overview-part-5-rogue"
       },
       "skills": [
         {
