@@ -1,3 +1,4 @@
+import {defaultTerrain,terrainAt,movementCost,width,height} from './terrain.mjs';
 import {active,objectiveOutcome,spawnReinforcements} from './objectives.mjs';
 import {settings} from './difficulty.mjs';
 import {personal,personalStats,personalCap} from './personal.mjs';
@@ -8,7 +9,7 @@ import {profiles} from './class-profiles.mjs';
 import {accuracy,dodge,doubles,criticalDamage,distance,clamp,attackStats,masteryDamage,classWeapon,applyClass} from './engine.mjs';
 // Sandbox numbers are provisional; replace with audited tables without changing UI.
 export const W=10,H=8;
-export const terrain=(x,y)=>x===5&&y!==3&&y!==6?'water':(x===2&&y<3||x===7&&y>4)?'forest':y===3||y===6?'road':'grass';
+export const terrain=defaultTerrain;
 export const paths=['Power','Finesse','Focus','Balance'];
 export const weapons=[{power:9,hit:0,crit:0,weight:5},{power:5,hit:0,crit:18,weight:3},{power:5,hit:8,crit:0,weight:3},{power:6,hit:3,crit:4,weight:1}];
 const matrix={slashing:[-5,-10,30,20],cleaving:[20,-5,-10,30],piercing:[-10,40,-5,10],bludgeoning:[35,15,-10,-5],projectile:[-5,20,30,-10],force:[35,15,-30,-5],fire:[-5,-10,30,20],lightning:[-5,20,30,-10],radiant:[20,-5,-10,30]};
@@ -20,7 +21,7 @@ export function createBattle(){
 export const at=(s,x,y)=>s.units.find(u=>active(u)&&u.x===x&&u.y===y);
 export const movement=(u,s)=>u.bound?0:u.mov+Number(personal(u,'samara'))+(u.haste||0)+(has(u,'zealous-rush')&&(s?.units??[]).some(v=>v.team===u.team&&active(v)&&v.hp/v.maxHP<.2&&u.bondedIds?.includes(v.id))?3:0);
 export const weaponFor=(u,path=u.path)=>u.disarmed?{power:0,hit:0,crit:0,weight:0}:referenceWeapon(u,path)||weapons[path];
-export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b,t=terrain(a,b),o=at(s,a,b),n=c+(t==='forest'?2:1);if(a<0||b<0||a>=W||b>=H||t==='water'||o&&o.team!==u.team&&!has(u,'ethereal')||n>movement(u,s)||n>=(costs.get(k)??Infinity))continue;costs.set(k,n);q.push([a,b,n]);}}return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);const o=at(s,x,y);return !o||o===u}));}
+export function reachable(s,u){const costs=new Map([[u.x+','+u.y,0]]),q=[[u.x,u.y,0]];while(q.length){const [x,y,c]=q.shift();if(c!==costs.get(x+','+y))continue;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b,o=at(s,a,b),cost=movementCost(s,a,b),n=c+cost;if(!Number.isFinite(cost)||o&&o.team!==u.team&&!has(u,'ethereal')||n>movement(u,s)||n>=(costs.get(k)??Infinity))continue;costs.set(k,n);q.push([a,b,n]);}}return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);const o=at(s,x,y);return !o||o===u}));}
 export const canAttack=(a,b,path=a.path)=>{const w=classWeapon(a,path);return active(a)&&active(b)&&a.team!==b.team&&distance(a,b)>=w.minRange&&distance(a,b)<=w.range;};
 export const has=(u,id)=>u.skills?.includes(id)??false;
 const neighbors=(s,u)=>(s?.units??[]).filter(v=>v.id!==u.id&&v.team===u.team&&active(v)&&distance(v,u)===1);
@@ -85,7 +86,7 @@ export function activateEnemies(s){
  const groups=new Set(enemies.filter(e=>e.alerted&&e.aiGroup).map(e=>e.aiGroup));
  for(const e of enemies)if(e.aiGroup&&groups.has(e.aiGroup))e.alerted=true;
 }
-export function enemyPhase(s,rng=Math.random,record=null){s.phase='enemy';activateEnemies(s);for(const e of s.units.filter(u=>u.team==='enemy'&&active(u))){if(outcome(s))break;if(!e.hp)continue;e.done=false;if(!e.alerted){e.done=true;continue;}const c=enemyChoices(s,e)[0];if(c){e.tilesMoved=distance(e,c);e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng,record);}e.done=true;}for(const u of s.units){if(u.team==='enemy'){u.bound=false;u.disarmed=false;u.haste=0;u.guideDef=1;u.guideFor=1;}else{u.done=false;u.tilesMoved=0;u.haste=0;u.guideDef=1;u.guideFor=1;u.bound=false;u.disarmed=false;}}s.completedTurns=(s.completedTurns??0)+1;s.turn++;if(!outcome(s))spawnReinforcements(s,(x,y)=>x>=0&&x<W&&y>=0&&y<H&&terrain(x,y)!=='water',u=>{const rate=settings(s).enemy/100;if(u.team==='enemy'&&!u.difficultyScaled){for(const k of ['maxHP','str','mag','def','for','dex','mas','spd','lck'])u[k]=Math.max(k==='maxHP'?1:0,Math.round(u[k]*rate));u.hp=u.maxHP;u.difficultyScaled=true;}});for(const u of s.units){u.righteousCause=false;tickHealing(u,s);u.turnKills=0;if(u.superconductorUntil<s.turn)u.superconductor=0;if(u.relishUntil<s.turn)u.relish=false;}s.phase='player';}
+export function enemyPhase(s,rng=Math.random,record=null){s.phase='enemy';activateEnemies(s);for(const e of s.units.filter(u=>u.team==='enemy'&&active(u))){if(outcome(s))break;if(!e.hp)continue;e.done=false;if(!e.alerted){e.done=true;continue;}const c=enemyChoices(s,e)[0];if(c){e.tilesMoved=distance(e,c);e.x=c.x;e.y=c.y;if(c.target)resolve(s,e,c.target,e.path,rng,record);}e.done=true;}for(const u of s.units){if(u.team==='enemy'){u.bound=false;u.disarmed=false;u.haste=0;u.guideDef=1;u.guideFor=1;}else{u.done=false;u.tilesMoved=0;u.haste=0;u.guideDef=1;u.guideFor=1;u.bound=false;u.disarmed=false;}}s.completedTurns=(s.completedTurns??0)+1;s.turn++;if(!outcome(s))spawnReinforcements(s,(x,y)=>Number.isFinite(movementCost(s,x,y)),u=>{const rate=settings(s).enemy/100;if(u.team==='enemy'&&!u.difficultyScaled){for(const k of ['maxHP','str','mag','def','for','dex','mas','spd','lck'])u[k]=Math.max(k==='maxHP'?1:0,Math.round(u[k]*rate));u.hp=u.maxHP;u.difficultyScaled=true;}});for(const u of s.units){u.righteousCause=false;tickHealing(u,s);u.turnKills=0;if(u.superconductorUntil<s.turn)u.superconductor=0;if(u.relishUntil<s.turn)u.relish=false;}s.phase='player';}
 
 export const abilities={fighter:{name:'Shove',description:'Push an adjacent unit one tile away.'},ranger:{name:'Guide',description:'Grant an adjacent ally +1 movement this turn.'},rogue:{name:'Disarm',description:'Suppress an adjacent enemy’s weapon stats through its next phase.'},wizard:{name:'Dimension Step',description:'Move an adjacent ally to your opposite side.'},cleric:{name:'Cure Wounds',description:'Restore HP to an adjacent ally.'},bard:{name:'Enthralling Melody',description:'Prevent an adjacent enemy moving during its next phase.'}};
 export const abilityKey=u=>u.tree||u.name.toLowerCase();
@@ -97,7 +98,7 @@ export function abilityPreview(s,a,b){
   if(key==='wizard'&&!ally)return null;
   if(key==='fighter'&&a.x!==b.x&&a.y!==b.y)return null;
   const x=key==='fighter'?b.x+Math.sign(b.x-a.x):2*a.x-b.x,y=key==='fighter'?b.y+Math.sign(b.y-a.y):2*a.y-b.y;
-  if(x<0||y<0||x>=W||y>=H||terrain(x,y)==='water'||at(s,x,y))return null;
+  if(!Number.isFinite(movementCost(s,x,y))||at(s,x,y))return null;
   return {key,x,y,text:'Move '+b.name+' to tile '+(x+1)+', '+(y+1)};
  }
  if(key==='ranger'&&ally)return {key,text:'+1 movement'+(has(a,'stand-together')?', +40% DEF':'')+(has(a,'foresters-blessing')?', +40% FOR':'')};
