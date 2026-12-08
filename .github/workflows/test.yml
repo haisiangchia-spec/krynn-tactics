@@ -24,3 +24,10 @@ jobs:
         with:
           name: creature-balance-report
           path: creature-balance-report.json
+
+      - run: node rider-balance.mjs > rider-balance-report.json
+      - run: node -e "console.log(JSON.stringify(require('./rider-balance-report.json').summary,null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rider-balance-report
+          path: rider-balance-report.json
