@@ -52,7 +52,7 @@ export function selectEncounter(p,id){
   u.passiveSegment=i!==0;
  });
  const head=enemies[0];
- head.bossActions=2;head.range=width(s)+height(s);head.bossBreathFraction=.2;
+ head.bossActions=2;head.noCritical=true;head.range=width(s)+height(s);head.bossBreathFraction=.2;
  head.bossBreathPatterns=[3,5,7].map(y=>Array.from({length:width(s)},(_,x)=>({x,y})));
  head.pendingBreath={tiles:head.bossBreathPatterns[0],due:1,type:'fire',fraction:head.bossBreathFraction,name:'Manifestation Breath'};
  s.objective={kind:'boss',ids:enemies.map(u=>u.id)};
