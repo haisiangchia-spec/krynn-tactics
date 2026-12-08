@@ -5,14 +5,14 @@ import {classLabel,skillLabel,traitNames,itemLabel,attackLabel,armourLabel,diffi
 import {woundLabel} from './progression.mjs';
 import {encounters,selectEncounter} from './encounters.mjs';
 import {maps,selectMap,exitTiles} from './maps.mjs';
-import {height,movementCost,terrainAt} from './terrain.mjs';
+import {width,height,movementCost,terrainAt} from './terrain.mjs';
 import {difficulties,setDifficulty,settings,setModifier,modifierBounds} from './difficulty.mjs';
 import {personalSkills,selectPersonal,applyBaseTemplate} from './personal.mjs';
 import {saveCheckpoint,loadCheckpoint} from './save.mjs';
 import {stock,purchase,sell} from './shop.mjs';
 import {renderInventory} from './inventory-ui.mjs';
 import {aspects,equipAspect} from './aspects.mjs';
-import {createPreparation,roster,train,choosePromotion,buyUpgrade,deployAt,launch,setLinearLevels} from './preparation.mjs';
+import {createPreparation,roster,train,choosePromotion,buyUpgrade,deployAt,launch,setLinearLevels,deploymentAllowed,deploymentError,setDeployed} from './preparation.mjs';
 import {promotionOptions,promote,classWeapon,growthKeys,footprint} from './engine.mjs';
 import {referenceWeapon,family} from './weapons.mjs';
 import {paths,H} from './battle.mjs';
@@ -60,9 +60,9 @@ export async function mountPreparation(root,onLaunch,existing=null){
  renderInventory(right,p,u,render);
  }else{
  if(p.state.extensions?.dragonMount){right.append(button(u.mountedDragon?'Dismount silver dragon':'Mount silver dragon',()=>{if(u.mountedDragon)dismount(u);else mountDragon(p,u);render()},!u.mountedDragon&&p.army.some(v=>v.mountedDragon)),element('p','One sandbox companion; requires a free 2×2 deployment area.','note'));}
- const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{u.deployed=!u.deployed;render()});right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');for(let y=0;y<height(p.state);y++)for(let x=0;x<3;x++){const v=roster(p).find(a=>footprint(a).some(t=>t.x===x&&t.y===y));const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()},!Number.isFinite(movementCost(p.state,x,y)));tile.classList.add('tile',terrainAt(p.state,x,y));tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
+ const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{setDeployed(p,u,!u.deployed);render()},!!(u.deployed&&p.state.deployment?.required?.includes(u.id)||!u.deployed&&(p.state.deployment?.available&&!p.state.deployment.available.includes(u.id)||roster(p).filter(v=>v.deployed).length>=(p.state.deployment?.max??Infinity))));right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');if(p.state.deployment)map.style.gridTemplateColumns='repeat('+width(p.state)+',minmax(0,1fr))';for(let y=0;y<height(p.state);y++)for(let x=0;x<(p.state.deployment?width(p.state):3);x++){const v=roster(p).find(a=>footprint(a).some(t=>t.x===x&&t.y===y));const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()},!deploymentAllowed(p,u,x,y));tile.classList.add('tile',terrainAt(p.state,x,y));tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
  }
- const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / '+roster(p).length+' units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state,p)},!deployed||roster(p).some(v=>promotionOptions(v,classes).length)));root.append(footer);
+ const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / '+(p.state.deployment?.max??roster(p).length)+' units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state,p)},!!deploymentError(p)||roster(p).some(v=>promotionOptions(v,classes).length)));if(deploymentError(p))footer.append(element('span',deploymentError(p),'note'));root.append(footer);
  }
  render();
 }
