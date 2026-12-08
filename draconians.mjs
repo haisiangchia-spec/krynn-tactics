@@ -2,7 +2,7 @@ import {active} from './objectives.mjs';
 import {distance} from './engine.mjs';
 // Optional unit traits. Baseline units have no draconian type.
 export const draconianTypes=Object.freeze({
- baaz:{name:'Baaz',description:'Melee killer is disarmed through its next action.'},
+ baaz:{name:'Baaz',description:'Melee killer's weapon stats are suppressed through its next initiated attack.'},
  kapak:{name:'Kapak',description:'Death leaves acid on this tile for two rounds.'},
  bozak:{name:'Bozak',description:'Death deals 15% maximum HP damage to adjacent units.'},
  sivak:{name:'Sivak',description:'Shapechanging is reserved for scripted encounters.'},
@@ -13,7 +13,7 @@ export function deathThroe(s,v,killer,damage,weapon){
  v.deathThroeTriggered=true;
  const log=message=>s.log.push(v.name+' — '+message);
  if(v.draconian==='baaz'&&killer&&active(killer)&&distance(v,killer)===1&&!weapon?.magical){
-  killer.petrifiedWeapon=true;log('weapon trapped in stone.');
+  killer.petrifiedWeapon=(killer.petrifiedWeapon??0)+1;log('weapon trapped in stone.');
  }else if(v.draconian==='kapak'){
   (s.hazards??=[]).push({kind:'acid',x:v.x,y:v.y,expires:s.turn+2,source:v.id});log('acid pool forms.');
  }else if(v.draconian==='bozak'){
@@ -37,4 +37,8 @@ export function tickDraconianHazards(s,damage){
    else s.hazards.push(h);
   }
  }
+}
+
+export function hazardLabels(s,x,y){
+ return (s.hazards??[]).filter(h=>h.kind==='acid'?h.x===x&&h.y===y:distance(h,{x,y})<=1).map(h=>h.kind==='acid'?{kind:'acid',label:'Acid pool · 10% max HP at phase start · expires turn '+h.expires}:{kind:'burst',label:'Magical burst · 20% max HP · detonates turn '+h.due});
 }
