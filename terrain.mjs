@@ -12,6 +12,6 @@ export function setTerrain(s,rows){if(!Array.isArray(rows)||!rows.length||!Array
 
 // Flying units cross obstacles and occupied tiles, but must land on legal ground.
 export function flightEnabled(s,u){return !!(s.extensions?.flight&&u.flying);}
-export function traversalCost(s,u,x,y){if(!flightEnabled(s,u))return movementCost(s,x,y);return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width(s)&&y<height(s)?1:Infinity;}
+export function traversalCost(s,u,x,y){if(!flightEnabled(s,u))return movementCost(s,x,y)+(s?.extensions?.tactics&&(s.tacticalZones??[]).some(z=>['grease','caltrops'].includes(z.id)&&z.expires>=s.turn&&z.tiles.some(t=>t.x===x&&t.y===y))?1:0);return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width(s)&&y<height(s)?1:Infinity;}
 
 export function landingLegal(s,u,x,y){return footprint(u,x,y).every(t=>Number.isFinite(movementCost(s,t.x,t.y))&&!s.units.some(v=>v.id!==u.id&&v.hp>0&&!v.escaped&&footprint(v).some(p=>p.x===t.x&&p.y===t.y)));}
