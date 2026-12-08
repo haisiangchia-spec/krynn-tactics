@@ -1,3 +1,4 @@
+import {classLabel} from './theme.mjs';
 // Presentation only: never mutates the battle or consumes combat RNG.
 export async function playCombat(queue,dialog,{speed=1}={}){
  if(!queue.length||speed===0)return;
@@ -17,7 +18,7 @@ export async function playCombat(queue,dialog,{speed=1}={}){
  stage.replaceChildren();message.textContent='';effects.textContent='';
  const cards=new Map();
  for(const u of [...exchange.units].sort((a,b)=>Number(a.team==='enemy')-Number(b.team==='enemy'))){
- const card=node('div','combatant '+u.team),name=node('div','combat-name',u.className===u.name?u.name:u.name+' · '+u.className),hp=node('div','combat-hp'),bar=node('i',''),value=node('div','combat-hp-value'),sprite=node('div','combat-sprite'),figure=node('span','combat-figure',u.className[0]),damage=node('div','combat-damage','');
+ const card=node('div','combatant '+u.team),name=node('div','combat-name',classLabel(u)===u.name?u.name:u.name+' · '+classLabel(u)),hp=node('div','combat-hp'),bar=node('i',''),value=node('div','combat-hp-value'),sprite=node('div','combat-sprite'),figure=node('span','combat-figure',classLabel(u)[0]),damage=node('div','combat-damage','');
  sprite.append(figure,damage);hp.append(bar);card.append(name,value,hp,sprite);stage.append(card);cards.set(u.id,{card,bar,value,sprite,damage,max:u.maxHP});
  function initial(){bar.style.width=(100*u.hp/u.maxHP)+'%';value.textContent=u.hp+' / '+u.maxHP+' HP'}initial();
  }
