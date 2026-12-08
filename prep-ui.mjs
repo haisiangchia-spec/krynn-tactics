@@ -1,3 +1,4 @@
+import {stock,purchase,sell} from './shop.mjs';
 import {renderInventory} from './inventory-ui.mjs';
 import {aspects,equipAspect} from './aspects.mjs';
 import {createPreparation,roster,train,choosePromotion,buyUpgrade,deployAt,launch} from './preparation.mjs';
@@ -18,8 +19,8 @@ export async function mountPreparation(root,onLaunch,existing=null){
  for(const v of roster(p)){const row=button(v.name+' · '+v.className+' · Lv '+v.level,()=>{u=v;candidate=null;render()});row.className='roster-row'+(v===u?' active':'');row.setAttribute('aria-pressed',String(v===u));left.append(row);}
  right.append(element('h2',u.name+' — '+u.className),element('p','Level '+u.level+' · XP '+(u.xp||0)+'/100 · Tier '+u.tier+' · '+u.armor+' · MOV '+u.mov));
  const stats=element('div',null,'prep-stats');growthKeys.forEach((key,i)=>stats.append(element('span',statLabels[i]+' '+u[key])));right.append(stats);
- const controls=element('div',null,'prep-controls');controls.append(button('Train +1 level',()=>{train(p,u,classes);render()},u.level>=50||promotionOptions(u,classes).length>0),button('Train to next milestone',()=>{while(train(p,u,classes)){}render()},u.level>=40||promotionOptions(u,classes).length>0));right.append(controls);
- const tabs=element('div',null,'prep-controls');for(const [key,name] of [['classes','Classes'],['weapons','Weapons'],['aspects','Inventory'],['deploy','Deployment']]){const b=button(name,()=>{tab=key;render()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);}right.append(tabs);
+ const controls=element('div',null,'prep-controls');controls.append(button('Train +1 level',()=>{train(p,u,classes);render()},u.level>=50||promotionOptions(u,classes).length>0),button('Train to next milestone',()=>{while(train(p,u,classes)){}render()},u.level>=50||promotionOptions(u,classes).length>0));right.append(controls);
+ const tabs=element('div',null,'prep-controls');for(const [key,name] of [['classes','Classes'],['weapons','Weapons'],['aspects','Inventory'],['shop','Shop'],['deploy','Deployment']]){const b=button(name,()=>{tab=key;render()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);}right.append(tabs);
  if(tab==='classes'){
  const skills=classes.flatMap(c=>c.skills||[]);right.append(element('h3','Retained passives'));for(const id of u.skills)right.append(element('p',id+' — '+(skills.find(s=>s.id===id)?.description||''),'note'));if(!u.skills.length)right.append(element('p','No promoted-class passives yet.','note'));
  const options=promotionOptions(u,classes);right.append(element('h3','Promotion'));if(!options.length)right.append(element('p',u.tier===3?'Final class tier reached.':'Available at level '+(u.tier===1?10:30)+'.'));
@@ -29,6 +30,8 @@ export async function mountPreparation(root,onLaunch,existing=null){
  right.append(element('h3','Weapon tokens'),element('p',p.tokens.map((n,i)=>'Tier '+(i+1)+': '+n).join(' · ')));
  const fmt=w=>w?'PWR '+w.power+' · ACC '+w.hit+' · CRT '+w.crit+' · WT '+w.weight:'Unavailable';
  for(let i=0;i<4;i++){const stage=u.upgrades[i],w=referenceWeapon(u,i),next=referenceWeapon(u,i,stage+1),block=element('div',null,'prep-weapon');block.append(element('h3',paths[i]+' · '+family(u,i)+' · Stage '+(stage+1)+'/8'),element('p',fmt(w)),element('p',next?'Next: '+fmt(next):'Maximum stage','note'));block.append(button('Upgrade · Tier '+(Math.floor(stage/2)+1)+' token',()=>{buyUpgrade(p,u,i);render()},!next||!p.tokens[Math.floor(stage/2)]));right.append(block);}
+ }else if(tab==='shop'){
+ right.append(element('h3','Shop · '+p.gold+' gold'),element('p','Sandbox prices; relics cannot be sold.','note'));for(const item of stock){const row=element('div',null,'prep-weapon');row.append(element('p',item.name+' · '+item.price+' gold'),button('Buy',()=>{purchase(p,item.id);render()},p.gold<item.price));right.append(row);}right.append(element('h3','Sell from convoy'));for(const [index,id] of p.convoy.entries()){const item=stock.find(i=>i.id===id);if(item)right.append(button('Sell '+item.name+' · '+Math.floor(item.price/2)+' gold',()=>{sell(p,index);render()}));}
  }else if(tab==='aspects'){
  renderInventory(right,p,u,render);
  }else{
