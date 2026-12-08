@@ -611,3 +611,18 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(shop.stock.filter(v=>v.priceVerified).length,18);
  console.log('All 18 documented shop prices and purchase affordability boundaries passed');
 }
+
+{
+ // Independent algebraic form of July 2021 community-derived damage equation.
+ for(const power of [0,20,50,100])for(const defense of [0,10,40])for(const mastery of [0,10,30,60])for(const advantage of [-10,-5,0,20,40]){
+  const bonuses=(1+advantage/100)*(1+.004*mastery);
+  const expected=Math.max(0,Math.round((power-defense)*bonuses+(mastery*defense/30)*(bonuses-1)+1e-9));
+  const actual=r.masteryDamage(power,defense,mastery,advantage);
+  // Floating point order may differ at exact half-point boundaries.
+  assert(Math.abs(actual-expected)<=1);assert(Number.isInteger(actual)&&actual>=0);
+ }
+ for(const kind of ['combat','kill','utility']){
+  let last=0;for(let level=1;level<=50;level++){const xp=prog.xpFor({level:25},{level},kind);assert(xp>=last&&xp>=1&&xp<=100);last=xp;}
+ }
+ console.log('Mastery algebra and relative-level XP monotonicity regression passed');
+}
