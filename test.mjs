@@ -981,3 +981,17 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const temp=s.units.find(v=>v.id==='arrival-aid');assert(temp);temp.hp=1;temp.inventory[1]='heal-20';assert(inv.consumeItem(p,temp,1));
  console.log('Permanent and temporary scripted allies may consume inventory during battle');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs');
+ const ids=Object.keys(enc.encounters);
+ const snapshot=s=>JSON.parse(JSON.stringify({terrain:s.terrain,objective:s.objective,objects:s.objects,events:s.events,reinforcements:s.reinforcements,waves:s.waves,extensions:s.extensions,deployment:s.deployment,protectedAssets:s.protectedAssets,mirrorArmy:s.mirrorArmy,speedBonus:s.speedBonus,units:s.units.map(({aspectBase,structureBase,tacticalBase,draconianBase,...u})=>u)}));
+ const expected=new Map(ids.map(id=>{const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,id),id);return [id,snapshot(p.state)];}));
+ let count=0;
+ for(const from of ids)for(const to of ids){
+  const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,from),from);assert(enc.selectEncounter(p,to),from+' -> '+to);
+  assert.deepEqual(snapshot(p.state),expected.get(to),from+' -> '+to+' leaked encounter state');
+  assert.equal(prep.deploymentError(p),'',from+' -> '+to+' invalid deployment');count++;
+ }
+ console.log(count+' ordered encounter transitions (including reselection) tested against fresh setup');
+}
