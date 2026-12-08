@@ -61,8 +61,21 @@ export function deployAt(p,u,x,y){
  if(other){if(!deploymentAllowed(p,other,u.x,u.y))return false;other.x=u.x;other.y=u.y;}
  u.x=x;u.y=y;return true;
 }
+export function buildMirrorArmy(s){
+ const allies=s.units.filter(u=>u.team==='ally'&&u.deployed),board={...s,units:allies.slice()};
+ for(const u of allies){
+  const v=structuredClone(u);Object.assign(v,{id:'mirror-'+u.id,name:'Reflection of '+u.name,team:'enemy',mirrorOf:u.id,done:false,escaped:false,aiMode:'advance',alerted:true,hp:u.maxHP,difficultyScaled:true});
+  for(const k of ['aspect','aspectId','aspects','bonds','bondedIds','drop','dropClaimed','scriptedArrival','permanentArrival'])delete v[k];
+  v.inventory=[null,null,null,null];
+  const spots=[{x:width(s)-u.x-(u.size===2?2:1),y:u.y},...Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2))];
+  const spot=spots.find(t=>landingLegal(board,v,t.x,t.y));if(!spot)return null;
+  Object.assign(v,spot,{aiHome:{...spot}});board.units.push(v);
+ }
+ return board.units;
+}
 export function launch(p){
  if(p.started||deploymentError(p)||roster(p).some(needsPromotion))return null;
+ if(p.state.mirrorArmy){const mirrored=buildMirrorArmy(p.state);if(!mirrored)return null;p.state.units=mirrored;}
  scaleEnemies(p.state);initSharedHealth(p.state);p.started=true;p.state.units=p.state.units.filter(u=>u.team!=='ally'||u.deployed);
  return p.state;
 }
