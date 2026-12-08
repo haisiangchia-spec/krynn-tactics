@@ -2,12 +2,19 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='destroy'){
+ if(id==='deployment'){
+ const allies=s.units.filter(u=>u.team==='ally'),required=allies[0],second=allies[1];
+ const upper=[{x:0,y:0},{x:1,y:0},{x:0,y:1},{x:1,y:1}],lower=[{x:0,y:6},{x:1,y:6},{x:0,y:7},{x:1,y:7}];
+ s.deployment={max:Math.min(4,allies.length),required:[required.id],fixed:{[required.id]:upper[0]},tiles:[...upper,...lower],zones:{[second.id]:lower},available:allies.map(u=>u.id)};
+ const slots=[upper[0],lower[0],upper[1],lower[1],upper[2],lower[2],upper[3],lower[3]];
+ allies.forEach((u,i)=>{u.deployed=i<4;if(slots[i])Object.assign(u,slots[i]);});
+ s.objective={kind:'rout'};
+ }else if(id==='destroy'){
  const targets=[guard,mage];
  for(const [i,u] of targets.entries()){
   u.structureBase=structuredClone(u);
