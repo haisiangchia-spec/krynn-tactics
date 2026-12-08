@@ -7,4 +7,12 @@ export const equipped=(u,id)=>u.aspect===id;
 export function aspectStats(u){const v={...u};switch(v.aspect){case 'quintare':[v.mas,v.lck]=[v.lck,v.mas];break;case 'innileth':[v.def,v.str]=[v.str,v.def];break;case 'koeli':[v.def,v.for]=[v.for,v.def];break;case 'zeltar':[v.str,v.spd]=[v.spd,v.str];break;case 'njallum':v.mas*=1.2;break;case 'malice':v.def*=.5;v.for*=.5;break;case 'jahno':v.def+=10;v.for+=10;break;}return v;}
 export const resistance=(u,type)=>({fire:'aethe',radiant:'izn',force:'ylmar',lightning:'prisbel'}[type]===u.aspect&&!!u.aspect?0.6:1);
 export function aspectDamage(u,rng){if(equipped(u,'chamden'))return .7+.6*rng();if(equipped(u,'cassara')&&rng()<.1)return 1.5;return 1;}
-export function equipAspect(p,u,id){if(p.started||!p.army.includes(u)||id!==null&&(!aspects.some(a=>a.id===id&&a.status!=='pending')||p.army.some(v=>v!==u&&v.aspect===id)))return false;u.aspect=id;return true;}
+export function equipAspect(p,u,id){
+ if(p.started||!p.army.includes(u)||!u.inventory)return false;
+ if(id===null){if(u.inventory[0])p.convoy.push(u.inventory[0]);u.inventory[0]=null;u.aspect=null;return true;}
+ if(!aspects.some(a=>a.id===id&&a.status!=='pending'))return false;
+ const slot=u.inventory.indexOf(id);if(slot>=0){[u.inventory[0],u.inventory[slot]]=[u.inventory[slot],u.inventory[0]];u.aspect=id;return true;}
+ const index=p.convoy.indexOf(id);if(index<0)return false;
+ if(u.inventory[0])p.convoy[index]=u.inventory[0];else p.convoy.splice(index,1);
+ u.inventory[0]=id;u.aspect=id;return true;
+}
