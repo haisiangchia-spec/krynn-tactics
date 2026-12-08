@@ -7,7 +7,8 @@ export function renderInventory(root,p,u,onChange){
  panel.append(node('h3',u.name+' · Inventory'),node('p','Slot 1 attunes a Wondrous Item. Trading is free; consuming an item in battle ends the action.','note'));
  const controls=node('div',null,'prep-controls'),source=node('select'),target=node('select');
  source.setAttribute('aria-label','Item source');target.setAttribute('aria-label','Item destination');
- const owners=[u,...p.army.filter(v=>v!==u&&eligible(p,v)),null];
+ const pool=p.started?p.state.units:p.army;
+ const owners=[u,...pool.filter(v=>v!==u&&eligible(p,v)),null];
  const options=(select,includeEmpty)=>{owners.forEach((v,k)=>{const bag=v?v.inventory:p.convoy;const group=node('optgroup');group.label=v?v.name:'Party Inventory';for(let i=0;i<bag.length+(v?0:1);i++){if(!includeEmpty&&!bag[i])continue;const item=itemById(bag[i]);const opt=node('option',(v?'Slot '+(i+1)+': ':'')+(itemLabel(item)));opt.value=k+':'+i;group.append(opt);}if(group.children.length)select.append(group);});};
  options(source,false);options(target,true);
  const parse=select=>{const [k,i]=select.value.split(':').map(Number);return [owners[k],i];};
