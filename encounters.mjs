@@ -2,12 +2,22 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},liberation:{name:'Free the prisoners (rescue test)',map:'forest'},reach:{name:'Reach the envoy (rescue test)',map:'forest'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},ritual:{name:'Sever the ritual (linked boss test)',map:'forest'},liberation:{name:'Free the prisoners (rescue test)',map:'forest'},reach:{name:'Reach the envoy (rescue test)',map:'forest'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='liberation'||id==='reach'){
+ if(id==='ritual'){
+ const allies=s.units.filter(u=>u.team==='ally'),hero=allies[0],boss=guard;
+ const supporters=s.units.filter(u=>u.team==='enemy'&&u!==boss);
+ boss.structureBase=structuredClone(boss);
+ Object.assign(boss,{name:'Ritual Sorcerer',structure:true,aiMode:'stationary',mov:0,x:8,y:0,maxHP:100,hp:100,drop:undefined});
+ Object.assign(hero,{x:7,y:0,deployed:true});
+ const zones=Array.from({length:height(s)},(_,y)=>[0,1,2].map(x=>({x,y}))).flat();
+ s.deployment={required:[hero.id],fixed:{[hero.id]:{x:7,y:0}},tiles:zones,zones:{[hero.id]:[{x:7,y:0}]}};
+ s.events=supporters.map(u=>({id:'ritual-'+u.id,trigger:{kind:'defeated',id:u.id},actions:[{kind:'weaken-boss',id:boss.id,fraction:.2}]}));
+ s.objective={kind:'boss',ids:[boss.id]};
+ }else if(id==='liberation'||id==='reach'){
  const base=s.units.find(u=>u.team==='ally'&&u.id==='w');
  const spots=id==='liberation'?[{x:4,y:1},{x:4,y:7}]:[{x:5,y:3}];
  const prisoners=spots.map((t,i)=>({...structuredClone(base),...t,id:'rescue-'+i,name:id==='reach'?'Protected Envoy':'Prisoner '+(i+1),team:'neutral',protectedNpc:true,done:true,deployed:false}));
