@@ -11,7 +11,7 @@ export function grantXP(s,u,amount,rng=Math.random){
  if(!s.progression||u.team!=='ally'||!u.hp||!u.growth||u.level>=50||!Number.isFinite(amount)||amount<=0)return;u.xp=(u.xp||0)+amount;s.log.push(u.name+' gained '+amount+' XP.');advanceLevels(s,u,rng);
 }
 export function advanceLevels(s,u,rng=Math.random){
- while(u.xp>=100&&u.level<50&&!needsPromotion(u)){const before={...u};Object.assign(u,gainLevel(u,rng));u.xp-=100;s.log.push(u.name+' reached level '+u.level+'.');s.levelUps??=[];s.levelUps.push({id:u.id,level:u.level,gains:Object.fromEntries(growthKeys.map(k=>[k,u[k]-before[k]]))});}
+ while(u.xp>=100&&u.level<50&&!needsPromotion(u)){const before={...u};Object.assign(u,gainLevel(u,rng,s.linearLevels===true));u.xp-=100;s.log.push(u.name+' reached level '+u.level+'.');s.levelUps??=[];s.levelUps.push({id:u.id,level:u.level,gains:Object.fromEntries(growthKeys.map(k=>[k,u[k]-before[k]]))});}
  if(u.level>=50)u.xp=0;
 
 }
