@@ -23,6 +23,16 @@ export function runEvents(s){
  for(const a of e.actions??[]){
  switch(a.kind){
  case 'objective':s.objective=structuredClone(a.objective);break;
+ case 'weaken-boss':{
+  const boss=s.units.find(v=>v.id===a.id&&v.team==='enemy');
+  if(!boss||!active(boss))break;
+  const amount=Math.max(0,Math.floor(a.damage??boss.maxHP*(a.fraction??0)));
+  const before=boss.hp;
+  boss.hp=Math.max(a.nonlethal?1:0,boss.hp-amount);
+  if(boss.sharedHealth)for(const v of s.units.filter(v=>v.sharedHealth===boss.sharedHealth&&v!==boss))v.hp=boss.hp;
+  if(before!==boss.hp)s.log.push(boss.name+' loses '+(before-boss.hp)+' HP as the ritual weakens.');
+  break;
+ }
  case 'liberate':for(const v of s.units.filter(v=>a.ids.includes(v.id)&&v.team==='neutral'&&active(v))){v.team='ally';v.done=true;v.deployed=true;v.scriptedArrival=true;v.permanentArrival=a.permanent!==false;v.inventory??=[null,null,null,null];delete v.protectedNpc;s.log.push(v.name+' was freed.');}break;
  case 'alert':for(const u of s.units)if(u.team==='enemy'&&active(u)&&(u.id===a.id||a.group&&u.aiGroup===a.group))u.alerted=true;break;
  case 'reinforce':s.reinforcements??=[];for(const unit of a.units??[])if(!s.units.some(u=>u.id===unit.id)&&!s.reinforcements.some(r=>r.unit.id===unit.id))s.reinforcements.push({turn:s.turn,unit:structuredClone(unit)});break;
