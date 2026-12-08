@@ -784,3 +784,23 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert(!b.reachable(s,u).has('2,3'));
  console.log('Paired Waygate movement, AI destinations, no bounce and blocked exit tests passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs'),terrain=await import('./terrain.mjs');
+ const p=prep.createPreparation(rules.classes),budget=p.state.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.maxHP,0);
+ assert(enc.selectEncounter(p,'aspect'));
+ let heads=p.state.units.filter(u=>u.aspectHead);
+ assert.equal(heads.length,5);
+ assert.equal(new Set(heads.map(u=>u.x+','+u.y)).size,5);
+ assert(heads.every(u=>terrain.landingLegal(p.state,u,u.x,u.y)));
+ assert.equal(heads.reduce((n,u)=>n+u.maxHP,0),budget);
+ assert(maps.selectMap(p,'forest'));
+ assert.equal(p.state.units.filter(u=>u.team==='enemy').length,4);
+ assert(!p.state.units.some(u=>u.aspectHead||u.sharedHealth));
+ assert(enc.selectEncounter(p,'aspect'));
+ const s=prep.launch(p);heads=s.units.filter(u=>u.aspectHead);
+ const hp=heads[0].hp;enc.initSharedHealth(s);assert.equal(heads[0].hp,hp);
+ heads[2].hp-=5;enc.syncSharedHealth(s,heads[2]);assert(heads.every(u=>u.hp===hp-5));
+ heads[4].hp=0;enc.syncSharedHealth(s,heads[4]);assert(heads.every(u=>u.hp===0));assert.equal(b.outcome(s),'Victory');
+ console.log('Aspect segmented boss shared pool, map reset and victory tests passed');
+}
