@@ -1,6 +1,6 @@
 import {bondRanks,bondRank,setPreparationBond} from './bonds.mjs';
 import {techniques,capacity,unlocked,equippedTechniques,toggleTechnique} from './tactics.mjs';
-import {mountDragon,dismount,dragonlances,equipDragonlance} from './dragons.mjs';
+import {mountDragon,dismount,metallicMounts,dragonlances,equipDragonlance} from './dragons.mjs';
 import {classLabel,skillLabel,traitNames,itemLabel,attackLabel,armourLabel,difficultyNames,itemNames} from './theme.mjs';
 import {woundLabel} from './progression.mjs';
 import {encounters,selectEncounter} from './encounters.mjs';
@@ -60,7 +60,7 @@ export async function mountPreparation(root,onLaunch,existing=null){
  }else if(tab==='aspects'){
  renderInventory(right,p,u,render);
  }else{
- if(p.state.extensions?.dragonMount){right.append(button(u.mountedDragon?'Dismount silver dragon':'Mount silver dragon',()=>{if(u.mountedDragon)dismount(u);else mountDragon(p,u);render()},!u.mountedDragon&&p.army.some(v=>v.mountedDragon)),element('p','One sandbox companion; requires a free 2×2 deployment area.','note'));}
+ if(p.state.extensions?.dragonMount){if(u.mountedDragon)right.append(button('Dismount '+u.mountedDragon+' dragon',()=>{dismount(u);render()}));else for(const kind of metallicMounts)right.append(button('Mount '+kind+' dragon',()=>{mountDragon(p,u,kind);render()},p.army.some(v=>v.mountedDragon)));right.append(element('p','One metallic companion; requires a free 2×2 deployment area. Silver: frost burst. Bronze: long-range lightning. Gold: wide fire burst.','note'));}
  const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{setDeployed(p,u,!u.deployed);render()},!!(u.deployed&&p.state.deployment?.required?.includes(u.id)||!u.deployed&&(p.state.deployment?.available&&!p.state.deployment.available.includes(u.id)||roster(p).filter(v=>v.deployed).length>=(p.state.deployment?.max??Infinity))));right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');if(p.state.deployment)map.style.gridTemplateColumns='repeat('+width(p.state)+',minmax(0,1fr))';for(let y=0;y<height(p.state);y++)for(let x=0;x<(p.state.deployment?width(p.state):3);x++){const v=roster(p).find(a=>footprint(a).some(t=>t.x===x&&t.y===y));const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()},!deploymentAllowed(p,u,x,y));tile.classList.add('tile',terrainAt(p.state,x,y));tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
  }
  const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / '+(p.state.deployment?.max??roster(p).length)+' units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state,p)},!!deploymentError(p)||roster(p).some(v=>promotionOptions(v,classes).length)));if(deploymentError(p))footer.append(element('span',deploymentError(p),'note'));root.append(footer);
