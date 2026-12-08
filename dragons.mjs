@@ -2,7 +2,7 @@ import {active} from './objectives.mjs';
 import {distance,footprint,classWeapon} from './engine.mjs';
 import {width,height,landingLegal} from './terrain.mjs';
 // Provisional extension values, not tabletop statistics.
-export const breathProfiles=Object.freeze({red:{name:'Fire Breath',type:'fire',range:3,radius:1,fraction:.25,cooldown:3},blue:{name:'Lightning Breath',type:'lightning',range:3,radius:1,fraction:.25,cooldown:3},silver:{name:'Frost Breath',type:'force',range:3,radius:1,fraction:.25,cooldown:3}});
+export const breathProfiles=Object.freeze({red:{name:'Fire Breath',type:'fire',range:3,radius:1,fraction:.25,cooldown:3},blue:{name:'Lightning Breath',type:'lightning',range:3,radius:1,fraction:.25,cooldown:3},silver:{name:'Frost Breath',type:'force',range:3,radius:1,fraction:.25,cooldown:3},green:{name:'Poison Gas',type:'force',range:3,radius:2,fraction:.16,cooldown:3},black:{name:'Acid Breath',type:'force',range:4,radius:0,fraction:.35,cooldown:2},bronze:{name:'Lightning Breath',type:'lightning',range:4,radius:0,fraction:.35,cooldown:2},gold:{name:'Fire Breath',type:'fire',range:3,radius:2,fraction:.16,cooldown:3}});
 export function breathPreview(s,u,target){
  const p=breathProfiles[u.dragon];
  if(!s.extensions?.dragonBreath||!p||!active(u)||u.done||u.pendingBreath||s.turn<(u.breathReady??1)||!target||!Number.isInteger(target.x)||!Number.isInteger(target.y)||target.x<0||target.y<0||target.x>=width(s)||target.y>=height(s)||distance(u,target)>p.range||distance(u,target)<1)return null;
@@ -22,7 +22,7 @@ export function resolveBreath(s,u,damage){
 export function chooseBreath(s,u){
  let best=null;for(const v of s.units.filter(v=>active(v)&&v.team==='ally'))for(const tile of footprint(v)){
  const p=breathPreview(s,u,tile);if(!p)continue;const targets=breathTargets(s,u,p.tiles),score=targets.reduce((n,t)=>n+(t.team==='ally'?1:-2),0);
- if(score>=2&&(!best||score>best.score))best={...tile,score};
+ if(score>=(breathProfiles[u.dragon]?.radius===0?1:2)&&(!best||score>best.score))best={...tile,score};
  }return best;
 }
 export function breathWarnings(s,x,y){return s.units.filter(u=>active(u)&&u.pendingBreath?.tiles.some(t=>t.x===x&&t.y===y)).map(u=>({kind:'breath',label:u.name+' '+u.pendingBreath.name+' · turn '+u.pendingBreath.due}));}
@@ -44,11 +44,12 @@ export function breathWarnings(s,x,y){return s.units.filter(u=>active(u)&&u.pend
  }
 
 export function dismount(u){if(!u.mountedDragon)return false;for(const k of ['mountedDragon','dragon','size','flying','pendingBreath','breathReady'])delete u[k];return true;}
-export function mountDragon(p,u){
- const s=p.state;if(p.started||!s.extensions?.dragonMount||!p.army.includes(u)||u.mountedDragon||p.army.some(v=>v.mountedDragon))return false;
+export const metallicMounts=['silver','bronze','gold'];
+export function mountDragon(p,u,kind='silver'){
+ const s=p.state;if(!metallicMounts.includes(kind)||p.started||!s.extensions?.dragonMount||!p.army.includes(u)||u.mountedDragon||p.army.some(v=>v.mountedDragon))return false;
  const probe={...u,size:2},spots=Array.from({length:height(s)},(_,y)=>[0,1].map(x=>({x,y}))).flat().filter(t=>landingLegal(s,probe,t.x,t.y));
  const spot=spots.sort((a,b)=>distance(a,u)-distance(b,u))[0];if(!spot)return false;
- Object.assign(u,spot,{mountedDragon:'silver',dragon:'silver',size:2,flying:true});return true;
+ Object.assign(u,spot,{mountedDragon:kind,dragon:kind,size:2,flying:true});return true;
 }
 
 export const dragonlances=Object.freeze({lesserFoot:{name:"Lesser Footman's Dragonlance",mounted:false,bonus:.25},greaterFoot:{name:"Greater Footman's Dragonlance",mounted:false,bonus:.5},lesserMounted:{name:'Lesser Mounted Dragonlance',mounted:true,bonus:.35},greaterMounted:{name:'Greater Mounted Dragonlance',mounted:true,bonus:.75}});
