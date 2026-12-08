@@ -1,5 +1,5 @@
 import {active} from './objectives.mjs';
-import {distance,footprint} from './engine.mjs';
+import {distance,footprint,classWeapon} from './engine.mjs';
 import {width,height,landingLegal} from './terrain.mjs';
 // Provisional extension values, not tabletop statistics.
 export const breathProfiles=Object.freeze({red:{name:'Fire Breath',type:'fire',range:3,radius:1,fraction:.25,cooldown:3},blue:{name:'Lightning Breath',type:'lightning',range:3,radius:1,fraction:.25,cooldown:3},silver:{name:'Frost Breath',type:'force',range:3,radius:1,fraction:.25,cooldown:3}});
@@ -50,3 +50,7 @@ export function mountDragon(p,u){
  const spot=spots.sort((a,b)=>distance(a,u)-distance(b,u))[0];if(!spot)return false;
  Object.assign(u,spot,{mountedDragon:'silver',dragon:'silver',size:2,flying:true});return true;
 }
+
+export const dragonlances=Object.freeze({lesserFoot:{name:"Lesser Footman's Dragonlance",mounted:false,bonus:.25},greaterFoot:{name:"Greater Footman's Dragonlance",mounted:false,bonus:.5},lesserMounted:{name:'Lesser Mounted Dragonlance',mounted:true,bonus:.35},greaterMounted:{name:'Greater Mounted Dragonlance',mounted:true,bonus:.75}});
+export function lanceMultiplier(s,a,b,path=a.path){const lance=dragonlances[a.dragonlance];return s?.extensions?.dragonlance&&b.dragon&&lance&&lance.mounted===!!a.mountedDragon&&classWeapon(a,path).family==='spear'?1+lance.bonus:1;}
+export function equipDragonlance(p,u,id){if(p.started||!p.state.extensions?.dragonlance||!p.army.includes(u)||id!==null&&!Object.hasOwn(dragonlances,id)||id!==null&&!Array.from({length:4},(_,i)=>classWeapon(u,i)).some(w=>w.family==='spear'))return false;u.dragonlance=id;return true;}
