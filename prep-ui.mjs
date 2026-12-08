@@ -2,11 +2,11 @@ import {createPreparation,roster,train,choosePromotion,buyUpgrade,deployAt,launc
 import {promotionOptions,promote,classWeapon,growthKeys} from './engine.mjs';
 import {referenceWeapon,family} from './weapons.mjs';
 import {paths,H} from './battle.mjs';
-export async function mountPreparation(root,onLaunch){
+export async function mountPreparation(root,onLaunch,existing=null){
  root.textContent='Loading army data…';
  let classes;try{const response=await fetch(new URL('./rules.json',import.meta.url));if(!response.ok)throw Error('HTTP '+response.status);classes=(await response.json()).classes;}catch(e){root.textContent='Unable to load army data: '+e.message;return;}
  if(root.hidden)return;
- const p=createPreparation(classes);let u=roster(p)[0],candidate=null,tab='classes';
+ const p=existing||createPreparation(classes);let u=roster(p)[0],candidate=null,tab='classes';
  const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
  const button=(text,fn,disabled=false)=>{const b=element('button',text);b.disabled=disabled;b.onclick=fn;return b;};
  const statLabels=['HP','STR','MAG','DEF','FOR','DEX','MAS','SPD','LCK'];
@@ -14,9 +14,9 @@ export async function mountPreparation(root,onLaunch){
  root.replaceChildren();root.append(element('h2','Army preparation'),element('p','Training sandbox · Choose your army, class paths and equipment before deployment.','note'));
  const layout=element('div',null,'prep-layout'),left=element('div',null,'prep-roster'),right=element('div',null,'prep-detail');layout.append(left,right);root.append(layout);
  for(const v of roster(p)){const row=button(v.name+' · '+v.className+' · Lv '+v.level,()=>{u=v;candidate=null;render()});row.className='roster-row'+(v===u?' active':'');row.setAttribute('aria-pressed',String(v===u));left.append(row);}
- right.append(element('h2',u.name+' — '+u.className),element('p','Level '+u.level+' · Tier '+u.tier+' · '+u.armor+' · MOV '+u.mov));
+ right.append(element('h2',u.name+' — '+u.className),element('p','Level '+u.level+' · XP '+(u.xp||0)+'/100 · Tier '+u.tier+' · '+u.armor+' · MOV '+u.mov));
  const stats=element('div',null,'prep-stats');growthKeys.forEach((key,i)=>stats.append(element('span',statLabels[i]+' '+u[key])));right.append(stats);
- const controls=element('div',null,'prep-controls');controls.append(button('Train +1 level',()=>{train(p,u,classes);render()},u.level>=40||promotionOptions(u,classes).length>0),button('Train to next milestone',()=>{while(train(p,u,classes)){}render()},u.level>=40||promotionOptions(u,classes).length>0));right.append(controls);
+ const controls=element('div',null,'prep-controls');controls.append(button('Train +1 level',()=>{train(p,u,classes);render()},u.level>=50||promotionOptions(u,classes).length>0),button('Train to next milestone',()=>{while(train(p,u,classes)){}render()},u.level>=40||promotionOptions(u,classes).length>0));right.append(controls);
  const tabs=element('div',null,'prep-controls');for(const [key,name] of [['classes','Classes'],['weapons','Weapons'],['deploy','Deployment']]){const b=button(name,()=>{tab=key;render()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);}right.append(tabs);
  if(tab==='classes'){
  const skills=classes.flatMap(c=>c.skills||[]);right.append(element('h3','Retained passives'));for(const id of u.skills)right.append(element('p',id+' — '+(skills.find(s=>s.id===id)?.description||''),'note'));if(!u.skills.length)right.append(element('p','No promoted-class passives yet.','note'));
@@ -30,7 +30,7 @@ export async function mountPreparation(root,onLaunch){
  }else{
  const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{u.deployed=!u.deployed;render()});right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');for(let y=0;y<H;y++)for(let x=0;x<3;x++){const v=roster(p).find(a=>a.x===x&&a.y===y);const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()});tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
  }
- const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / 6 units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state)},!deployed));root.append(footer);
+ const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / 6 units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state,p)},!deployed||roster(p).some(v=>promotionOptions(v,classes).length)));root.append(footer);
  }
  render();
 }
