@@ -896,3 +896,22 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(head.pendingBreath.due,s.turn);
  console.log('Segmented boss two actions, passive sections, critical suppression, shared hazard HP and breath warnings passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),evt=await import('./events.mjs'),rw=await import('./rewards.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'liberation'));const s=prep.launch(p);assert(s);
+ const prisoners=s.units.filter(v=>v.protectedNpc),a=s.units.find(v=>v.team==='ally');
+ assert.equal(prisoners.length,2);assert.equal(s.objective.kind,'liberate');
+ const enemies=s.units.filter(v=>v.team==='enemy');for(const e of enemies)e.hp=0;
+ assert.equal(b.outcome(s),null);
+ for(const [i,cell] of s.objects.filter(v=>v.kind==='prison').entries()){
+  a.x=cell.x-1;a.y=cell.y;a.done=false;assert(rw.interact(s,a,cell.id));evt.runEvents(s);
+  if(i===0)assert.equal(s.objective.kind,'liberate');
+ }
+ assert.equal(s.objective.kind,'escape-one');assert(prisoners.every(v=>v.team==='ally'&&v.scriptedArrival));
+ assert.equal(b.outcome(s),null);
+ const q=prep.createPreparation(rules.classes);assert(enc.selectEncounter(q,'reach'));const t=prep.launch(q),npc=t.units.find(v=>v.protectedNpc),u=t.units.find(v=>v.team==='ally');
+ npc.hp=0;assert.equal(b.outcome(t),'Defeat');npc.hp=npc.maxHP;
+ u.x=npc.x-1;u.y=npc.y;evt.runEvents(t);assert.equal(t.objective.kind,'escape-one');assert.equal(npc.permanentArrival,false);
+ console.log('Staged liberation, protected NPC failure and extraction transitions passed');
+}
