@@ -46,7 +46,7 @@ export function breathWarnings(s,x,y){return s.units.filter(u=>active(u)&&u.pend
 export function dismount(u){if(!u.mountedDragon)return false;for(const k of ['mountedDragon','dragon','size','flying','pendingBreath','breathReady'])delete u[k];return true;}
 export const metallicMounts=['silver','bronze','gold'];
 export function mountDragon(p,u,kind='silver'){
- const s=p.state;if(!metallicMounts.includes(kind)||p.started||!s.extensions?.dragonMount||!p.army.includes(u)||u.mountedDragon||p.army.some(v=>v.mountedDragon))return false;
+ const s=p.state;if(!metallicMounts.includes(kind)||s.campaignChapter&&!s.availableDragons?.includes(kind)||p.started||!s.extensions?.dragonMount||!p.army.includes(u)||u.mountedDragon||p.army.some(v=>v.mountedDragon))return false;
  const probe={...u,size:2},spots=Array.from({length:height(s)},(_,y)=>[0,1].map(x=>({x,y}))).flat().filter(t=>landingLegal(s,probe,t.x,t.y));
  const spot=spots.sort((a,b)=>distance(a,u)-distance(b,u))[0];if(!spot)return false;
  Object.assign(u,spot,{mountedDragon:kind,dragon:kind,size:2,flying:true});return true;
