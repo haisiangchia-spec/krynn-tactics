@@ -626,3 +626,15 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  }
  console.log('Mastery algebra and relative-level XP monotonicity regression passed');
 }
+
+{
+ const s=b.createBattle(),mage=s.units.find(v=>v.id==='e3'),aegis=s.units.find(v=>v.id==='w'),ally=s.units.find(v=>v.id==='f');
+ s.units=[mage,aegis,ally];s.phase='enemy';
+ Object.assign(mage,{x:4,y:3,mag:30,dex:300,lck:0,spd:0,path:0,done:false});
+ Object.assign(aegis,{x:3,y:3,hp:200,maxHP:200,for:0,mag:0,skills:['warded-armor'],spd:0});
+ Object.assign(ally,{x:2,y:3,hp:20,maxHP:100});
+ assert(b.resolve(s,mage,aegis,0,()=>.5));assert(aegis.hp<200);assert.equal(b.wardMultiplier(s,ally),1.25);
+ s.turn++;s.phase='player';assert.equal(b.wardMultiplier(s,ally),1.25);
+ s.turn++;assert.equal(b.wardMultiplier(s,ally),1);
+ console.log('Warded Armor magical hit and next-player-turn duration passed');
+}
