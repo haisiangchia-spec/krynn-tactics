@@ -22,9 +22,9 @@ export const attackStats=(attacker,defender,magical)=>({offense:magical?attacker
 
 // Provisional reconstruction from 2021 community measurements, NOT verified for v1.5.
 // https://steamcommunity.com/app/1374840/discussions/0/3058490685013558040/
-// Armor matchup table: https://darkdeity.wiki.gg/wiki/Advantage
+// Armor matchup table: Adventure Rules v1.54 (May 2022), https://adventurerulez.wordpress.com/2021/07/05/dark-deity-weapon-guide-understanding-advantage-and-investing-tokens/
 export const armorTypes=['plate','mail','leather','robes'];
-export const advantageTable=Object.freeze(Object.fromEntries(Object.entries({slashing:[-5,-10,30,20],cleaving:[20,-5,-10,30],piercing:[-10,40,-5,10],bludgeoning:[35,15,-10,-5],projectile:[-5,20,30,-10],force:[35,15,-30,-5],fire:[-5,-10,30,20],lightning:[-5,20,30,-10],radiant:[20,-5,-10,30]}).map(([k,v])=>[k,Object.freeze(v)])));
+export const advantageTable=Object.freeze(Object.fromEntries(Object.entries({slashing:[-5,-10,30,20],cleaving:[20,-5,-10,30],piercing:[-10,40,-5,10],bludgeoning:[35,15,-10,-5],projectile:[-5,20,30,-10],force:[35,15,-10,-5],fire:[-5,-10,30,20],lightning:[-5,20,30,-10],radiant:[20,-5,-10,30]}).map(([k,v])=>[k,Object.freeze(v)])));
 export function armorAdvantage(type,armor){const i=armorTypes.indexOf(armor);if(i<0||!Object.hasOwn(advantageTable,type))throw Error('Unknown damage or armor type');return advantageTable[type][i];}
 export function masteryDamage(power,defense,mastery,advantage){
  const shifted=mastery*defense/30;
