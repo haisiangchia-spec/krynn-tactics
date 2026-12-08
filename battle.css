@@ -14,3 +14,5 @@
 .tile.hazard-acid{outline:2px dashed #b6df54;outline-offset:-4px}.tile.hazard-burst{border:2px dashed #f1a0ed}.hazard-marker{position:absolute;top:1px;right:3px;color:#fff3b0;font-weight:bold;text-shadow:0 1px 2px #000;z-index:2;pointer-events:none}.hazard-summary{color:#f5d28e;flex-basis:100%}.hazard-summary[hidden]{display:none}
 
 .tile.hazard-breath{outline:3px dashed #ffb16b;outline-offset:-4px}.tile.hazard-breath .hazard-marker{color:#ffdc9e}
+
+.tile.hazard-tactic{outline:2px dashed #9adbc9;outline-offset:-4px}
