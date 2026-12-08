@@ -1047,7 +1047,7 @@
       "skills": [
         {
           "id": "superconductor",
-          "description": "Attacking grants adjacent allies 15% power for one turn"
+          "description": "Attacking grants adjacent allies +15% power for current turn"
         },
         {
           "id": "strength-of-storms",
@@ -1159,7 +1159,7 @@
         },
         {
           "id": "ancient-wisdom",
-          "description": "Mastery +20% of MAG"
+          "description": "Mastery +20% of Power"
         }
       ]
     },
