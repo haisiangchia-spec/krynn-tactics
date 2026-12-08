@@ -2,7 +2,7 @@ import {encounters,selectEncounter} from './encounters.mjs';
 import {maps,selectMap,exitTiles} from './maps.mjs';
 import {height,movementCost,terrainAt} from './terrain.mjs';
 import {difficulties,setDifficulty,settings,setModifier,modifierBounds} from './difficulty.mjs';
-import {personalSkills,selectPersonal} from './personal.mjs';
+import {personalSkills,selectPersonal,applyBaseTemplate} from './personal.mjs';
 import {saveCheckpoint,loadCheckpoint} from './save.mjs';
 import {stock,purchase,sell} from './shop.mjs';
 import {renderInventory} from './inventory-ui.mjs';
@@ -31,6 +31,7 @@ export async function mountPreparation(root,onLaunch,existing=null){
  const controls=element('div',null,'prep-controls');controls.append(button('Train +1 level',()=>{train(p,u,classes);render()},u.level>=50||promotionOptions(u,classes).length>0),button('Train to next milestone',()=>{while(train(p,u,classes)){}render()},u.level>=50||promotionOptions(u,classes).length>0));right.append(controls);
  const tabs=element('div',null,'prep-controls');for(const [key,name] of [['classes','Classes'],['weapons','Weapons'],['aspects','Inventory'],['shop','Shop'],['deploy','Deployment']]){const b=button(name,()=>{tab=key;render()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);}right.append(tabs);
  if(tab==='classes'){
+ right.append(button('Use original level-one template',()=>{applyBaseTemplate(u);render()},u.level!==1||u.tier!==1||!!u.baseTemplateApplied||!!u.personalSkill||!!u.wounds?.length));
  const personalLabel=element('label','Personal template (sandbox only; affects future growth)');const ps=element('select');for(const entry of [{id:'',description:'None'},...personalSkills]){const opt=element('option',entry.id?entry.id+' — '+entry.description:entry.description);opt.value=entry.id;opt.disabled=entry.status==='pending';ps.append(opt);}ps.value=u.personalSkill||'';ps.onchange=()=>{selectPersonal(u,ps.value);render()};personalLabel.append(ps);right.append(personalLabel);
  const skills=classes.flatMap(c=>c.skills||[]);right.append(element('h3','Retained passives'));for(const id of u.skills)right.append(element('p',id+' — '+(skills.find(s=>s.id===id)?.description||''),'note'));if(!u.skills.length)right.append(element('p','No promoted-class passives yet.','note'));
  const options=promotionOptions(u,classes);right.append(element('h3','Promotion'));if(!options.length)right.append(element('p',u.tier===3?'Final class tier reached.':'Available at level '+(u.tier===1?10:30)+'.'));
