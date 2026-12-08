@@ -752,3 +752,20 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  }
  console.log('All fourteen techniques exercised for both factions: 28 focused cases passed');
 }
+
+{
+ const bonds=await import('./bonds.mjs'),s=b.createBattle(),a=s.units.find(u=>u.id==='f'),e=s.units.find(u=>u.id==='e1'),friends=s.units.filter(u=>u.team==='ally'&&u!==a).slice(0,3);
+ s.units=[a,e,...friends];s.extensions={bonds:true};
+ Object.assign(a,{x:3,y:3,aspect:'faine',skills:['zealous-rush'],str:40,dex:10});Object.assign(e,{x:4,y:3,hp:100,maxHP:100,def:0,dex:10});
+ friends.forEach((v,i)=>Object.assign(v,{x:2+i,y:2,hp:20,maxHP:20}));
+ const initial=b.forecast(a,e,0,s).rawDamage;
+ for(let i=0;i<3;i++)assert(bonds.setBond(a,friends[i],['C','B','A'][i]));
+ assert(friends.every(v=>bonds.isBonded(a,v)&&bonds.isBonded(v,a)));
+ assert.deepEqual(bonds.bondBonus(s,a),{hit:5,dodge:5,rank:3});assert(b.forecast(a,e,0,s).rawDamage>initial);
+ const enhanced=b.forecast(a,e,0,s);delete s.extensions;
+ assert.equal(b.forecast(a,e,0,s).rawDamage,enhanced.rawDamage);assert.deepEqual(bonds.bondBonus(s,a),{hit:0,dodge:0,rank:0});
+ s.extensions={bonds:true};const mov=b.movement(a,s);friends[0].hp=1;assert.equal(b.movement(a,s),mov+3);friends[0].hp=0;assert.equal(b.movement(a,s),mov);
+ friends[2].x=9;assert.deepEqual(bonds.bondBonus(s,a),{hit:5,dodge:0,rank:2});assert(bonds.setBond(a,friends[1],'C'));assert.deepEqual(bonds.bondBonus(s,a),{hit:0,dodge:0,rank:1});
+ assert(bonds.setBond(a,friends[1],'none'));assert(!bonds.isBonded(a,friends[1]));assert(!bonds.isBonded(friends[1],a));assert.equal(bonds.bondBonus(s,a).rank,0);
+ console.log('C+ legacy bond effects, independent generic bonuses, strongest-rank cap, range, death and downgrade passed');
+}
