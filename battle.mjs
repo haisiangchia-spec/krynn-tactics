@@ -49,7 +49,7 @@ export function reachable(s,u){
  }}
  return new Set([...costs.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);return movementDestination(s,u,x,y)!==null;}));
 }
-export const canAttack=(a,b,path=a.path)=>{const w=classWeapon(a,path);return !a.structure&&!a.passiveSegment&&active(a)&&active(b)&&((a.team==='ally'&&b.team==='enemy')||(a.team==='enemy'&&b.team==='ally'))&&distance(a,b)>=w.minRange&&distance(a,b)<=w.range;};
+export const canAttack=(a,b,path=a.path)=>{const w=classWeapon(a,path);return !a.structure&&!a.passiveSegment&&active(a)&&active(b)&&((a.team==='ally'&&b.team==='enemy')||(a.team==='enemy'&&(b.team==='ally'||b.protectedNpc)))&&distance(a,b)>=w.minRange&&distance(a,b)<=w.range;};
 export const has=(u,id)=>u.skills?.includes(id)??false;
 const neighbors=(s,u)=>(s?.units??[]).filter(v=>v.id!==u.id&&v.team===u.team&&active(v)&&distance(v,u)===1);
 export function effectiveDefense(s,u){const n=neighbors(s,u);return (u.def+(has(u,'dexterous-style')?.2*u.dex:0)+.1*u.mag*(Number(has(u,'strength-of-storms'))+Number(has(u,'shroud-of-the-eye'))))*(has(u,'last-to-fall')?2-u.hp/u.maxHP:1)*(u.guideDef??1)*(1+.2*n.filter(v=>has(v,'bastion')).length)+n.filter(v=>has(v,'bulwark')).reduce((sum,v)=>sum+.2*v.def,0);}
@@ -122,7 +122,7 @@ function enemyMoveDistance(s,e,x,y){
  return entries.length?Math.min(...entries.map(d=>d.moved)):anchorDistance(e,{x,y});
 }
 export function enemyChoices(s,e){
- const allies=s.units.filter(u=>u.team==='ally'&&active(u)),choices=[];
+ const allies=s.units.filter(u=>(u.team==='ally'||u.protectedNpc)&&active(u)),choices=[];
  for(const k of enemyTiles(s,e)){const [x,y]=k.split(',').map(Number),p={...e,x,y,tilesMoved:enemyMoveDistance(s,e,x,y)};const w=classWeapon(p,e.path);
  for(const a of allies){const d=distance(p,a),gap=Math.max(0,w.minRange-d,d-w.range);
  if(!gap){const f=forecast(p,a,e.path,s);choices.push({x,y,target:a,gap,priority:targetPriority(a),damage:f.damage*f.count,moved:p.tilesMoved});}
