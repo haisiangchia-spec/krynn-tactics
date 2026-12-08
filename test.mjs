@@ -538,3 +538,12 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(b.abilityPreview(s,a,d).heal,31);assert(b.useAbility(s,a,d));assert.equal(d.hp,32);
  console.log('Documented healing formula, personal and aspect transforms, preview and execution passed');
 }
+
+{
+ const p=prep.createPreparation(rules.classes),enc=await import('./encounters.mjs'),rec=await import('./recruitment.mjs');
+ assert(enc.selectEncounter(p,'rescue'));const s=prep.launch(p),u=s.units.find(v=>v.id==='f'),n=s.units.find(v=>v.team==='neutral'),e=s.units.find(v=>v.team==='enemy');
+ u.x=n.x-1;u.y=n.y;
+ for(let path=0;path<4;path++){assert(!b.canAttack(u,n,path));assert(!b.canAttack(n,u,path));assert(!b.canAttack(e,n,path));}
+ assert(!b.resolve(s,u,n,0,()=>0));assert(!u.done);assert(rec.recruit(p,u,n.id));assert.equal(n.team,'ally');assert(p.army.includes(n));
+ console.log('Neutral recruit attack exclusion and legal recruitment passed');
+}
