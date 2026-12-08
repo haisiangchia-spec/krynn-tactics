@@ -2,7 +2,7 @@ import {active} from './objectives.mjs';
 import {distance} from './engine.mjs';
 // Optional unit traits. Baseline units have no draconian type.
 export const draconianTypes=Object.freeze({
- baaz:{name:'Baaz',description:'Melee killer's weapon stats are suppressed through its next initiated attack.'},
+ baaz:{name:'Baaz',description:"Melee killer’s weapon stats are suppressed through its next initiated attack."},
  kapak:{name:'Kapak',description:'Death leaves acid on this tile for two rounds.'},
  bozak:{name:'Bozak',description:'Death deals 15% maximum HP damage to adjacent units.'},
  sivak:{name:'Sivak',description:'Shapechanging is reserved for scripted encounters.'},
