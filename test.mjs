@@ -334,3 +334,32 @@ console.log('Verified armor matchup fixtures, mastery formula examples and level
 const d=await import('./difficulty.mjs'),pers=await import('./personal.mjs');const p=prep.createPreparation(rules.classes);assert(d.setModifier(p,'enemy',150));assert(d.setModifier(p,'xp',125));assert(d.setModifier(p,'gold',80));assert(!d.setModifier(p,'enemy',201));assert(!d.setModifier(p,'xp',NaN));const u=prep.roster(p)[0];assert(pers.applyBaseTemplate(u));assert.equal(u.maxHP,28);assert.equal(u.str,8);assert.equal(u.personalSkill,'irving');assert(!pers.applyBaseTemplate(u));const e=p.state.units.find(v=>v.team==='enemy'),hp=e.maxHP;assert(prep.launch(p));assert.equal(e.maxHP,Math.round(hp*1.5));assert(!d.setModifier(p,'gold',100));for(const v of p.state.units.filter(v=>v.team==='enemy'))v.hp=0;const next=prep.nextPreparation(p);assert.equal(next.gold,5800);assert.equal(next.state.difficulty.enemy,150);assert.equal(next.state.difficulty.xp,125);
 console.log('Custom difficulty and original level-one template tests passed');
 }
+
+{
+ // Isolated fixtures avoid saturation and accidental nearby-unit bonuses.
+ const s=b.createBattle(),a=s.units[0],d=s.units.find(u=>u.id==='e1'),friend=s.units.find(u=>u.id==='r');
+ Object.assign(a,{x:3,y:3,str:40,spd:24,dex:12,mas:10,lck:10,skills:[],hp:32,maxHP:32});
+ Object.assign(d,{x:4,y:3,hp:100,maxHP:100,def:20,spd:24,dex:20,skills:[]});
+ Object.assign(friend,{x:3,y:4,skills:[],hp:25,escaped:false});s.units=[a,d,friend];
+ const f=(skills,extra={})=>b.forecast({...a,skills,...extra},d,0,s);
+ const plain=f([]);
+ assert(f(['bloodlust'],{hp:8}).damage>plain.damage);
+ assert(f(['precision']).crit>plain.crit);
+ assert(f(['specialist']).crit>plain.crit);
+ assert(f(['deadeye']).hit>=plain.hit);
+ assert(f(['thumbs-down'],{turnKills:2}).damage>plain.damage);
+ assert(f(['rampage'],{kills:3}).damage>plain.damage);
+ assert(f(['bonfire'],{kills:3}).damage>plain.damage);
+ assert(f(['dreamwalker']).damage>plain.damage);
+ friend.skills=['bastion'];assert(b.effectiveDefense(s,a)>a.def);
+ friend.skills=['bulwark'];assert.equal(b.effectiveDefense(s,a),a.def+.2*friend.def);
+ friend.skills=['towering'];assert(f([]).damage>plain.damage);
+ friend.escaped=true;assert.equal(f([]).damage,plain.damage);assert.equal(f(['specialist']).crit,plain.crit);
+ friend.escaped=false;friend.skills=[];
+ assert.equal(b.indomitableDamage(40,100),30);
+ assert.equal(b.bardProcRolls({skills:['heat-flash']},()=>.32).damageMultiplier,1.6);
+ assert.equal(b.bardProcRolls({skills:['magnetic-flux']},()=>.32).damageMultiplier,2);
+ assert.equal(b.bardProcRolls({skills:['cosmic-tides']},()=>.29).cosmic,true);
+ assert.equal(b.bardProcRolls({skills:['cosmic-tides']},()=>.30).cosmic,false);
+ console.log('Targeted passive modifiers, proc boundaries and evacuated aura exclusion passed');
+}
