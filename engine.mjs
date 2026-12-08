@@ -47,17 +47,18 @@ export function applyClass(unit,path=unit.path??3){
  return {...unit,path,type:w.type,magical:w.magical,minRange:w.minRange,range:w.range,weaponFamily:w.family??unit.weaponFamily,armor:p?.armor??unit.armor,mov:p?.mov??unit.mov,growth:p?.growth??unit.growth};
 }
 export const growthKeys=['maxHP','str','mag','def','for','dex','mas','spd','lck'];
-export function gainLevel(unit,rng=Math.random){
+export function gainLevel(unit,rng=Math.random,linear=false){
  const growth=unit.classProfile?.growth??unit.growth;
  if(!growth||growth.length!==9)throw Error('Missing class growth data');
  if((unit.tier===1&&unit.level>=10)||(unit.tier===2&&unit.level>=30))throw Error('Promotion required');
  const next={...unit,level:unit.level+1,aspectCrits:0,personalCrits:0};
+ if(linear)next.growthRemainders=[...(unit.growthRemainders??Array(9).fill(0))];
  for(const [i,k] of growthKeys.entries()){
   const total=Math.max(0,growth[i]+(unit.personalGrowth?.[i]??0));
-  const gain=(k==='maxHP'?1:0)+Math.floor(total/100)+(rng()*100<total%100?1:0);
+  const accumulated=total+(linear?next.growthRemainders[i]:0);const gain=(k==='maxHP'?1:0)+Math.floor(accumulated/100)+(linear?0:Number(rng()*100<total%100));if(linear)next.growthRemainders[i]=accumulated%100;
   next[k]=(unit[k]??0)+gain;
   if(k==='maxHP')next.hp=Math.min(next.maxHP,(unit.hp??0)+gain);
  }
- if(unit.personalSkill==='alden'){let gained=growthKeys.filter(k=>next[k]>unit[k]).length;const remaining=growthKeys.filter(k=>next[k]===unit[k]);while(gained<4&&remaining.length){const i=Math.min(remaining.length-1,Math.floor(rng()*remaining.length));next[remaining.splice(i,1)[0]]++;gained++;}}
+ if(unit.personalSkill==='alden'){let gained=growthKeys.filter(k=>next[k]>unit[k]).length;const remaining=growthKeys.filter(k=>next[k]===unit[k]);while(gained<4&&remaining.length){const i=Math.min(remaining.length-1,(linear?remaining.reduce((best,k,i)=>next.growthRemainders[growthKeys.indexOf(k)]>next.growthRemainders[growthKeys.indexOf(remaining[best])]?i:best,0):Math.floor(rng()*remaining.length)));next[remaining.splice(i,1)[0]]++;gained++;}}
  return syncPersonalHP(next);
 }
