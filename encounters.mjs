@@ -49,7 +49,12 @@ export function selectEncounter(p,id){
   const hp=Math.floor(budget/5)+(i<budget%5?1:0);
   Object.assign(u,spots[i],{name:heads[i]+' Head',aspectHead:heads[i].toLowerCase(),sharedHealth:'aspect',aiMode:'stationary',aiHome:spots[i],classProfile:undefined,type:types[i],magical:true,minRange:1,range:2,maxHP:hp,hp,mov:0});
   delete u.drop;
+  u.passiveSegment=i!==0;
  });
+ const head=enemies[0];
+ head.bossActions=2;head.range=width(s)+height(s);head.bossBreathFraction=.2;
+ head.bossBreathPatterns=[3,5,7].map(y=>Array.from({length:width(s)},(_,x)=>({x,y})));
+ head.pendingBreath={tiles:head.bossBreathPatterns[0],due:1,type:'fire',fraction:head.bossBreathFraction,name:'Manifestation Breath'};
  s.objective={kind:'boss',ids:enemies.map(u=>u.id)};
  }else if(id==='bonds'){
  s.extensions={bonds:true};s.objective={kind:'rout'};
