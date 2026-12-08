@@ -1,3 +1,5 @@
+import {applyClass,gainLevel,promote,promotionOptions,growthKeys} from './engine.mjs';
+import {selectPersonal} from './personal.mjs';
 import {chapters} from './campaign-data.mjs';
 import {selectEncounter} from './encounters.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
@@ -5,9 +7,20 @@ import {width,height,landingLegal,movementCost} from './terrain.mjs';
 export const chapterDefinition=n=>chapters[n-1]??null;
 const species={baaz:'Baaz',kapak:'Kapak',bozak:'Bozak',sivak:'Sivak',aurak:'Aurak'};
 const recruits={'mountain-sentinel':['f','Mountain Sentinel'],'gnome-artificer':['w','Gnome Artificer'],'elven-scout':['r','Elven Scout'],'hill-dwarf-warden':['f','Hill Dwarf Warden'],'minotaur-captain':['f','Minotaur Captain'],'kender-guide':['q','Kender Guide'],'silvanesti-mage':['w','Silvanesti Mage'],'silver-envoy':['r','Silver Envoy'],'solamnic-veteran':['f','Solamnic Veteran'],'covenant-healer':['c','Covenant Healer'],'dragonarmy-defector':['b','Dragonarmy Defector']};
+const recruitTraits={'mountain-sentinel':'helena','gnome-artificer':'liberty','elven-scout':'caius','hill-dwarf-warden':'vesta','minotaur-captain':'fenton','kender-guide':'ford','silvanesti-mage':'sloane','silver-envoy':'sara','solamnic-veteran':'corvan','covenant-healer':'maren','dragonarmy-defector':'bianca'};
+const recruitPromotions={'mountain-sentinel':['defender','sentinel'],'gnome-artificer':['magician','illusionist'],'elven-scout':['archer','sniper'],'hill-dwarf-warden':['knight','champion'],'minotaur-captain':['barbarian','berserker'],'kender-guide':['thief','trickster'],'silvanesti-mage':['arcanist','wizard'],'silver-envoy':['witch-hunter','green-knight'],'solamnic-veteran':['dragoon','dragon-knight'],'covenant-healer':['priest','prophet'],'dragonarmy-defector':['gale','windrunner']};
+export function developUnit(u,level,classes,paths=[],deferFinal=false){
+ while(u.level<level){
+  const options=promotionOptions(u,classes);
+  if(options.length){const choice=options.find(v=>v.id===paths[u.tier-1])??options[0];Object.assign(u,promote(u,choice.id,classes));}
+  Object.assign(u,gainLevel(u,()=>.5,true));
+ }
+ if(!deferFinal){const options=promotionOptions(u,classes);if(options.length)Object.assign(u,promote(u,(options.find(v=>v.id===paths[u.tier-1])??options[0]).id,classes));}
+ u.hp=u.maxHP;return u;
+}
 export function campaignRecruits(p,c){
  for(const id of c.recruits){if(p.army.some(u=>u.id===id))continue;const spec=recruits[id],base=p.campaignTemplates?.find(u=>u.id===(spec?.[0]??id));if(!base)continue;
- const u=structuredClone(base);u.id=id;u.name=spec?.[1]??u.name;u.deployed=false;u.inventory=[null,'heal-20',null,null];p.army.push(u);p.state.units.push(u);}
+ const u=structuredClone(base);u.id=id;u.name=spec?.[1]??u.name;if(spec){selectPersonal(u,recruitTraits[id]);developUnit(u,Math.max(1,c.level-1),p.campaignClasses,recruitPromotions[id]);}u.deployed=false;u.inventory=[null,'heal-20',null,null];p.army.push(u);p.state.units.push(u);}
 }
 export function configureChapter(p,n){
  const c=chapterDefinition(n);if(!c||p.started)return false;
@@ -27,7 +40,24 @@ export function configureChapter(p,n){
  if(n===7||n===12){const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);s.objective.ids=ids;for(const asset of s.protectedAssets??[])asset.attackerIds=ids;}
  if(n===20){const boss=s.units.find(u=>u.id==='e1');s.events=s.units.filter(u=>u.team==='enemy'&&u!==boss).map(u=>({id:'ritual-'+u.id,trigger:{kind:'defeated',id:u.id},actions:[{kind:'weaken-boss',id:boss.id,fraction:.6/(s.units.filter(v=>v.team==='enemy').length-1)}]}));}
  const enemies=s.units.filter(u=>u.team==='enemy');
- for(const u of enemies){if(!u.structure&&!u.sharedHealth){const delta=c.level-1;for(const k of ['str','mag','dex','spd','def','for','mas','lck'])u[k]=Math.round(u[k]+delta*.55);u.maxHP+=Math.round(delta*1.5);u.hp=u.maxHP;u.level=c.level;}}
+ const classes=p.campaignClasses??[];
+ const ordinary=[['fighter','knight','champion'],['ranger','archer','sniper'],['wizard','arcanist','wizard'],['rogue','raider','slayer']];
+ function scaleUnit(u,i){
+  const delta=c.level-1;
+  if(u.structure||u.sharedHealth||u.dragon||u.supportHeal||u.crystalLink){
+   u.maxHP+=Math.round(delta*(u.sharedHealth?2.2:1.5));u.hp=u.maxHP;u.level=c.level;
+   if(!u.structure)for(const k of growthKeys.slice(1))u[k]=Math.round(u[k]+delta*.55);
+   return;
+  }
+  const role=ordinary[i%ordinary.length],base=classes.find(v=>v.tree===role[0]&&v.tier===1);
+  if(!base){for(const k of growthKeys.slice(1))u[k]=Math.round(u[k]+delta*.55);u.maxHP+=Math.round(delta*1.5);u.hp=u.maxHP;u.level=c.level;return;}
+  Object.assign(u,{tree:base.tree,tier:1,classId:base.id,className:base.name,classProfile:base.stats,skills:[],upgrades:[0,0,0,0]});
+  Object.assign(u,applyClass(u));developUnit(u,c.level,classes,role.slice(1));
+  const stage=Math.min(7,Math.floor((n-1)/4));u.upgrades=[stage,stage,stage,stage];
+ }
+ enemies.forEach(scaleUnit);
+ for(const wave of s.waves??[])wave.units.forEach(scaleUnit);
+ for(const arrival of s.reinforcements??[])if(arrival.unit.team==='enemy')scaleUnit(arrival.unit,0);
  if(species[c.enemy]){s.extensions={...s.extensions,draconians:true,...(c.enemy==='sivak'?{flight:true}:{})};for(const u of enemies.filter(u=>!u.structure&&!u.sharedHealth&&!u.supportHeal&&!u.dragon).slice(0,c.draconianBudget)){u.draconian=c.enemy;u.name=species[c.enemy];u.maxHP=Math.max(1,Math.round(u.maxHP*.9));u.hp=u.maxHP;if(c.enemy==='sivak')u.flying=true;}}
  if(c.tactics)s.extensions={...s.extensions,tactics:true};
  if(c.dragonlances.length)s.extensions={...s.extensions,dragonlance:true};
