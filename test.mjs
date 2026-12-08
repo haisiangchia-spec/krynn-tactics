@@ -80,14 +80,14 @@ assert.equal(b.weaponFor(fighter,0).power,8);
 assert.equal(tokens[0],0);
 assert(weaponData.upgradeWeapon(fighter,0,tokens));
 assert(!weaponData.upgradeWeapon(fighter,0,tokens));
-assert.equal(weaponData.referenceWeapon(fresh.units.find(u=>u.id==='q'),0),null);
+assert.deepEqual(weaponData.referenceWeapon(fresh.units.find(u=>u.id==='q'),0),{power:4,hit:0,crit:1,weight:3});
 console.log('Weapon reference and upgrade tests passed');
 
 assert.equal(r.masteryDamage(20,10,0,30),13);
 assert.equal(r.masteryDamage(20,10,0,-10),9);
 assert(r.masteryDamage(20,10,30,30)>r.masteryDamage(20,10,0,30));
 assert.equal(r.masteryDamage(1,30,0,0),0);
-assert.equal(Object.values(weaponData.tables).flat(2).filter(Boolean).length,197);
+assert.equal(Object.values(weaponData.tables).flat(2).filter(Boolean).length,320);
 assert.deepEqual(weaponData.tables.lightning[2][4],[4,19,0,4]);
 const phaseTest=b.createBattle();const a=phaseTest.units[0],enemy=phaseTest.units.find(u=>u.team==='enemy');a.x=6;a.y=3;phaseTest.phase='enemy';assert(!b.resolve(phaseTest,a,enemy,0,()=>0));phaseTest.phase='player';assert(!b.resolve(phaseTest,a,enemy,4,()=>0));
 console.log('Mastery and phase legality tests passed');
@@ -181,3 +181,7 @@ console.log('Bard proc and registry regression tests passed');
 let rolls=[.8,.2];assert(b.hitRoll(30,()=>rolls.shift()));rolls=[.8,.4];assert(!b.hitRoll(30,()=>rolls.shift()));assert.equal(b.actualHitChance(50),75);
 const audit=b.createBattle(),att=audit.units[0],def=audit.units.find(u=>u.id==='e1');att.spd=40;assert(b.forecast({...att,skills:['measured-strike']},def,0,audit).damage>b.forecast(att,def,0,audit).damage);
 let combos=0;for(const base of rules.classes.filter(c=>c.tier===1)){for(const mid of r.promotionOptions({tree:base.tree,tier:1,level:10},rules.classes)){for(const end of r.promotionOptions({tree:base.tree,tier:2,level:30},rules.classes)){const unit=r.promote({...r.promote({...att,tree:base.tree,tier:1,level:10},mid.id,rules.classes),level:30},end.id,rules.classes);assert.equal(unit.skills.length,4);for(let p=0;p<4;p++){const f=b.forecast(unit,def,p,audit);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),end.id+' '+p);}combos++;}}}assert.equal(combos,96);console.log('96 promotion combinations and 384 weapon forecasts passed');
+
+for(const [family,styles] of Object.entries(weaponData.tables)){assert.equal(styles.length,4);for(const style of styles){assert.equal(style.length,8);for(const row of style)assert(row.length===4&&row.every(Number.isFinite),family);}}
+for(const id of ['dragon-knight','astral-seeker']){const profile=rules.classes.find(c=>c.id===id).stats;const hybrid={classProfile:profile,path:0,upgrades:[0,0,0,0]};for(let p=0;p<4;p++){assert.equal(weaponData.family(hybrid,p),profile.family[p]);assert.deepEqual(weaponData.referenceWeapon(hybrid,p),Object.fromEntries(['power','hit','crit','weight'].map((k,i)=>[k,weaponData.tables[profile.family[p]][p][0][i]])));}}
+console.log('Complete weapon coverage and hybrid family regression tests passed');
