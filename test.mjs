@@ -878,3 +878,21 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const m=prep.launch(q);assert(m);const v=m.units.find(u=>u.mirrorOf===a.id);assert(v);assert.equal(v.str,a.str);assert.equal(v.upgrades[0],2);assert(!v.aspect);assert.equal(m.units.filter(u=>u.team==='enemy').length,5);v.upgrades[0]=0;assert.equal(a.upgrades[0],2);
  console.log('Relic trap activation, nonlethal hazard and final roster mirror tests passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),dr=await import('./dragons.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'aspect'));const s=prep.launch(p);
+ const head=s.units.find(u=>u.bossActions),segments=s.units.filter(u=>u.passiveSegment),allies=s.units.filter(u=>u.team==='ally');
+ assert.equal(segments.length,4);assert.equal(head.bossActions,2);
+ assert(segments.every(u=>!b.canAttack(u,allies[0])));assert(b.canAttack(head,allies[0]));
+ assert.equal(b.forecast(head,allies[0],head.path,s).crit,0);
+ const hp=head.hp;b.extensionDamage(s,segments[0],1,'fire',allies[0]);assert.equal(head.hp,hp-1);assert(segments.every(u=>u.hp===head.hp));
+ for(const u of allies){u.hp=u.maxHP=1000;u.def=u.for=100;u.str=u.mag=1;}
+ const marked=allies[0],safe=allies[1];head.pendingBreath={tiles:[{x:marked.x,y:marked.y}],due:s.turn,fraction:.2,name:'Manifestation Breath'};
+ assert(dr.breathWarnings(s,marked.x,marked.y).length);assert(!dr.breathWarnings(s,safe.x,safe.y).length);
+ const exchanges=[];b.enemyPhase(s,()=>.99,x=>exchanges.push(x));
+ assert.equal(exchanges.length,2);assert(exchanges.every(x=>x.units[0].id===head.id));
+ assert.equal(marked.hp,800);assert.equal(safe.hp,1000);
+ assert.equal(head.pendingBreath.due,s.turn);
+ console.log('Segmented boss two actions, passive sections, critical suppression, shared hazard HP and breath warnings passed');
+}
