@@ -17,17 +17,17 @@ export function selectEncounter(p,id){
  }else if(id==='draconians'){
  s.extensions={draconians:true};s.objective={kind:'rout'};
  const types=['baaz','kapak','bozak','aurak'];
- s.units.filter(u=>u.team==='enemy').forEach((u,i)=>{u.draconianBase={name:u.name,maxHP:u.maxHP,hp:u.hp};u.draconian=types[i];u.name=types[i][0].toUpperCase()+types[i].slice(1);u.maxHP=Math.max(1,Math.round(u.maxHP*.85));u.hp=u.maxHP;});
+ s.units.filter(u=>u.team==='enemy').forEach((u,i)=>{u.draconianBase={name:u.name,maxHP:u.maxHP,hp:u.hp};u.draconian=types[i];u.name=types[i][0].toUpperCase()+types[i].slice(1);u.maxHP=Math.max(1,Math.round(u.maxHP*.95));u.hp=u.maxHP;});
  }else if(id==='sivak'){
  s.extensions={draconians:true,flight:true};s.objective={kind:'rout'};
- guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};guard.name='Sivak';guard.draconian='sivak';guard.flying=true;guard.maxHP=Math.round(guard.maxHP*.85);guard.hp=guard.maxHP;
+ guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};guard.name='Sivak';guard.draconian='sivak';guard.flying=true;guard.hp=guard.maxHP;
  }else if(id==='dragonrider'){
  s.extensions={flight:true,dragonBreath:true,dragonFear:true,dragonMount:true,dragonlance:true};s.objective={kind:'rout'};
  }else if(id==='dragon'){
  s.extensions={flight:true,dragonBreath:true,dragonFear:true,dragonlance:true};s.objective={kind:'rout'};
  guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};Object.assign(guard,{name:'Red Dragon',dragon:'red',size:2,flying:true});
  const slots=Array.from({length:height(s)},(_,y)=>Array.from({length:width(s)},(_,i)=>({x:width(s)-1-i,y}))).flat().filter(t=>t.x>=Math.floor(width(s)/2)&&landingLegal(s,guard,t.x,t.y));
- const spot=slots.sort((a,b)=>Math.abs(a.y-3)-Math.abs(b.y-3)||b.x-a.x)[0];if(!spot){delete guard.size;delete guard.flying;guard.name=guard.draconianBase.name;delete guard.draconianBase;return false;}Object.assign(guard,spot,{aiHome:{...spot}});
+ const spot=slots.sort((a,b)=>Math.abs(a.y-3)-Math.abs(b.y-3)||b.x-a.x)[0];if(!spot){delete guard.size;delete guard.flying;guard.name=guard.draconianBase.name;delete guard.draconianBase;return false;}Object.assign(guard,spot,{aiHome:{...spot}});guard.maxHP=Math.max(1,Math.round(guard.maxHP*.9));guard.hp=guard.maxHP;
  }else if(id==='fortress'){
  s.objective={kind:'boss',ids:[guard.id]};
  guard.aiMode='stationary';
