@@ -10,3 +10,10 @@ jobs:
           node-version: '22'
       - run: node test.mjs
       - run: node simulate.mjs
+
+      - run: node balance.mjs > balance-report.json
+      - run: node -e "console.log(JSON.stringify(require('./balance-report.json').summary,null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-balance-report
+          path: balance-report.json
