@@ -22,4 +22,5 @@ Each wound removes 10% of the current stat, rounded to nearest integer, minimum 
 ## Still provisional (not yet approved as discrepancies)
 - Exact Mastery damage formula and XP coefficients.
 - Remaining class range and passive coefficient discrepancies.
-- Sandbox prices, scenario layouts and enemy progression.
+- Eight undocumented food prices (60–100 HP and three percentage heals), 50% resale, sandbox rewards and shop availability; documented prices now match https://darkdeity.wiki.gg/wiki/Items and https://w.atwiki.jp/dark_deity/pages/40.html.
+- Scenario layouts and enemy progression.
