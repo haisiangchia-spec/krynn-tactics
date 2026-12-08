@@ -6,7 +6,7 @@ export function syncAspect(u){u.aspect=itemById(u.inventory?.[0])?.kind==='aspec
 export function initInventory(p){p.convoy=items.flatMap(i=>Array(i.kind==='aspect'?1:2).fill(i.id));for(const u of p.army){u.inventory=[null,'heal-20',null,null];}return p;}
 export function eligible(p,u){return p.army.includes(u)&&(!p.started||(p.state.phase==='player'&&p.state.units.includes(u)&&u.hp>0&&!u.done));}
 export function exchangeItems(p,a,i,b,j){
- if(a===null&&b===null)return false;
+ if(a===null&&b===null||a===b&&i===j)return false;
  if(a&&!eligible(p,a)||b&&!eligible(p,b))return false;
  const x=a?a.inventory:p.convoy,y=b?b.inventory:p.convoy;
  if(!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=x.length||j>y.length||b&&j>=4||!x[i])return false;
