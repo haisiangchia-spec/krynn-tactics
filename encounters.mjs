@@ -1,11 +1,15 @@
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='fortress'){
+ if(id==='draconians'){
+ s.extensions={draconians:true};s.objective={kind:'rout'};
+ const types=['baaz','kapak','bozak','aurak'];
+ s.units.filter(u=>u.team==='enemy').forEach((u,i)=>{u.draconianBase={name:u.name,maxHP:u.maxHP,hp:u.hp};u.draconian=types[i];u.name=types[i][0].toUpperCase()+types[i].slice(1);u.maxHP=Math.max(1,Math.round(u.maxHP*.85));u.hp=u.maxHP;});
+ }else if(id==='fortress'){
  s.objective={kind:'boss',ids:[guard.id]};
  guard.aiMode='stationary';
  for(const u of s.units.filter(u=>u.team==='enemy'&&u!==guard)){u.aiMode='reactive';u.aiGroup='garrison';}
