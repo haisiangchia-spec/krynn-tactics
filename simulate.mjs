@@ -53,7 +53,8 @@ assert.equal(victories+defeats+timeouts,120);
    if(scenario.kind)p.state.objective={kind:scenario.kind,turns:7,count:3,tiles:exitTiles(p.state)};
    if(difficulty==='custom'){assert(setModifier(p,'enemy',130));assert(setModifier(p,'xp',150));}else assert(setDifficulty(p,difficulty));
    for(const u of roster(p)){for(let i=0;i<sample*3;i++){if(!train(p,u,classes,rng)){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[0].id,classes));}}}
-   const s=launch(p);assert(s);invariant(s);
+   for(const u of roster(p)){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[0].id,classes));}
+   const s=launch(p);assert(s,scenario.id+' '+difficulty+' sample '+sample+' deployment failed');invariant(s);
    for(let round=0;round<40&&!outcome(s);round++){
     for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done)){
      if(outcome(s))break;promotions(s,rng);
