@@ -930,3 +930,23 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  evt.runEvents(s);assert.equal(boss.hp,1);boss.hp=0;assert.equal(b.outcome(s),'Victory');
  console.log('Ritual boss fixed deployment, nonretaliation, additive health loss, one-shot events and victory passed');
 }
+
+{
+ const obj=await import('./objectives.mjs'),prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'pincer'));const s=prep.launch(p);assert(s);
+ const w=s.waves[0];s.turn=1;obj.queueWaves(s);assert.equal(w.emitted,0);
+ s.turn=2;obj.queueWaves(s);assert.equal(w.emitted,1);assert.equal(s.reinforcements.length,2);
+ obj.queueWaves(s);assert.equal(s.reinforcements.length,2);
+ obj.spawnReinforcements(s,()=>false);assert(s.reinforcements.every(r=>!r.spawned));
+ obj.spawnReinforcements(s,()=>true);assert(s.reinforcements.every(r=>r.spawned));
+ s.turn=5;obj.queueWaves(s);assert.equal(w.emitted,2);assert.equal(new Set(s.reinforcements.map(r=>r.unit.id)).size,4);
+ s.turn=8;obj.queueWaves(s);assert.equal(w.emitted,2);
+ s.completedTurns=7;assert.equal(b.outcome(s),null);
+ s.completedTurns=8;assert.equal(b.outcome(s),'Victory');
+ const runner=s.units.find(u=>u.interceptRunner);runner.escaped=true;assert.equal(b.outcome(s),'Defeat');
+ const q=prep.createPreparation(rules.classes);assert(enc.selectEncounter(q,'waves'));const t=prep.launch(q);assert(t);
+ t.turn=11;obj.queueWaves(t);assert.equal(t.waves[0].emitted,4);
+ t.units.find(u=>u.id===t.objective.ids[0]).hp=0;assert.equal(b.outcome(t),'Victory');
+ const z=prep.createPreparation(rules.classes);assert(enc.selectEncounter(z,'waves'));assert(maps.selectMap(z,'forest'));assert(!z.state.waves);
+ console.log('Recurring waves, blocked arrivals, unique IDs, passage failure and boss victory passed');
+}
