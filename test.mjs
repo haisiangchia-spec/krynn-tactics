@@ -719,3 +719,12 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(dr.lanceMultiplier(s,a,d,0),1.25);a.dragonlance='greaterFoot';assert.equal(dr.lanceMultiplier(s,a,d,0),1.5);a.mountedDragon='silver';assert.equal(dr.lanceMultiplier(s,a,d,0),1);a.dragonlance='greaterMounted';assert.equal(dr.lanceMultiplier(s,a,d,0),1.75);delete d.dragon;assert.equal(dr.lanceMultiplier(s,a,d,0),1);d.dragon='red';a.classProfile.family='sword';assert.equal(dr.lanceMultiplier(s,a,d,0),1);
  console.log('Dragon mount, fear immunity and resistance, and dragonlance eligibility tests passed');
 }
+
+{
+ const t=await import('./tactics.mjs'),s=b.createBattle(),a=s.units.find(u=>u.id==='w'),e=s.units.find(u=>u.id==='e3');
+ s.units=[a,e];s.extensions={tactics:true};Object.assign(a,{x:2,y:3,level:10,tier:2,classId:'magician',techniques:['web']});Object.assign(e,{x:4,y:3,level:10,tier:2,classId:'magician',techniques:['web']});
+ assert.equal(t.capacity(a),1);assert.deepEqual(t.equippedTechniques(a),['web']);assert.equal(t.capacity({...a,level:9}),0);assert.equal(t.capacity({...a,level:30,tier:3}),2);
+ assert(t.useTechnique(s,a,'web',{x:4,y:3}));assert(a.done);assert.equal(b.movement(e,s),0);assert(!t.ready(s,a,'web'));s.turn++;a.done=false;assert(!t.status(s,e,'web'));assert(!t.previewTechnique(s,a,'web',{x:4,y:3}));
+ s.turn=5;s.phase='enemy';e.done=false;assert(t.useTechnique(s,e,'web',{x:2,y:3}));s.turn++;s.phase='player';assert.equal(b.movement(a,s),0);s.turn++;assert(!t.status(s,a,'web'));assert(a.controlUntil>=s.turn);
+ console.log('Shared player/enemy technique access, action cost, web expiry and control resistance passed');
+}
