@@ -1,3 +1,4 @@
+import {movementCost} from './terrain.mjs';
 import {setDifficulty,scaleEnemies,settings} from './difficulty.mjs';
 import {initInventory} from './inventory.mjs';
 import {createBattle,W,H,terrain,outcome} from './battle.mjs';
@@ -27,7 +28,7 @@ export function buyUpgrade(p,u,path){
  return !p.started&&roster(p).includes(u)&&upgradeWeapon(u,path,p.tokens);
 }
 export function deployAt(p,u,x,y){
- if(p.started||!roster(p).includes(u)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>2||y<0||y>=H||terrain(x,y)==='water')return false;
+ if(p.started||!roster(p).includes(u)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>2||!Number.isFinite(movementCost(p.state,x,y)))return false;
  const other=roster(p).find(v=>v!==u&&v.x===x&&v.y===y);
  if(other){other.x=u.x;other.y=u.y;}
  u.x=x;u.y=y;return true;
