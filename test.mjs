@@ -363,3 +363,30 @@ console.log('Custom difficulty and original level-one template tests passed');
  assert.equal(b.bardProcRolls({skills:['cosmic-tides']},()=>.30).cosmic,false);
  console.log('Targeted passive modifiers, proc boundaries and evacuated aura exclusion passed');
 }
+
+{
+ // Exercise actual strike resolution, not just preview values. Isolate melee
+ // attackers from a ranged target so counterattacks cannot obscure outcomes.
+ function fixture(skills=[],extra={}){
+  const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),d=s.units.find(u=>u.id==='e2');
+  Object.assign(a,{x:3,y:3,str:30,dex:60,spd:10,lck:0,mas:0,skills,hp:20,maxHP:100,path:0,...extra});
+  Object.assign(d,{x:4,y:3,hp:200,maxHP:200,def:10,spd:60,dex:0,skills:[],path:0});
+  s.units=[a,d];s.progression=false;return {s,a,d};
+ }
+ function strike(f,rng){const q=[];assert(b.resolve(f.s,f.a,f.d,0,rng,x=>q.push(x)));return q[0].events;}
+ for(const skill of ['sorcerers-siphon','consumption','dream-eater']){
+  const f=fixture([skill]),hits=strike(f,()=>.99);assert.equal(hits.length,1);assert(hits[0].damage>0);assert.equal(f.a.hp,20+Math.round(.2*hits[0].damage),skill);
+ }
+ const plain=fixture(),base=strike(plain,()=>.99)[0].damage;
+ for(const [id,bonus] of [['sorcerers-sting',3],['dragon-soul',4]]){
+  const f=fixture([id]);let i=0;const hits=strike(f,()=>[.5,.5,.99,.1][i++]??.99);assert.equal(hits[0].damage,base+bonus,id);
+ }
+ const f=fixture(['cruel-efficiency','eye-of-the-storm'],{personalSkill:'elias',lck:100});
+ f.d.hp=60;f.d.personalSkill='ford';const hit=strike(f,()=>0)[0];assert.equal(hit.kind,'hit');
+ const g=fixture(['bladestorm']);g.d.personalSkill='ford';assert.notEqual(strike(g,()=>0)[0].kind,'miss');
+ const h=fixture(['fatal']);let i=0;strike(h,()=>[.5,.5,.99,.01][i++]??.99);assert.equal(h.d.hp,0);
+ const k=fixture(['flourish'],{lck:150});const critical=strike(k,()=>0)[0];assert.equal(critical.kind,'critical');assert.equal(k.a.hp,40);
+ const swift=fixture(['swiftwind']);let j=0;const chain=strike(swift,()=>[.5,.5,.99,.1,.5,.5,.99,.99][j++]??.99);assert.equal(chain.length,2);
+ const cosmic=fixture(['cosmic-tides']);let m=0;const hits=strike(cosmic,()=>[.1,.5,.5,.99][m++]??.99);assert.equal(cosmic.a.hp,40);assert(hits[0].effects.includes('Cosmic Tides'));
+ console.log('Actual attack life steal, HP damage procs, guaranteed hits, Fatal, Flourish, Swiftwind and Cosmic Tides passed');
+}
