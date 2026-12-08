@@ -2,12 +2,18 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='aqueduct'||id==='ship'){
+ if(id==='mirror'){
+ s.mirrorArmy=true;s.objective={kind:'rout'};
+ }else if(id==='relic'){
+ s.objects.push({id:'relic',kind:'relic',x:4,y:3});
+ s.events=[{id:'Relic trap',trigger:{kind:'opened',id:'relic'},actions:[{kind:'hazard',hazard:{id:'poison',team:'ally',fraction:.1,nonlethal:true,label:'poison'}},{kind:'objective',objective:{kind:'escape-one',tiles:exitTiles(s)}},{kind:'message',text:'The ancient ward releases poisonous vapour. Reach the exit!'}]}];
+ s.objective={kind:'rout'};
+ }else if(id==='aqueduct'||id==='ship'){
  const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);
  s.protectedAssets=[{id:id,name:id==='aqueduct'?'Aqueduct':'Ship',hp:60,maxHP:60,mode:id==='aqueduct'?'occupying':'surviving',damagePerEnemy:2,attackerIds:ids,tiles:[{x:6,y:3},{x:7,y:3},{x:6,y:6},{x:7,y:6}]}];
  s.objective={kind:'protect-assets',ids};
