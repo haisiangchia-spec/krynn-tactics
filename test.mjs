@@ -191,3 +191,11 @@ const prep=await import('./preparation.mjs');const army=prep.createPreparation(r
 // Replays must be observational: same RNG calls and identical resolved state.
 const replayBattle=()=>{const s=b.createBattle();const a=s.units[0],e=s.units.find(u=>u.id==='e1');a.x=6;a.y=3;return {s,a,e}};
 const replayA=replayBattle(),replayB=replayBattle();let callsA=0,callsB=0;const events=[];assert(b.resolve(replayA.s,replayA.a,replayA.e,0,()=>{callsA++;return .1}));assert(b.resolve(replayB.s,replayB.a,replayB.e,0,()=>{callsB++;return .1},e=>events.push(e)));assert.equal(callsA,callsB);assert.deepEqual(replayA.s,replayB.s);assert.equal(events.length,1);const hp=new Map(events[0].units.map(u=>[u.id,u.hp]));for(const e of events[0].events){assert.equal(hp.get(e.actor),e.before[0]);assert.equal(hp.get(e.target),e.before[1]);hp.set(e.actor,e.after[0]);hp.set(e.target,e.after[1]);}assert.equal(hp.get(replayB.a.id),replayB.a.hp);assert.equal(hp.get(replayB.e.id),replayB.e.hp);console.log('Combat replay determinism and HP continuity passed');
+
+const prog=await import('./progression.mjs');
+assert(prog.xpFor({level:5},{level:10},'combat')>15);
+assert(prog.xpFor({level:15},{level:10},'combat')<15);
+const pp=prep.createPreparation(rules.classes),pu=prep.roster(pp)[0],pv=pp.state.units.find(u=>u.team==='enemy');pu.xp=95;const oldHP=pu.maxHP;prog.awardXP(pp.state,pu,pv,'combat',()=>.99);assert.equal(pu.level,2);assert.equal(pu.maxHP,oldHP+1);assert.equal(pu.xp,10);
+prog.recordWound(pp.state,pu,'fire');assert.equal(pu.wounds[0].damageType,'fire');
+const benched=prep.roster(pp)[1];benched.deployed=false;assert(prep.launch(pp));pu.hp=0;for(const e of pp.state.units.filter(u=>u.team==='enemy'))e.hp=0;const np=prep.nextPreparation(pp);assert.equal(prep.roster(np).length,6);assert.equal(prep.roster(np)[0].hp,pu.maxHP);assert.equal(prep.roster(np)[0].wounds.length,1);assert.equal(np.tokens[0],14);assert.equal(np.state.chapter,2);
+console.log('XP and post-battle persistence tests passed');
