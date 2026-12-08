@@ -224,8 +224,8 @@ console.log('Four-slot inventory, item consumption and trade legality tests pass
 
 const shop=await import('./shop.mjs'),save=await import('./save.mjs');
 const ep=prep.createPreparation(rules.classes),eu=prep.roster(ep)[0];
-assert.equal(ep.gold,5000);const oldTokens=ep.tokens[0];assert(shop.purchase(ep,'token-0'));assert.equal(ep.gold,4700);assert.equal(ep.tokens[0],oldTokens+1);
-assert(shop.purchase(ep,'heal-20'));assert.equal(ep.gold,4540);assert(shop.sell(ep,ep.convoy.length-1));assert.equal(ep.gold,4620);
+assert.equal(ep.gold,5000);const oldTokens=ep.tokens[0];assert(shop.purchase(ep,'token-0'));assert.equal(ep.gold,4650);assert.equal(ep.tokens[0],oldTokens+1);
+assert(shop.purchase(ep,'heal-20'));assert.equal(ep.gold,4590);assert(shop.sell(ep,ep.convoy.length-1));assert.equal(ep.gold,4620);
 assert(!shop.purchase(ep,'not-an-item'));assert(!shop.sell(ep,ep.convoy.indexOf('ellis')));
 assert(relics.equipAspect(ep,eu,'ellis'));eu.xp=35;const loaded=save.decodeSave(save.encodeSave(ep));assert.deepEqual(loaded,JSON.parse(JSON.stringify(ep)));assert.equal(loaded.army[0],prep.roster(loaded)[0]);assert.equal(loaded.army[0].aspect,'ellis');assert.equal(loaded.army[0].xp,35);
 const store=new Map(),storage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null};assert.equal(save.loadCheckpoint(storage),null);save.saveCheckpoint(ep,storage);assert.deepEqual(save.loadCheckpoint(storage),JSON.parse(JSON.stringify(ep)));
@@ -602,4 +602,12 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  }
  assert.equal(p.state.chapter,4);
  console.log('Three-chapter real defeat, wound persistence, checkpoint, booster and growth integration passed');
+}
+
+{
+ const expected={'token-0':350,'token-1':850,'token-2':2200,'token-3':6000,'heal-10':40,'heal-20':60,'heal-30':90,'heal-40':130,'heal-50':180};
+ for(let i=0;i<9;i++)expected['boost-'+i]=5000;
+ for(const [id,price] of Object.entries(expected)){const item=shop.stock.find(v=>v.id===id);assert.equal(item.price,price);assert.equal(item.priceVerified,true);const p=prep.createPreparation(rules.classes);p.gold=price-1;assert(!shop.purchase(p,id));p.gold=price;assert(shop.purchase(p,id));assert.equal(p.gold,0);}
+ assert.equal(shop.stock.filter(v=>v.priceVerified).length,18);
+ console.log('All 18 documented shop prices and purchase affordability boundaries passed');
 }
