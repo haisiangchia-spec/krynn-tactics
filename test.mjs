@@ -211,3 +211,13 @@ assert.equal(relics.aspectDamage({aspect:'cassara'},()=>0),1.5);assert.equal(rel
 const re=rp.state.units.find(u=>u.team==='enemy');for(const aspect of relics.aspects.filter(a=>a.status!=='pending')){const f=b.forecast({...ru,aspect:aspect.id},re,0,rp.state);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),aspect.id);}
 assert.equal(b.forecast({...ru,aspect:'manos'},re,0,rp.state).hit,50);
 console.log('Aspect registry, equipment exclusivity and combat forecast tests passed');
+
+const inv=await import('./inventory.mjs');
+assert.equal(inv.items.filter(i=>i.kind!=='aspect').length,22);
+const ip=prep.createPreparation(rules.classes),ia=prep.roster(ip)[0],ib=prep.roster(ip)[1];
+const ci=ip.convoy.indexOf('ellis');assert(inv.exchangeItems(ip,null,ci,ia,0));assert.equal(ia.aspect,'ellis');
+assert(inv.exchangeItems(ip,ia,0,ia,2));assert.equal(ia.aspect,null);assert(inv.exchangeItems(ip,ia,2,ib,0));assert.equal(ib.aspect,'ellis');
+const boost=ip.convoy.indexOf('boost-1');assert(inv.exchangeItems(ip,null,boost,ia,3));const strength=ia.str;assert(inv.consumeItem(ip,ia,3));assert.equal(ia.str,strength+2);
+assert(prep.launch(ip));ia.hp=1;assert(inv.consumeItem(ip,ia,1));assert.equal(ia.hp,Math.min(ia.maxHP,21));assert(ia.done);assert(!inv.exchangeItems(ip,ib,0,ia,0));assert(!ib.done);
+ip.state.phase='enemy';assert(!inv.exchangeItems(ip,ib,0,null,ip.convoy.length));
+console.log('Four-slot inventory, item consumption and trade legality tests passed');
