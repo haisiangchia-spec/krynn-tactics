@@ -1,3 +1,4 @@
+import {dismount} from './dragons.mjs';
 import {defaultTerrain,setTerrain,movementCost,width,height} from './terrain.mjs';
 // Original sandbox layouts, not copies of Dark Deity chapter maps.
 const legend={g:'grass',r:'road',b:'bridge',f:'forest',w:'water',x:'wall',h:'rough'};
@@ -16,6 +17,7 @@ export function selectMap(p,id){
  const slots=(side)=>Array.from({length:h},(_,y)=>Array.from({length:3},(_,i)=>({x:side==='ally'?i:w-1-i,y}))).flat().filter(t=>Number.isFinite(movementCost(probe,t.x,t.y))).sort((a,b)=>Math.abs(a.y-(h-1)/2)-Math.abs(b.y-(h-1)/2)||a.x-b.x||a.y-b.y);
  const allies=slots('ally'),enemies=slots('enemy'),a=s.units.filter(u=>u.team==='ally'),e=s.units.filter(u=>u.team==='enemy');
  if(allies.length<a.length||enemies.length<e.length)return false;
+ for(const u of a)dismount(u);
  for(const u of e){delete u.size;delete u.dragon;delete u.pendingBreath;delete u.breathReady;}
  const positions=s.units.map(u=>({u,x:u.x,y:u.y}));
  a.forEach((u,i)=>Object.assign(u,allies[i]));e.forEach((u,i)=>Object.assign(u,enemies[i]));
