@@ -33,7 +33,7 @@ export function equippedTechniques(u){const pool=unlocked(u);return (u.technique
 export function toggleTechnique(p,u,id){if(p.started||!p.state.extensions?.tactics||!p.army.includes(u)||!unlocked(u).includes(id))return false;const list=equippedTechniques(u);if(list.includes(id))u.techniques=list.filter(x=>x!==id);else if(list.length<capacity(u))u.techniques=[...list,id];else return false;return true;}
 export const status=(s,u,key)=>!!(s?.extensions?.tactics&&u.tacticalStatus?.[key]>=s.turn);
 export const zones=(s,x,y)=>s?.extensions?.tactics?(s.tacticalZones??[]).filter(z=>z.expires>=s.turn&&z.tiles.some(t=>t.x===x&&t.y===y)):[];
-const tag=(s,u,k)=>{(u.tacticalStatus??={})[k]=s.turn+1;};
+const tag=(s,u,k)=>{(u.tacticalStatus??={})[k]=s.turn+(s.phase==='enemy'&&u.team==='ally'?1:0);};
 const controlled=(s,u)=>u.size===2||flightEnabled(s,u)||u.controlResistant||u.controlUntil>=s.turn;
 const bounds=(s,t)=>t&&Number.isInteger(t.x)&&Number.isInteger(t.y)&&t.x>=0&&t.y>=0&&t.x<width(s)&&t.y<height(s);
 const area=(s,t,r)=>Array.from({length:height(s)},(_,y)=>Array.from({length:width(s)},(_,x)=>({x,y}))).flat().filter(v=>distance(v,t)<=r);
@@ -60,7 +60,7 @@ export function useTechnique(s,u,id,t,dest=null){
  else if(id==='dimension')Object.assign(p.targets[0],{x:dest.x,y:dest.y});
  else if(id==='dispel'){for(const v of p.targets){for(const k of ['web','bless','inspire'])delete v.tacticalStatus?.[k];v.fearUntil=0;v.haste=0;v.guideDef=1;v.guideFor=1;v.wardUntil=0;}s.tacticalZones=(s.tacticalZones??[]).map(z=>['grease','firewall'].includes(z.id)?{...z,tiles:z.tiles.filter(v=>!p.tiles.some(t=>t.x===v.x&&t.y===v.y))}:z).filter(z=>z.tiles.length);}
  else for(const v of p.targets){
-  if(id==='web'){tag(s,v,'web');v.controlUntil=s.turn+2;}
+  if(id==='web'){tag(s,v,'web');v.controlUntil=v.tacticalStatus.web+1;}
   else if(id==='suppress'||id==='hamstring'){tag(s,v,'slow');v.controlUntil=s.turn+2;}
   else if(id==='gust'){const dx=v.x-u.x,dy=v.y-u.y,step=Math.abs(dx)>=Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)};if(landingLegal(s,v,v.x+step.x,v.y+step.y)){v.x+=step.x;v.y+=step.y;v.controlUntil=s.turn+1;}}
   else if(id==='rally')v.fearUntil=0;
