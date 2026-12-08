@@ -279,3 +279,9 @@ console.log('Difficulty scaling, XP, gold and persistence tests passed');
  const g=b.createBattle(),en=g.units.filter(u=>u.team==='enemy');for(const u of en){u.aiMode='reactive';u.aiGroup='patrol';u.alerted=false;}en[0].alerted=true;b.activateEnemies(g);assert(en.every(u=>u.alerted));en[0].aiMode='stationary';assert.equal(b.enemyTiles(g,en[0]).size,1);en[0].aiMode='guard';en[0].guardRadius=1;for(const k of b.enemyTiles(g,en[0])){const [x,y]=k.split(',').map(Number);assert(Math.abs(x-en[0].aiHome.x)+Math.abs(y-en[0].aiHome.y)<=1);}
  console.log('Original-inspired enemy activation, guard and fixed weapon tests passed');
 }
+
+{
+const obj=await import('./objectives.mjs');const s=b.createBattle(),a=s.units.find(u=>u.team==='ally'),e=s.units.find(u=>u.team==='enemy');s.objective={kind:'boss',ids:[e.id]};assert.equal(b.outcome(s),null);e.hp=0;assert.equal(b.outcome(s),'Victory');s.objective={kind:'defend',turns:7};s.completedTurns=6;assert.equal(b.outcome(s),null);s.completedTurns=7;assert.equal(b.outcome(s),'Victory');s.objective={kind:'quota',count:1};assert.equal(b.outcome(s),'Victory');s.objective={kind:'escape-one',tiles:[{x:a.x,y:a.y}]};assert(obj.escapeUnit(s,a));assert.equal(b.outcome(s),'Victory');assert.equal(b.at(s,a.x,a.y),undefined);assert(!b.canAttack(e,a));
+const r=b.createBattle(),unit={...r.units.find(u=>u.team==='enemy'),id:'reinforcement-test',x:9,y:0};r.reinforcements=[{turn:2,unit}];obj.spawnReinforcements(r,()=>true);assert(!r.reinforcements[0].spawned);r.turn=2;obj.spawnReinforcements(r,()=>true);assert(r.reinforcements[0].spawned);assert.equal(r.units.filter(u=>u.id===unit.id).length,1);obj.spawnReinforcements(r,()=>true);assert.equal(r.units.filter(u=>u.id===unit.id).length,1);
+console.log('Objective variants, escape legality and scheduled reinforcement tests passed');
+}
