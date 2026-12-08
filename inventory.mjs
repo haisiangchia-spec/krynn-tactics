@@ -17,7 +17,7 @@ export function consumeItem(p,u,i){
  if(!eligible(p,u)||!Number.isInteger(i)||i<0||i>=4)return false;
  const item=itemById(u.inventory[i]);if(!item||item.kind==='aspect')return false;
  if(item.kind==='boost'){u[item.stat]+=item.amount;if(item.stat==='maxHP')u.hp=Math.min(u.maxHP,u.hp+item.amount);}
- else{if(u.hp>=u.maxHP)return false;u.hp=Math.min(u.maxHP,u.hp+(item.kind==='heal'?item.amount:Math.round(u.maxHP*item.amount/100)));}
+ else{if(u.hp>=u.maxHP)return false;u.hp=Math.min(u.maxHP,u.hp+(Math.round((item.kind==='heal'?item.amount:u.maxHP*item.amount/100)*(u.personalSkill==='cia'?1.5:1))));}
  u.inventory[i]=null;syncAspect(u);if(p.started){u.done=true;p.state.log.push(u.name+' used '+item.name+'.');}return true;
 }
 export const describeItem=i=>i.kind==='aspect'?i.description:i.kind==='boost'?'Permanent +'+i.amount+' '+i.stat:i.kind==='percent'?'Restore '+i.amount+'% maximum HP':'Restore '+i.amount+' HP';
