@@ -442,3 +442,32 @@ console.log('Custom difficulty and original level-one template tests passed');
  const expected=b.forecast(d,a,0,s).damage,queue=[];assert(b.resolve(s,a,d,0,()=>.99,x=>queue.push(x)));const counter=queue[0].events.find(e=>e.actor===d.id);assert(counter);assert.equal(counter.damage,Math.min(100,Math.round(expected*1.25)));
  console.log('Remaining aspect accuracy swaps, averaged stats, thresholds, isolation and counterdamage passed');
 }
+
+{
+ const pers=await import('./personal.mjs'), inventory=await import('./inventory.mjs');
+ const raw={str:20,mag:20,def:10,for:20};
+ assert.equal(pers.personalStats({...raw,personalSkill:'lincoln'}).mag,24);
+ assert.equal(pers.personalStats({...raw,personalSkill:'helena'}).for,25);
+ assert.equal(pers.personalStats({...raw,personalSkill:'liberty'}).def,12);
+ assert.equal(pers.personalCap({personalSkill:'thaelanel',maxHP:100},80),30);
+ assert.equal(pers.personalCap({personalSkill:'thaelanel',maxHP:100},20),20);
+ const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),d=s.units.find(u=>u.id==='e2'),friend=s.units.find(u=>u.id==='r');
+ Object.assign(a,{x:3,y:3,level:30,str:40,mag:40,dex:20,spd:20,lck:10,mas:20,hp:100,maxHP:100,path:0,skills:[]});
+ Object.assign(d,{x:4,y:3,level:30,str:15,dex:20,spd:22,lck:0,mas:0,hp:200,maxHP:200,def:10,for:10,path:0,skills:[]});
+ Object.assign(friend,{x:3,y:4,level:20,skills:[]});s.units=[a,d,friend];
+ const f=(skill,extra={})=>b.forecast({...a,personalSkill:skill,...extra},d,0,s),plain=f(null);
+ assert.equal(f('garrick').critMultiplier,2.3);
+ assert.equal(f('sloane').hit,r.clamp(plain.hit+15,0,100));
+ assert.equal(f('caius',{tilesMoved:1}).hit,r.clamp(plain.hit+20,0,100));
+ assert(Math.abs(f('benji').crit-plain.crit-.33)<1e-9);
+ assert.equal(f('fenton').damage,plain.damage+6);
+ friend.personalSkill='bianca';assert(f(null).damage>plain.damage);
+ friend.personalSkill='faust';assert.equal(f(null).crit,plain.crit+8);
+ friend.personalSkill='corvan';assert(f(null).damage>=plain.damage);
+ friend.escaped=true;assert.equal(f(null).damage,plain.damage);friend.escaped=false;friend.personalSkill=null;
+ const mage={...a,magical:true,type:'fire',name:'Caster'},guard={...d,id:'guard',x:4,y:4,personalSkill:'vesta'};s.units=[mage,d,guard];assert(b.forecast(mage,d,0,s).damage<b.forecast(mage,d,0,{...s,units:[mage,d]}).damage);
+ assert(b.targetPriority({...a,personalSkill:'rose'})>b.targetPriority(a));
+ const p=prep.createPreparation(rules.classes),u=prep.roster(p)[0];u.personalSkill='cia';u.maxHP=100;u.hp=10;u.inventory[1]='heal-20';assert(inventory.consumeItem(p,u,1));assert.equal(u.hp,40);
+ const heal=b.createBattle(),cleric=heal.units.find(v=>v.id==='c'),patient=heal.units.find(v=>v.id==='f');Object.assign(cleric,{x:2,y:3,personalSkill:'maren',hp:5,maxHP:100,mag:20});Object.assign(patient,{x:3,y:3,hp:5,maxHP:100});const h=b.abilityPreview(heal,cleric,patient).heal;assert(b.useAbility(heal,cleric,patient));assert.equal(cleric.hp,5+Math.round(.4*h));
+ console.log('Personal stat transforms, support auras, accuracy bonuses and healing effects passed');
+}
