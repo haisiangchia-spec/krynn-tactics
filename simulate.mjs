@@ -14,7 +14,7 @@ import {nextPreparation} from './preparation.mjs';
 import {distance,promotionOptions,classWeapon} from './engine.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
 function rngFor(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-function invariant(s){const occupied=new Set();for(const u of s.units){assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.maxHP,u.id+' invalid HP');if(u.hp){assert(Number.isInteger(u.x)&&Number.isInteger(u.y)&&u.x>=0&&u.x<10&&u.y>=0&&u.y<8);assert.notEqual(terrain(u.x,u.y),'water');const key=u.x+','+u.y;assert(!occupied.has(key),'Overlap '+key);occupied.add(key);}}}
+function invariant(s){const occupied=new Set();for(const u of s.units){assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.maxHP,u.id+' invalid HP');if(active(u)){assert(Number.isInteger(u.x)&&Number.isInteger(u.y)&&u.x>=0&&u.x<width(s)&&u.y>=0&&u.y<height(s),`${s.mapId??'training'}: ${u.id} outside map at ${u.x},${u.y}`);assert(Number.isFinite(movementCost(s,u.x,u.y)),`${s.mapId??'training'}: ${u.id} on impassable tile ${u.x},${u.y}`);const key=u.x+','+u.y;assert(!occupied.has(key),'Overlap '+key);occupied.add(key);}}}
 let duels=0, strikes=0;
 for(const base of classes.filter(c=>c.tier===1))for(const mid of classes.filter(c=>c.tree===base.tree&&c.tier===2))for(const end of classes.filter(c=>c.tree===base.tree&&c.tier===3))for(let path=0;path<4;path++)for(let sample=0;sample<12;sample++){
  const rng=rngFor(1+duels);const p=createPreparation(classes),u=roster(p).find(v=>v.tree===base.tree);while(train(p,u,classes,rng)){}assert(choosePromotion(p,u,mid.id,classes));while(train(p,u,classes,rng)){}assert(choosePromotion(p,u,end.id,classes));
