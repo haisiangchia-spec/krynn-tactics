@@ -970,3 +970,14 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  boss.hp=0;assert.equal(b.outcome(v),'Victory');
  console.log('Linked healing, alternative mechanisms and crystal empowerment passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),obj=await import('./objectives.mjs'),inv=await import('./inventory.mjs'),terrain=await import('./terrain.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'arrivals'));const s=prep.launch(p);
+ s.turn=2;obj.spawnReinforcements(s,(x,y)=>Number.isFinite(terrain.movementCost(s,x,y)));
+ const u=s.units.find(v=>v.id==='arrival-mage');assert(u&&!p.army.includes(u));u.hp=1;u.inventory[1]='heal-20';
+ assert(inv.eligible(p,u));assert(inv.consumeItem(p,u,1));assert(u.hp>1&&u.done);assert(!inv.eligible(p,u));
+ s.turn=3;obj.spawnReinforcements(s,(x,y)=>Number.isFinite(terrain.movementCost(s,x,y)));
+ const temp=s.units.find(v=>v.id==='arrival-aid');assert(temp);temp.hp=1;temp.inventory[1]='heal-20';assert(inv.consumeItem(p,temp,1));
+ console.log('Permanent and temporary scripted allies may consume inventory during battle');
+}
