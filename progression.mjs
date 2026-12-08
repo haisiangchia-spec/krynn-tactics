@@ -1,9 +1,10 @@
+import {settings} from './difficulty.mjs';
 import {gainLevel,growthKeys,clamp} from './engine.mjs';
 // Sandbox XP approximation, not an authenticated original formula.
 export const xpFor=(u,v,kind)=>Math.max(1,Math.round(({combat:15,kill:35,utility:10}[kind]??0)*Math.pow(1.35,clamp(v.level-u.level,-12,12))));
 export function awardXP(s,u,v,kind,rng=Math.random){
  if(!s.progression||u.team!=='ally'||!u.hp||!u.growth||u.level>=50)return;
- const amount=xpFor(u,v,kind);grantXP(s,u,amount,rng);
+ const amount=Math.max(1,Math.round(xpFor(u,v,kind)*settings(s).xp/100));grantXP(s,u,amount,rng);
 }
 export function grantXP(s,u,amount,rng=Math.random){
  if(!s.progression||u.team!=='ally'||!u.hp||!u.growth||u.level>=50||!Number.isFinite(amount)||amount<=0)return;u.xp=(u.xp||0)+amount;s.log.push(u.name+' gained '+amount+' XP.');
