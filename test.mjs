@@ -819,3 +819,21 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert(s.units.some(u=>u.team==='enemy'&&!u.structure&&u.hp>0));
  console.log('Destructible objectives: normal combat, no retaliation, reset and victory passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'deployment'));
+ const [a,b,c,d,e]=prep.roster(p);
+ assert.equal(prep.deploymentError(p),'');
+ assert(!prep.setDeployed(p,a,false));
+ assert(!prep.setDeployed(p,e,true));
+ assert(!prep.deployAt(p,a,1,0));
+ assert(!prep.deployAt(p,b,1,1));
+ assert(!prep.deployAt(p,c,0,0));
+ assert(prep.setDeployed(p,d,false));assert(prep.setDeployed(p,e,true));
+ assert.equal(prep.deploymentError(p),'');
+ e.deployed=false;a.deployed=false;assert(prep.deploymentError(p));assert.equal(prep.launch(p),null);a.deployed=true;
+ assert(maps.selectMap(p,'forest'));assert(!p.state.deployment);assert(prep.roster(p).every(u=>u.deployed));
+ assert(enc.selectEncounter(p,'deployment'));const s=prep.launch(p);assert(s);assert.equal(s.units.filter(u=>u.team==='ally').length,4);assert.equal(p.army.length,6);
+ console.log('Deployment cap, fixed positions, split zones, mandatory units and roster persistence passed');
+}
