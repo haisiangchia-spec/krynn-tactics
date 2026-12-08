@@ -2,12 +2,16 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='arrivals'){
+ if(id==='aqueduct'||id==='ship'){
+ const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);
+ s.protectedAssets=[{id:id,name:id==='aqueduct'?'Aqueduct':'Ship',hp:60,maxHP:60,mode:id==='aqueduct'?'occupying':'surviving',damagePerEnemy:2,attackerIds:ids,tiles:[{x:6,y:3},{x:7,y:3},{x:6,y:6},{x:7,y:6}]}];
+ s.objective={kind:'protect-assets',ids};
+ }else if(id==='arrivals'){
  const base=s.units.find(u=>u.team==='ally'&&u.id==='w');
  const join={...structuredClone(base),id:'arrival-mage',name:'Traveling Wizard',x:0,y:0,permanentArrival:true};
  const aid={...structuredClone(base),id:'arrival-aid',name:'Allied Scout',x:1,y:8,permanentArrival:false};
