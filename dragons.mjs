@@ -1,8 +1,8 @@
 import {active} from './objectives.mjs';
 import {distance,footprint} from './engine.mjs';
-import {width,height} from './terrain.mjs';
+import {width,height,landingLegal} from './terrain.mjs';
 // Provisional extension values, not tabletop statistics.
-export const breathProfiles=Object.freeze({red:{name:'Fire Breath',type:'fire',range:3,radius:1,fraction:.25,cooldown:3},blue:{name:'Lightning Breath',type:'lightning',range:3,radius:1,fraction:.25,cooldown:3}});
+export const breathProfiles=Object.freeze({red:{name:'Fire Breath',type:'fire',range:3,radius:1,fraction:.25,cooldown:3},blue:{name:'Lightning Breath',type:'lightning',range:3,radius:1,fraction:.25,cooldown:3},silver:{name:'Frost Breath',type:'force',range:3,radius:1,fraction:.25,cooldown:3}});
 export function breathPreview(s,u,target){
  const p=breathProfiles[u.dragon];
  if(!s.extensions?.dragonBreath||!p||!active(u)||u.done||u.pendingBreath||s.turn<(u.breathReady??1)||!target||!Number.isInteger(target.x)||!Number.isInteger(target.y)||target.x<0||target.y<0||target.x>=width(s)||target.y>=height(s)||distance(u,target)>p.range||distance(u,target)<1)return null;
@@ -28,7 +28,7 @@ export function chooseBreath(s,u){
 export function breathWarnings(s,x,y){return s.units.filter(u=>active(u)&&u.pendingBreath?.tiles.some(t=>t.x===x&&t.y===y)).map(u=>({kind:'breath',label:u.name+' '+u.pendingBreath.name+' · turn '+u.pendingBreath.due}));}
 
  // Fear checks once per dragon/target per turn, at the start of the target's phase.
- export const fearRules=Object.freeze({radius:3,power:.9,hit:15,cooldown:2});
+ export const fearRules=Object.freeze({radius:3,power:.9,hit:15});
  export function frightened(s,u){return !!(s?.extensions?.dragonFear&&u.fearUntil>=s.turn&&!u.fearless);}
  export function fearResistance(u){return Math.min(.9,Math.max(.1,(u.for??0)*.025));}
  export function applyDragonFear(s,rng=Math.random){
@@ -42,3 +42,11 @@ export function breathWarnings(s,x,y){return s.units.filter(u=>active(u)&&u.pend
   u.fearUntil=s.turn;s.log.push(u.name+' is frightened.');
  }
  }
+
+export function dismount(u){if(!u.mountedDragon)return false;for(const k of ['mountedDragon','dragon','size','flying','pendingBreath','breathReady'])delete u[k];return true;}
+export function mountDragon(p,u){
+ const s=p.state;if(p.started||!s.extensions?.dragonMount||!p.army.includes(u)||u.mountedDragon||p.army.some(v=>v.mountedDragon))return false;
+ const probe={...u,size:2},spots=Array.from({length:height(s)},(_,y)=>[0,1].map(x=>({x,y}))).flat().filter(t=>landingLegal(s,probe,t.x,t.y));
+ const spot=spots.sort((a,b)=>distance(a,u)-distance(b,u))[0];if(!spot)return false;
+ Object.assign(u,spot,{mountedDragon:'silver',dragon:'silver',size:2,flying:true});return true;
+}
