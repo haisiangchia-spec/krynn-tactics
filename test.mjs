@@ -231,3 +231,5 @@ assert(relics.equipAspect(ep,eu,'ellis'));eu.xp=35;const loaded=save.decodeSave(
 const store=new Map(),storage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null};assert.equal(save.loadCheckpoint(storage),null);save.saveCheckpoint(ep,storage);assert.deepEqual(save.loadCheckpoint(storage),JSON.parse(JSON.stringify(ep)));
 assert.throws(()=>save.decodeSave('not-json'));assert.throws(()=>save.decodeSave('{"version":2}'));assert(prep.launch(loaded));assert(!shop.purchase(loaded,'token-0'));assert.throws(()=>save.encodeSave(loaded));
 console.log('Shop economy and persistent checkpoint tests passed');
+
+const auditMap=b.createBattle(),mapA=auditMap.units[0],mapB=auditMap.units.find(u=>u.id==='e1');const neutral=b.forecast(mapA,mapB,0,auditMap).hit;auditMap.mapRate=-20;assert(b.forecast(mapA,mapB,0,auditMap).hit<=neutral);auditMap.mapRate=20;assert(b.forecast(mapA,mapB,0,auditMap).hit>=neutral);const normalDodge=b.forecast(mapA,mapB,0,auditMap).hit;assert(b.forecast(mapA,{...mapB,skills:['weightless']},0,auditMap).hit<=normalDodge);console.log('Map rate and true speed dodge tests passed');
