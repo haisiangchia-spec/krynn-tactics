@@ -111,7 +111,7 @@ assert.equal(victories+defeats+timeouts,120);
   report.push(row);
  }
  const total=report.reduce((a,r)=>({battles:a.battles+r.battles,victories:a.victories+r.victories,defeats:a.defeats+r.defeats,timeouts:a.timeouts+r.timeouts}),{battles:0,victories:0,defeats:0,timeouts:0});
- assert.equal(total.battles,240);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
+ assert.equal(total.battles,256);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
  // Coverage gates: do not silently lose an entire mechanic when the bot changes.
  for(const key of ['fighter','ranger','rogue','wizard','cleric','bard'])assert(support.abilities[key]>0,'No simulated uses of '+key);
  assert(support.items>0,'No simulated consumable uses');
