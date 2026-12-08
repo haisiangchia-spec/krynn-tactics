@@ -571,3 +571,35 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const next=prep.nextPreparation(p),v=prep.roster(next)[0];assert.equal(v.str,29);assert.equal(v.hp,1);assert.equal(v.wounds.length,6);
  console.log('Approved Grave Wound mapping, stacking, floors and chapter persistence passed');
 }
+
+{
+ // Three consecutive chapters with real lethal strikes, checkpoint round-trips,
+ // ordinary stat boosters and level growth. A second ally survives each battle.
+ const save=await import('./save.mjs'),inv=await import('./inventory.mjs');
+ let p=prep.createPreparation(rules.classes);
+ const first=prep.roster(p)[0];first.str=40;first.maxHP=40;first.hp=40;
+ first.inventory[2]='boost-1';
+ for(let chapter=1;chapter<=3;chapter++){
+  const u=prep.roster(p).find(v=>v.id===first.id);
+  const previous=u.str,oldCount=u.wounds?.length??0;
+  const s=prep.launch(p);assert(s);
+  const e=s.units.find(v=>v.id==='e4');
+  // Isolate the strike without deleting the surviving army.
+  u.x=7;u.y=3;u.hp=1;
+  Object.assign(e,{x:8,y:3,str:300,dex:300,lck:0,path:0,type:'slashing',done:false,skills:[]});
+  for(const other of s.units.filter(v=>v!==u&&v!==e&&v.x===u.x&&v.y===u.y))other.x=0;
+  s.phase='enemy';assert(b.resolve(s,e,u,0,()=>.5));assert.equal(u.hp,0);
+  assert.equal(u.str,previous-Math.max(1,Math.round(previous*.1)));
+  assert.equal(u.wounds.length,oldCount+1);assert.equal(u.wounds.at(-1).chapter,chapter);
+  for(const enemy of s.units.filter(v=>v.team==='enemy'))enemy.hp=0;
+  assert.equal(b.outcome(s),'Victory');
+  p=save.decodeSave(save.encodeSave(prep.nextPreparation(p)));
+  const restored=prep.roster(p).find(v=>v.id===first.id);
+  assert.equal(restored.str,u.str);assert.equal(restored.hp,restored.maxHP);
+  assert.deepEqual(restored.wounds,u.wounds);assert(p.army.includes(restored));
+  if(chapter===1){const before=restored.str;assert(inv.consumeItem(p,restored,2));assert.equal(restored.str,before+2);}
+  if(chapter===2){const before=restored.str;assert(prep.train(p,restored,rules.classes,()=>0));assert(restored.str>=before);}
+ }
+ assert.equal(p.state.chapter,4);
+ console.log('Three-chapter real defeat, wound persistence, checkpoint, booster and growth integration passed');
+}
