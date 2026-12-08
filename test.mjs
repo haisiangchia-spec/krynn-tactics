@@ -547,3 +547,13 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert(!b.resolve(s,u,n,0,()=>0));assert(!u.done);assert(rec.recruit(p,u,n.id));assert.equal(n.team,'ally');assert(p.army.includes(n));
  console.log('Neutral recruit attack exclusion and legal recruitment passed');
 }
+
+{
+ const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),d=s.units.find(u=>u.id==='e1');
+ Object.assign(a,{level:30,str:40,dex:20,spd:20,lck:0,mas:0,skills:[],path:0,hp:100,maxHP:100});
+ Object.assign(d,{level:30,def:10,dex:20,spd:20,lck:0,skills:[],path:0,hp:29,maxHP:100});s.units=[a,d];
+ const plain=b.forecast(a,d,0,s),w=b.weaponFor(a,0);
+ assert.equal(b.forecast({...a,aspect:'ylandra'},d,0,s).damage,r.masteryDamage((a.str+w.power)*1.2,d.def,0,plain.adv));
+ assert.equal(b.forecast(a,{...d,aspect:'ayn'},0,s).hit,plain.hit);
+ console.log('Ylandra 20 percent power and Ayn dodge exclusion passed');
+}
