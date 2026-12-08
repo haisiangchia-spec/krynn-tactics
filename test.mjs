@@ -390,3 +390,27 @@ console.log('Custom difficulty and original level-one template tests passed');
  const cosmic=fixture(['cosmic-tides']);let m=0;const hits=strike(cosmic,()=>[.1,.5,.5,.99][m++]??.99);assert.equal(cosmic.a.hp,40);assert(hits[0].effects.includes('Cosmic Tides'));
  console.log('Actual attack life steal, HP damage procs, guaranteed hits, Fatal, Flourish, Swiftwind and Cosmic Tides passed');
 }
+
+{
+ const raw={str:12,mag:20,def:8,for:4,spd:15,mas:10,lck:6};
+ const cases={quintare:{mas:6,lck:10},innileth:{str:8,def:12},koeli:{def:4,for:8},zeltar:{str:15,spd:12},njallum:{mas:12},malice:{def:4,for:2},ylundera:{mag:0,def:18,for:14},jahno:{def:18,for:14}};
+ for(const [aspect,expected] of Object.entries(cases)){const input={...raw,aspect};assert.deepEqual(relics.aspectStats(input),{...input,...expected});assert.deepEqual(input,{...raw,aspect});}
+ for(const [type,aspect] of Object.entries({fire:'aethe',radiant:'izn',force:'ylmar',lightning:'prisbel'}))for(const other of ['fire','radiant','force','lightning','slashing'])assert.equal(relics.resistance({aspect},other),type===other?.6:1);
+ assert.equal(relics.aspectDamage({aspect:'chamden'},()=>0),.7);assert(Math.abs(relics.aspectDamage({aspect:'chamden'},()=>1)-1.3)<1e-9);assert.equal(relics.aspectDamage({aspect:'cassara'},()=>.1),1);
+ const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),d=s.units.find(u=>u.id==='e2'),friend=s.units.find(u=>u.id==='r');
+ Object.assign(a,{x:3,y:3,str:40,dex:300,spd:10,lck:0,mas:0,skills:[],hp:20,maxHP:100,path:0});
+ Object.assign(d,{x:4,y:3,hp:200,maxHP:200,def:10,spd:60,dex:0,skills:[],path:0});
+ Object.assign(friend,{x:3,y:4,hp:10,maxHP:30});s.units=[a,d,friend];
+ const f=(aspect,extra={},target=d)=>b.forecast({...a,aspect,...extra},target,0,s);
+ const base=f(null);
+ assert(f('ylandra').damage>base.damage);assert(f('vosh').damage>base.damage);assert(f('vigmar',{kills:10}).damage>base.damage);
+ assert.equal(f('pelagiel').followMultiplier,1.25);assert.equal(f('manos').hit,50);assert.equal(f('manos',{skills:['bladestorm']}).hit,100);
+ assert(f('faine',{bondedIds:[friend.id]}).damage>base.damage);assert.equal(f('faine',{bondedIds:[a.id]}).damage,base.damage);
+ assert.equal(f('theron',{aspectCrits:8}).crit,base.crit+8);s.turn=10;assert(f('kyne').damage>base.damage);s.turn=1;
+ function execute(aspect,rng,setup){const state=structuredClone(s),x=state.units[0],y=state.units[1],ally=state.units[2];x.aspect=aspect;setup?.(x,y,ally);const queue=[];assert(b.resolve(state,x,y,0,rng,e=>queue.push(e)));return {state,x,y,ally,events:queue[0].events};}
+ const marked=execute('sarathel',()=>.99);assert.equal(marked.y.aspectMarkedUntil,1);
+ const killed=execute('soleric',()=>.99,(x,y)=>{y.hp=1});assert.equal(killed.y.hp,0);assert.equal(killed.ally.hp,13);
+ const critical=execute('theron',()=>0,x=>{x.lck=150});assert.equal(critical.x.aspectCrits,1);
+ const missed=execute(null,()=>.99,(x,y)=>{x.dex=0;y.aspect='shamac';y.hp=100;});assert.equal(missed.events[0].kind,'miss');assert.equal(missed.y.hp,105);
+ console.log('Aspect conversions, resistances, conditional bonuses and combat triggers passed');
+}
