@@ -728,3 +728,27 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  s.turn=5;s.phase='enemy';e.done=false;assert(t.useTechnique(s,e,'web',{x:2,y:3}));s.turn++;s.phase='player';assert.equal(b.movement(a,s),0);s.turn++;assert(!t.status(s,a,'web'));assert(a.controlUntil>=s.turn);
  console.log('Shared player/enemy technique access, action cost, web expiry and control resistance passed');
 }
+
+{
+ const t=await import('./tactics.mjs'),terrain=await import('./terrain.mjs');
+ const specs={grease:'arcanist',web:'magician',gust:'battlemage',firewall:'pyromancer',dimension:'wizard',dispel:'aegis',shield:'knight',rally:'knight',caltrops:'drifter',suppress:'archer',smoke:'stalker',hamstring:'duelist',bless:'priest',inspire:'gale'};
+ for(const [id,cls] of Object.entries(specs)){
+  for(const team of ['ally','enemy']){
+   const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),v=s.units.find(u=>u.id==='r'),e=s.units.find(u=>u.id==='e1');
+   s.units=[a,v,e];s.extensions={tactics:true,dragonFear:true};s.phase=team==='ally'?'player':'enemy';
+   Object.assign(a,{team,x:2,y:3,tier:3,level:30,classId:cls,techniques:[id]});Object.assign(v,{team,x:2,y:4,hp:100,maxHP:100,fearUntil:1});Object.assign(e,{team:team==='ally'?'enemy':'ally',x:3,y:3,hp:100,maxHP:100,tacticalStatus:{bless:1}});
+   const self=['shield','rally','bless','inspire'].includes(id),aim=self?{x:2,y:3}:id==='dimension'||id==='smoke'?{x:2,y:4}:{x:3,y:3},dest=id==='dimension'?{x:1,y:4}:null;
+   assert(t.previewTechnique(s,a,id,aim,dest),id+' '+team+' preview');assert(t.useTechnique(s,a,id,aim,dest));assert(a.done);assert(!t.ready(s,a,id));assert.equal(a.tacticalReady[id],1+t.techniques[id].cooldown);
+   if(id==='grease'||id==='caltrops')assert.equal(terrain.traversalCost(s,e,3,3),terrain.movementCost(s,3,3)+1);
+   if(id==='web')assert.equal(b.movement(e,s),0);
+   if(id==='suppress'||id==='hamstring')assert.equal(b.movement(e,s),e.mov-2);
+   if(id==='gust')assert.equal(e.x,4);
+   if(id==='dimension')assert.equal(v.x,1);
+   if(id==='dispel')assert(!t.status(s,e,'bless'));
+   if(id==='rally')assert.equal(v.fearUntil,0);
+   if(['shield','smoke','bless','inspire'].includes(id))assert(t.status(s,v,id));
+   if(id==='firewall'){s.phase=team==='ally'?'enemy':'player';t.tickTactics(s,(v,n,type,source)=>b.extensionDamage(s,v,n,type,source));assert.equal(e.hp,85);t.tickTactics(s,(v,n,type,source)=>b.extensionDamage(s,v,n,type,source));assert.equal(e.hp,85);}
+  }
+ }
+ console.log('All fourteen techniques exercised for both factions: 28 focused cases passed');
+}
