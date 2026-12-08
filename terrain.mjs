@@ -5,6 +5,6 @@ export const defaultTerrain=(x,y)=>x===5&&y!==3&&y!==6?'water':(x===2&&y<3||x===
 export function terrainAt(s,x,y){return s?.terrain?.[y]?.[x]??defaultTerrain(x,y);}
 export const width=s=>s?.terrain?.[0]?.length??10;
 export const height=s=>s?.terrain?.length??8;
-export function movementCost(s,x,y){if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=width(s)||y>=height(s))return Infinity;return terrainRules[terrainAt(s,x,y)]??Infinity;}
+export function movementCost(s,x,y){if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=width(s)||y>=height(s))return Infinity;if(s?.objects?.some(o=>o.kind==='door'&&!o.opened&&o.x===x&&o.y===y))return Infinity;return terrainRules[terrainAt(s,x,y)]??Infinity;}
 export function setTerrain(s,rows){if(!Array.isArray(rows)||!rows.length||!Array.isArray(rows[0])||!rows[0].length||rows.some(r=>!Array.isArray(r)||r.length!==rows[0].length||r.some(t=>!Object.hasOwn(terrainRules,t))))return false;
  const map=rows.map(r=>[...r]);const probe={terrain:map};if(s.units.some(u=>u.hp>0&&!u.escaped&&!Number.isFinite(movementCost(probe,u.x,u.y))))return false;s.terrain=map;return true;}
