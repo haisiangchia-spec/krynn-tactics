@@ -495,3 +495,21 @@ console.log('Custom difficulty and original level-one template tests passed');
  assert.equal(b.forecast(attacker,defender,0,maeve.s).hit,Math.max(0,normal-30));maeve.s.turn++;assert.equal(b.forecast(attacker,defender,0,maeve.s).hit,normal);
  console.log('Personal combat procs, mark expiry, critical healing and kill bonus persistence passed');
 }
+
+{
+ const wd=await import('./weapons.mjs');
+ for(const [family,styles] of Object.entries(wd.tables))for(let path=0;path<4;path++){
+  const u={classProfile:{family},path,upgrades:[0,0,0,0]},tokens=[2,2,2,1];
+  for(let stage=0;stage<8;stage++){
+   assert.deepEqual(wd.referenceWeapon(u,path),Object.fromEntries(['power','hit','crit','weight'].map((k,i)=>[k,styles[path][stage][i]])));
+   assert.equal(u.upgrades[path],stage);
+   if(stage<7){const before=[...tokens];assert(wd.upgradeWeapon(u,path,tokens));before[Math.floor(stage/2)]--;assert.deepEqual(tokens,before);}
+  }
+  assert.deepEqual(tokens,[0,0,0,0]);assert(!wd.upgradeWeapon(u,path,[9,9,9,9]));
+  assert(u.upgrades.every((n,i)=>i===path?n===7:n===0));
+ }
+ for(const bad of [-1,1.5,8,NaN]){const u={classProfile:{family:'sword'},path:0,upgrades:[bad,0,0,0]},tokens=[2,2,2,2];assert(!wd.upgradeWeapon(u,0,tokens));assert.deepEqual(tokens,[2,2,2,2]);}
+ for(const c of rules.classes){const p=prep.createPreparation(rules.classes);const u=prep.roster(p).find(v=>v.tree===c.tree);Object.assign(u,{classProfile:c.stats,skills:(c.skills??[]).map(v=>v.id)});
+ for(let path=0;path<4;path++){const w=r.classWeapon(u,path);assert(wd.referenceWeapon(u,path));assert(w.minRange>=1&&w.range>=w.minRange&&w.range<=3,c.id);for(let dist=0;dist<5;dist++){const target={...u,id:'test',team:'enemy',x:u.x+dist};assert.equal(b.canAttack(u,target,path),dist>=w.minRange&&dist<=w.range,c.id+' '+path+' '+dist);}}}
+ console.log('All 320 weapon stages, token transitions and 216 class weapon ranges tested');
+}
