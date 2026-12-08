@@ -950,3 +950,23 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const z=prep.createPreparation(rules.classes);assert(enc.selectEncounter(z,'waves'));assert(maps.selectMap(z,'forest'));assert(!z.state.waves);
  console.log('Recurring waves, blocked arrivals, unique IDs, passage failure and boss victory passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),rw=await import('./rewards.mjs');
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'linkedhealers'));const s=prep.launch(p);assert(s);
+ const linked=s.units.filter(u=>u.sharedHealth==='projections');assert.equal(linked.length,2);
+ b.extensionDamage(s,linked[0],10,'fire',s.units.find(u=>u.team==='ally'));
+ assert.equal(linked[0].hp,linked[1].hp);
+ const hp=linked[0].hp;assert.equal(b.healLinked(s,linked[1],4),4);assert(linked.every(u=>u.hp===hp+4));
+ assert.equal(b.healLinked(s,linked[0],10000),linked[0].maxHP-hp-4);assert(linked.every(u=>u.hp===u.maxHP));
+ const q=prep.createPreparation(rules.classes);assert(enc.selectEncounter(q,'gateworks'));const t=prep.launch(q);assert(t);
+ for(const e of t.units.filter(u=>u.team==='enemy'))e.hp=0;assert.equal(b.outcome(t),null);
+ const a=t.units.find(u=>u.team==='ally'),crank=t.objects.find(o=>o.kind==='crank');a.x=crank.x-1;a.y=crank.y;assert(rw.interact(t,a,crank.id));assert.equal(b.outcome(t),'Victory');
+ const z=prep.createPreparation(rules.classes);assert(enc.selectEncounter(z,'crystals'));const v=prep.launch(z);assert(v);
+ const boss=v.units.find(u=>u.crystalLink),foci=v.units.filter(u=>u.structure);
+ assert.equal(foci.length,3);assert(Math.abs(b.crystalPower(v,boss)-1.45)<1e-9);
+ foci[0].hp=0;assert(Math.abs(b.crystalPower(v,boss)-1.3)<1e-9);
+ for(const f of foci)f.hp=0;assert.equal(b.crystalPower(v,boss),1);assert.equal(b.outcome(v),null);
+ boss.hp=0;assert.equal(b.outcome(v),'Victory');
+ console.log('Linked healing, alternative mechanisms and crystal empowerment passed');
+}
