@@ -1,0 +1,22 @@
+import {selectMap,exitTiles} from './maps.mjs';
+import {active} from './objectives.mjs';
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'}};
+export function selectEncounter(p,id){
+ const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
+ const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
+ s.encounterId=id;
+ if(id==='fortress'){
+ s.objective={kind:'boss',ids:[guard.id]};
+ guard.aiMode='stationary';
+ for(const u of s.units.filter(u=>u.team==='enemy'&&u!==guard)){u.aiMode='reactive';u.aiGroup='garrison';}
+ s.events=[{id:'Gate alarm',trigger:{kind:'opened',id:'gate'},actions:[{kind:'alert',group:'garrison'},{kind:'message',text:'The garrison has been alerted.'}]},{id:'Commander defeated',trigger:{kind:'defeated',id:guard.id},actions:[{kind:'objective',objective:{kind:'escape-all',tiles:exitTiles(s)}},{kind:'message',text:'Commander defeated. Evacuate the army!'}]}];
+ }else if(id==='twins'){
+ guard.sharedHealth='commanders';mage.sharedHealth='commanders';s.objective={kind:'boss',ids:[guard.id,mage.id]};
+ }else{
+ guard.aiMode='escape';guard.escapeTiles=[{x:0,y:3},{x:0,y:6}];s.objective={kind:'intercept',ids:[guard.id]};
+ }
+ return true;
+}
+// A linked pool uses the same absolute HP and maximum HP for all linked enemies.
+export function initSharedHealth(s){const groups=new Set(s.units.map(u=>u.sharedHealth).filter(Boolean));for(const id of groups){const members=s.units.filter(u=>u.sharedHealth===id);const hp=members.reduce((n,u)=>n+u.maxHP,0);for(const u of members){u.maxHP=hp;u.hp=hp;}}}
+export function syncSharedHealth(s,u){if(!u.sharedHealth)return [];const defeated=[];for(const v of s.units.filter(v=>v!==u&&v.sharedHealth===u.sharedHealth)){if(active(v)&&u.hp===0)defeated.push(v);v.hp=u.hp;}return defeated;}
