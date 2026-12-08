@@ -414,3 +414,31 @@ console.log('Custom difficulty and original level-one template tests passed');
  const missed=execute(null,()=>.99,(x,y)=>{x.dex=0;y.aspect='shamac';y.hp=100;});assert.equal(missed.events[0].kind,'miss');assert.equal(missed.y.hp,105);
  console.log('Aspect conversions, resistances, conditional bonuses and combat triggers passed');
 }
+
+{
+ const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),d=s.units.find(u=>u.id==='e1');
+ Object.assign(a,{x:3,y:3,level:30,str:40,mag:40,dex:20,spd:20,lck:10,mas:0,hp:100,maxHP:100,path:0,skills:[]});
+ Object.assign(d,{x:4,y:3,level:30,str:15,dex:20,spd:22,lck:0,mas:0,hp:200,maxHP:200,def:10,for:10,path:0,skills:[]});
+ s.units=[a,d];s.progression=false;
+ const f=(extra={},target=d)=>b.forecast({...a,...extra},target,0,s);
+ const plain=f(),w=b.weaponFor(a,0),v=b.weaponFor(d,0),speed=a.spd-w.weight,other=d.spd-v.weight;
+ const baseAcc=r.accuracy(a.dex,w.hit,a.level),baseAvoid=r.dodge(other,d.dex,d.level);
+ assert.equal(f({aspect:'orion'}).hit,r.clamp(baseAcc-baseAvoid+15,0,100));
+ assert.equal(f({}, {...d,aspect:'altum'}).hit,r.clamp(baseAcc-baseAvoid-.3*d.str,0,100));
+ assert.equal(f({aspect:'kitara'}).hit,r.clamp(r.dodge(speed,a.dex,a.level)-baseAvoid,0,100));
+ assert.equal(f({}, {...d,aspect:'kitara'}).hit,r.clamp(baseAcc-r.accuracy(d.dex,v.hit,d.level),0,100));
+ const mean=(a.str+w.power+.7*a.lck+w.crit)/2;
+ assert.equal(f({aspect:'darmena'}).crit,r.clamp(mean,0,100));
+ assert.equal(f({aspect:'darmena'}).damage,r.masteryDamage(mean,d.def,0,plain.adv));
+ assert.equal(f({aspect:'ayn',hp:30}).count,plain.count);
+ assert.equal(f({aspect:'ayn',hp:29}).count,2);
+ assert.equal(f({aspect:'linhera'}).count,2);
+ assert.equal(f({}, {...d,aspect:'linhera',skills:['focused'],magical:false}).count,Number(r.doubles(speed,(d.str+v.power)*1.25))+1);
+ const mage=s.units[0]={...a,magical:true,type:'fire',name:'Caster'};
+ assert(b.forecast(mage,{...d,aspect:'almadessa'},0,s).damage<b.forecast(mage,d,0,s).damage);
+ const ally={...d,id:'friend',x:4,y:4};s.units.push(ally);
+ assert.equal(b.forecast(mage,{...d,aspect:'almadessa'},0,s).damage,b.forecast(mage,d,0,s).damage);
+ s.units=[a,d];a.dex=300;d.dex=300;a.spd=10;d.spd=10;d.aspect='kaithir';
+ const expected=b.forecast(d,a,0,s).damage,queue=[];assert(b.resolve(s,a,d,0,()=>.99,x=>queue.push(x)));const counter=queue[0].events.find(e=>e.actor===d.id);assert(counter);assert.equal(counter.damage,Math.min(100,Math.round(expected*1.25)));
+ console.log('Remaining aspect accuracy swaps, averaged stats, thresholds, isolation and counterdamage passed');
+}
