@@ -47,7 +47,7 @@ export async function mountPreparation(root,onLaunch,existing=null){
  }else{
  const b=button(u.deployed?'Bench '+u.name:'Deploy '+u.name,()=>{u.deployed=!u.deployed;render()});right.append(b,element('p','Select a starting tile to move or swap your selected unit.','note'));const map=element('div',null,'prep-map');for(let y=0;y<height(p.state);y++)for(let x=0;x<3;x++){const v=roster(p).find(a=>a.x===x&&a.y===y);const tile=button(v?v.name[0]+(v.deployed?'':'×'):'·',()=>{deployAt(p,u,x,y);render()},!Number.isFinite(movementCost(p.state,x,y)));tile.classList.add('tile',terrainAt(p.state,x,y));tile.setAttribute('aria-label',(v?v.name:'Empty')+' at '+(x+1)+','+(y+1));tile.setAttribute('aria-pressed',String(v===u));map.append(tile);}right.append(map);
  }
- const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / 6 units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state,p)},!deployed||roster(p).some(v=>promotionOptions(v,classes).length)));root.append(footer);
+ const deployed=roster(p).filter(v=>v.deployed).length;const footer=element('div',null,'prep-controls');footer.append(element('span',deployed+' / '+roster(p).length+' units deployed'),button('Begin battle',()=>{const state=launch(p);if(state)onLaunch(state,p)},!deployed||roster(p).some(v=>promotionOptions(v,classes).length)));root.append(footer);
  }
  render();
 }
