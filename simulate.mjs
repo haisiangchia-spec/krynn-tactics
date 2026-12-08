@@ -1,3 +1,4 @@
+import {setBond} from './bonds.mjs';
 import {chooseTechnique,useTechnique} from './tactics.mjs';
 import {mountDragon,breathPreview,breathTargets,scheduleBreath} from './dragons.mjs';
 import {footprint} from './engine.mjs';
@@ -60,6 +61,7 @@ assert.equal(victories+defeats+timeouts,120);
    for(const u of roster(p)){for(let i=0;i<sample*3;i++){if(!train(p,u,classes,rng)){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[0].id,classes));}}}
    for(const u of roster(p)){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[0].id,classes));}
    if(scenario.encounter==='tactics'){for(const u of roster(p)){while(u.level<10&&train(p,u,classes,rng)){}const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[0].id,classes));}}
+   if(scenario.encounter==='bonds'){const army=roster(p);setBond(army[0],army[1],'A');setBond(army[2],army[3],'B');setBond(army[4],army[5],'C');}
    if(scenario.encounter==='dragonrider')assert(mountDragon(p,roster(p)[0]));
    const s=launch(p);assert(s,scenario.id+' '+difficulty+' sample '+sample+' deployment failed');invariant(s);
    for(let round=0;round<40&&!outcome(s);round++){
@@ -119,7 +121,7 @@ assert.equal(victories+defeats+timeouts,120);
   report.push(row);
  }
  const total=report.reduce((a,r)=>({battles:a.battles+r.battles,victories:a.victories+r.victories,defeats:a.defeats+r.defeats,timeouts:a.timeouts+r.timeouts}),{battles:0,victories:0,defeats:0,timeouts:0});
- assert.equal(total.battles,304);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
+ assert.equal(total.battles,320);assert.equal(total.battles,total.victories+total.defeats+total.timeouts);
  // Coverage gates: do not silently lose an entire mechanic when the bot changes.
  for(const key of ['fighter','ranger','rogue','wizard','cleric','bard'])assert(support.abilities[key]>0,'No simulated uses of '+key);
  assert(support.items>0,'No simulated consumable uses');
