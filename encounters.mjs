@@ -2,12 +2,24 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},pincer:{name:'Hold the crossing (interception test)',map:'river'},waves:{name:'Break the siege (wave test)',map:'forest'},ritual:{name:'Sever the ritual (linked boss test)',map:'forest'},liberation:{name:'Free the prisoners (rescue test)',map:'forest'},reach:{name:'Reach the envoy (rescue test)',map:'forest'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},gateworks:{name:'Open the gate (alternative objective test)',map:'forest'},crystals:{name:'Break the arcane foci (empowerment test)',map:'forest'},linkedhealers:{name:'Linked projections (healing test)',map:'forest'},pincer:{name:'Hold the crossing (interception test)',map:'river'},waves:{name:'Break the siege (wave test)',map:'forest'},ritual:{name:'Sever the ritual (linked boss test)',map:'forest'},liberation:{name:'Free the prisoners (rescue test)',map:'forest'},reach:{name:'Reach the envoy (rescue test)',map:'forest'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='pincer'||id==='waves'){
+ if(id==='gateworks'){
+ const cranks=[{id:'crank-north',kind:'crank',x:6,y:0},{id:'crank-south',kind:'crank',x:6,y:8}];
+ s.objects.push(...cranks);s.objective={kind:'activate-any',ids:cranks.map(o=>o.id)};
+ }else if(id==='crystals'){
+ const foci=s.units.filter(u=>u.team==='enemy'&&u!==guard);
+ for(const [i,u] of foci.entries()){u.structureBase=structuredClone(u);Object.assign(u,{name:'Arcane Focus '+(i+1),structure:true,aiMode:'stationary',mov:0,drop:undefined});}
+ guard.structureBase=structuredClone(guard);guard.name='Empowered Sorcerer';guard.crystalLink={ids:foci.map(u=>u.id),bonus:.15};
+ s.objective={kind:'boss',ids:[guard.id]};
+ }else if(id==='linkedhealers'){
+ guard.sharedHealth='projections';mage.sharedHealth='projections';
+ for(const u of s.units.filter(u=>u.team==='enemy'&&u!==guard&&u!==mage)){u.structureBase=structuredClone(u);u.supportHeal={group:'projections',amount:8,range:4};}
+ s.objective={kind:'boss',ids:[guard.id,mage.id]};
+ }else if(id==='pincer'||id==='waves'){
  const runner=id==='pincer',allies=s.units.filter(u=>u.team==='ally');
  const templates=[guard,mage].map((u,i)=>({...structuredClone(u),x:width(s)-1,y:i?6:3,aiMode:runner?'escape':'advance',alerted:true,interceptRunner:runner,escapeTiles:runner?[{x:0,y:3},{x:0,y:6}]:undefined,drop:undefined}));
  if(runner){guard.aiMode='escape';guard.escapeTiles=[{x:0,y:3},{x:0,y:6}];guard.interceptRunner=true;guard.alerted=true;
