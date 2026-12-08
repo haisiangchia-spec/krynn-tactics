@@ -30,7 +30,23 @@ export function configureChapter(p,n){
  if(!(c.encounter?selectEncounter(p,c.encounter):selectMap(p,c.map)))return false;
  s.chapter=n;s.campaignChapter=n;s.chapterTitle=c.title;
  if(!campaignTerrain(s,n))return false;
+ if(n===19||n===27){
+ const dragon=s.units.find(u=>u.id==='e1');s.extensions={...s.extensions,flight:true,dragonBreath:true,dragonFear:true};
+ const probe={...dragon,size:2};const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));
+ const spot=spots.find(t=>landingLegal(s,probe,t.x,t.y));if(!spot)throw Error('No dragon landing site in chapter '+n);
+ Object.assign(dragon,spot,{name:n===19?'Red Dragon':'Blue Dragon',dragon:n===19?'red':'blue',size:2,flying:true,aiHome:{...spot},classProfile:undefined,weaponFamily:'axe'});
+ }
  const initial=s.units.filter(u=>u.team==='enemy'),normal=initial.filter(u=>!u.structure&&!u.sharedHealth&&!u.supportHeal&&!u.crystalLink&&!u.dragon);
+ if(n===28){
+ const boss=initial.find(u=>u.id==='e1'),standards=initial.filter(u=>u.structure);
+ const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));
+ while(standards.length<8){const u={...structuredClone(standards[0]),id:'standard-'+standards.length};const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)throw Error('No standard position');Object.assign(u,spot);standards.push(u);s.units.push(u);initial.push(u);}
+ standards.forEach((u,i)=>u.name='Dragonarmy Standard '+(i+1));boss.name='Highlord Kharadon';boss.crystalLink={ids:standards.map(u=>u.id),bonus:.075};
+ const base=p.campaignTemplates.find(u=>u.id==='f'); 
+ for(let i=initial.length;i<c.enemyCount;i++){const u={...structuredClone(base),id:'chapter-28-escort-'+i,team:'enemy',name:'Dragonarmy Guard',personalSkill:null,personalGrowth:null,level:1,aiMode:'advance'};const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)throw Error('No escort position');Object.assign(u,spot,{aiHome:{...spot}});s.units.push(u);}
+ }
+ if(n===23){const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));const base=p.campaignTemplates.find(u=>u.id==='f');for(let i=initial.length;i<c.enemyCount;i++){const u={...structuredClone(base),id:'chapter-23-escort-'+i,team:'enemy',name:'Temple Guard',personalSkill:null,personalGrowth:null,level:1,aiMode:'advance'};const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)throw Error('No escort position');Object.assign(u,spot,{aiHome:{...spot}});s.units.push(u);}}
+
  if(c.enemyCount>initial.length&&normal.length){
  const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));
  for(let i=initial.length;i<c.enemyCount;i++){const u=structuredClone(normal[(i-initial.length)%normal.length]);u.id='chapter-'+n+'-enemy-'+i;delete u.drop;delete u.structureBase;delete u.aspectBase;delete u.interceptRunner;delete u.escapeTiles;if(u.aiMode==='escape')u.aiMode='advance';const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)break;Object.assign(u,spot,{aiHome:{...spot}});s.units.push(u);}
@@ -39,8 +55,9 @@ export function configureChapter(p,n){
  if(n===5){s.waygates=[{id:'istar-north',ends:[{x:2,y:0},{x:8,y:1}]},{id:'istar-south',ends:[{x:2,y:7},{x:8,y:6}]}];for(const g of s.waygates)for(const t of g.ends)s.terrain[t.y][t.x]='road';}
  if(n===6||n===11)s.units.filter(u=>u.team==='enemy').forEach((u,i)=>{u.aiMode=i%3===0?'advance':'reactive';u.aiGroup='patrol-'+Math.floor(i/3);});
  if(n===25)s.units.find(u=>u.id==='e1').aiMode='stationary';
- if(n===7||n===12){const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);s.objective.ids=ids;for(const asset of s.protectedAssets??[])asset.attackerIds=ids;}
+ if(n===7||n===12){const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);s.objective.ids=ids;for(const asset of s.protectedAssets??[]){asset.attackerIds=ids;asset.maxHP=asset.hp=Math.max(60,ids.length*(n===12?12:8));}}
  if(n===20){const boss=s.units.find(u=>u.id==='e1');s.events=s.units.filter(u=>u.team==='enemy'&&u!==boss).map(u=>({id:'ritual-'+u.id,trigger:{kind:'defeated',id:u.id},actions:[{kind:'weaken-boss',id:boss.id,fraction:.6/(s.units.filter(v=>v.team==='enemy').length-1)}]}));}
+ if(n===21)s.objective={kind:'boss',ids:['e1']};
  const enemies=s.units.filter(u=>u.team==='enemy');
  const classes=p.campaignClasses??[];
  const ordinary=[['fighter','knight','champion'],['ranger','archer','sniper'],['wizard','arcanist','wizard'],['rogue','raider','slayer']];
