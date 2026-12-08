@@ -201,12 +201,12 @@ const benched=prep.roster(pp)[1];benched.deployed=false;assert(prep.launch(pp));
 console.log('XP and post-battle persistence tests passed');
 
 const relics=await import('./aspects.mjs');
-assert.equal(relics.aspects.length,40);assert.equal(relics.aspects.filter(a=>a.status==='pending').length,6);
+assert.equal(relics.aspects.length,40);assert.equal(relics.aspects.filter(a=>a.status==='pending').length,1);
 const rp=prep.createPreparation(rules.classes),ru=prep.roster(rp)[0],rv=prep.roster(rp)[1];
 assert(relics.equipAspect(rp,ru,'innileth'));assert(!relics.equipAspect(rp,rv,'innileth'));
 const swapped=relics.aspectStats(ru);assert.equal(swapped.str,ru.def);assert.equal(swapped.def,ru.str);
 assert(relics.equipAspect(rp,ru,null));assert(relics.equipAspect(rp,rv,'innileth'));
-assert(!relics.equipAspect(rp,ru,'ancara'));assert.equal(relics.resistance({aspect:'aethe'},'fire'),.6);assert.equal(relics.resistance({aspect:'aethe'},'force'),1);
+assert(!relics.equipAspect(rp,ru,'ylundera'));assert.equal(relics.resistance({aspect:'aethe'},'fire'),.6);assert.equal(relics.resistance({aspect:'aethe'},'force'),1);
 assert.equal(relics.aspectDamage({aspect:'cassara'},()=>0),1.5);assert.equal(relics.aspectDamage({aspect:'cassara'},()=>.99),1);
 const re=rp.state.units.find(u=>u.team==='enemy');for(const aspect of relics.aspects.filter(a=>a.status!=='pending')){const f=b.forecast({...ru,aspect:aspect.id},re,0,rp.state);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),aspect.id);}
 assert.equal(b.forecast({...ru,aspect:'manos'},re,0,rp.state).hit,50);
@@ -233,3 +233,9 @@ assert.throws(()=>save.decodeSave('not-json'));assert.throws(()=>save.decodeSave
 console.log('Shop economy and persistent checkpoint tests passed');
 
 const auditMap=b.createBattle(),mapA=auditMap.units[0],mapB=auditMap.units.find(u=>u.id==='e1');const neutral=b.forecast(mapA,mapB,0,auditMap).hit;auditMap.mapRate=-20;assert(b.forecast(mapA,mapB,0,auditMap).hit<=neutral);auditMap.mapRate=20;assert(b.forecast(mapA,mapB,0,auditMap).hit>=neutral);const normalDodge=b.forecast(mapA,mapB,0,auditMap).hit;assert(b.forecast(mapA,{...mapB,skills:['weightless']},0,auditMap).hit<=normalDodge);console.log('Map rate and true speed dodge tests passed');
+
+const aspectAudit=b.createBattle(),aa=aspectAudit.units[0],ab=aspectAudit.units.find(u=>u.id==='e1');
+assert(b.targetPriority({...aa,aspect:'hecleon'})<b.targetPriority(aa));assert(b.targetPriority({...aa,aspect:'samaran'})>b.targetPriority(aa));
+for(const id of ['ancara','linhera','huss','varden','vosh','theron','sarathel']){const f=b.forecast({...aa,aspect:id},ab,0,aspectAudit);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),id);}
+const theronPrep=prep.createPreparation(rules.classes),theronUnit=prep.roster(theronPrep)[0];theronUnit.aspectCrits=7;assert(prep.launch(theronPrep));for(const e of theronPrep.state.units.filter(u=>u.team==='enemy'))e.hp=0;const theronNext=prep.nextPreparation(theronPrep);assert.equal(prep.roster(theronNext)[0].aspectCrits,7);assert(prep.train(theronNext,prep.roster(theronNext)[0],rules.classes,()=>.99));assert.equal(prep.roster(theronNext)[0].aspectCrits,0);
+console.log('Expanded aspect targeting, forecast and persistence tests passed');
