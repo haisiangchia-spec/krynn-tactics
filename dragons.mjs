@@ -26,3 +26,19 @@ export function chooseBreath(s,u){
  }return best;
 }
 export function breathWarnings(s,x,y){return s.units.filter(u=>active(u)&&u.pendingBreath?.tiles.some(t=>t.x===x&&t.y===y)).map(u=>({kind:'breath',label:u.name+' '+u.pendingBreath.name+' · turn '+u.pendingBreath.due}));}
+
+ // Fear checks once per dragon/target per turn, at the start of the target's phase.
+ export const fearRules=Object.freeze({radius:3,power:.9,hit:15,cooldown:2});
+ export function frightened(s,u){return !!(s?.extensions?.dragonFear&&u.fearUntil>=s.turn&&!u.fearless);}
+ export function fearResistance(u){return Math.min(.9,Math.max(.1,(u.for??0)*.025));}
+ export function applyDragonFear(s,rng=Math.random){
+ if(!s.extensions?.dragonFear)return;
+ const team=s.phase==='player'?'ally':'enemy';
+ for(const u of s.units.filter(v=>active(v)&&v.team===team&&!v.fearless)){
+  if((u.fearCheckedTurn??0)===s.turn)continue;
+  if(!s.units.some(d=>active(d)&&d.team!==team&&d.team!=='neutral'&&d.dragon&&distance(d,u)<=fearRules.radius))continue;
+  u.fearCheckedTurn=s.turn;
+  if(rng()<fearResistance(u)){s.log.push(u.name+' resists dragon fear.');continue;}
+  u.fearUntil=s.turn;s.log.push(u.name+' is frightened.');
+ }
+ }
