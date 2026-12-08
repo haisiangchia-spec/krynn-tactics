@@ -2,12 +2,27 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},liberation:{name:'Free the prisoners (rescue test)',map:'forest'},reach:{name:'Reach the envoy (rescue test)',map:'forest'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='mirror'){
+ if(id==='liberation'||id==='reach'){
+ const base=s.units.find(u=>u.team==='ally'&&u.id==='w');
+ const spots=id==='liberation'?[{x:4,y:1},{x:4,y:7}]:[{x:5,y:3}];
+ const prisoners=spots.map((t,i)=>({...structuredClone(base),...t,id:'rescue-'+i,name:id==='reach'?'Protected Envoy':'Prisoner '+(i+1),team:'neutral',protectedNpc:true,done:true,deployed:false}));
+ s.units.push(...prisoners);
+ const protect=prisoners.map(u=>u.id);
+ if(id==='liberation'){
+ const cells=prisoners.map((u,i)=>({id:'cell-'+i,kind:'prison',x:u.x-1,y:u.y}));
+ s.objects.push(...cells);const ids=cells.map(o=>o.id);
+ s.objective={kind:'liberate',ids,protect};
+ s.events=[{id:'Release prisoners',trigger:{kind:'all-opened',ids},actions:[{kind:'liberate',ids:protect},{kind:'objective',objective:{kind:'escape-one',tiles:exitTiles(s),protect}},{kind:'message',text:'Prisoners freed. Reach the exit.'}]}];
+ }else{
+ s.objective={kind:'reach-npc',id:protect[0],protect};
+ s.events=[{id:'Envoy reached',trigger:{kind:'reach-npc',id:protect[0]},actions:[{kind:'liberate',ids:protect,permanent:false},{kind:'objective',objective:{kind:'escape-one',tiles:exitTiles(s),protect}},{kind:'message',text:'Envoy reached. Proceed to extraction.'}]}];
+ }
+ }else if(id==='mirror'){
  s.mirrorArmy=true;s.objective={kind:'rout'};
  }else if(id==='relic'){
  s.objects.push({id:'relic',kind:'relic',x:4,y:3});
