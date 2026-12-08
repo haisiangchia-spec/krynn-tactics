@@ -14,7 +14,7 @@ export function selectEncounter(p,id){
  s.extensions={draconians:true,flight:true};s.objective={kind:'rout'};
  guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};guard.name='Sivak';guard.draconian='sivak';guard.flying=true;guard.maxHP=Math.round(guard.maxHP*.85);guard.hp=guard.maxHP;
  }else if(id==='dragon'){
- s.extensions={flight:true,dragonBreath:true};s.objective={kind:'rout'};
+ s.extensions={flight:true,dragonBreath:true,dragonFear:true};s.objective={kind:'rout'};
  guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};Object.assign(guard,{name:'Red Dragon',dragon:'red',size:2,flying:true});
  const slots=Array.from({length:height(s)},(_,y)=>Array.from({length:width(s)},(_,i)=>({x:width(s)-1-i,y}))).flat().filter(t=>t.x>=Math.floor(width(s)/2)&&landingLegal(s,guard,t.x,t.y));
  const spot=slots.sort((a,b)=>Math.abs(a.y-3)-Math.abs(b.y-3)||b.x-a.x)[0];if(!spot){delete guard.size;delete guard.flying;guard.name=guard.draconianBase.name;delete guard.draconianBase;return false;}Object.assign(guard,spot,{aiHome:{...spot}});
