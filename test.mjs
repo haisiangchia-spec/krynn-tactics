@@ -522,3 +522,19 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  for(let p=0;p<4;p++){assert.equal(r.classWeapon(u,p).minRange,1);assert.equal(r.classWeapon(u,p).range,2);for(const dist of [1,2,3])assert.equal(b.canAttack(u,{...u,id:'target',team:'enemy',x:u.x+dist},p),dist<=2);}
  console.log('Trickster adjacent and ranged attack regression passed');
 }
+
+{
+ const healer={mag:20,for:10,str:20,level:10,skills:[]};
+ assert.equal(b.healingAmount(healer),27);
+ assert.equal(b.healingAmount({...healer,personalSkill:'lincoln'}),31);
+ assert.equal(b.healingAmount({...healer,personalSkill:'helena'}),27);
+ assert.equal(b.healingAmount({...healer,aspect:'ellis'}),40);
+ assert.equal(b.healingAmount({...healer,aspect:'jahno'}),29);
+ assert.equal(b.healingAmount({...healer,aspect:'ylundera',def:10}),9);
+ assert.equal(b.healingAmount({...healer,skills:['resonance']}),33);
+ assert.equal(b.healingAmount({...healer,divinePurpose:2}),32);
+ const s=b.createBattle(),a=s.units.find(u=>u.id==='c'),d=s.units.find(u=>u.id==='f');
+ Object.assign(a,healer,{x:2,y:3,personalSkill:'lincoln'});Object.assign(d,{x:3,y:3,hp:1,maxHP:100});
+ assert.equal(b.abilityPreview(s,a,d).heal,31);assert(b.useAbility(s,a,d));assert.equal(d.hp,32);
+ console.log('Documented healing formula, personal and aspect transforms, preview and execution passed');
+}
