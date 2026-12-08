@@ -693,3 +693,20 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  for(const key of b.reachable(s,d)){const [x,y]=key.split(',').map(Number);assert(terrain.landingLegal(s,d,x,y));}
  console.log('Large creature spawn, occupancy, nearest-edge distance and landing regression passed');
 }
+
+{
+ const dragons=await import('./dragons.mjs'),s=b.createBattle(),d=s.units.find(u=>u.id==='e1'),a=s.units.find(u=>u.id==='f'),friend=s.units.find(u=>u.id==='e2');
+ s.units=[d,a,friend];s.extensions={dragonBreath:true};s.phase='enemy';
+ Object.assign(d,{dragon:'red',size:2,x:1,y:1,done:false});
+ Object.assign(a,{size:2,x:4,y:1,maxHP:100,hp:100});
+ Object.assign(friend,{x:3,y:2,maxHP:100,hp:100});
+ const aim={x:4,y:2},p=dragons.breathPreview(s,d,aim);assert(p);
+ assert.equal(dragons.breathTargets(s,d,p.tiles).length,2);
+ assert(dragons.scheduleBreath(s,d,aim));assert(d.done);assert.equal(dragons.breathWarnings(s,4,2).length,1);
+ const hurt=(v,n,type,source)=>b.extensionDamage(s,v,n,type,source);
+ assert(!dragons.resolveBreath(s,d,hurt));s.turn++;d.done=false;
+ assert(dragons.resolveBreath(s,d,hurt));assert.equal(a.hp,75);assert.equal(friend.hp,75);assert(d.done);
+ d.done=false;assert(!dragons.breathPreview(s,d,aim));s.turn=d.breathReady;assert(dragons.breathPreview(s,d,aim));
+ assert(dragons.scheduleBreath(s,d,aim));d.hp=0;s.turn++;assert(!dragons.resolveBreath(s,d,hurt));assert.equal(a.hp,75);
+ console.log('Dragon breath telegraph, friendly fire, footprint deduplication, cooldown and death cancellation passed');
+}
