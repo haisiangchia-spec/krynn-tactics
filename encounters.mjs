@@ -2,12 +2,19 @@ import {setBond} from './bonds.mjs';
 import {landingLegal,width,height} from './terrain.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},ritual:{name:'Sever the ritual (linked boss test)',map:'forest'},liberation:{name:'Free the prisoners (rescue test)',map:'forest'},reach:{name:'Reach the envoy (rescue test)',map:'forest'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},pincer:{name:'Hold the crossing (interception test)',map:'river'},waves:{name:'Break the siege (wave test)',map:'forest'},ritual:{name:'Sever the ritual (linked boss test)',map:'forest'},liberation:{name:'Free the prisoners (rescue test)',map:'forest'},reach:{name:'Reach the envoy (rescue test)',map:'forest'},relic:{name:'Relic trap (hazard test)',map:'forest'},mirror:{name:'Trial of reflections (mirror test)',map:'forest'},aqueduct:{name:'Protect the aqueduct (pressure test)',map:'river'},ship:{name:'Protect the ship (pressure test)',map:'river'},arrivals:{name:'Allied arrivals (reinforcement test)',map:'forest'},deployment:{name:'Split deployment (restriction test)',map:'forest'},destroy:{name:'Destroy the ward stones (objective test)',map:'forest'},aspect:{name:'Aspect of Takhisis (segmented boss test)',map:'forest'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'},dragonrider:{name:'Dragonrider (extension test)',map:'river'},tactics:{name:'Veteran control patrol (extension test)',map:'forest'},bonds:{name:'Bonded patrol (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
  s.encounterId=id;
- if(id==='ritual'){
+ if(id==='pincer'||id==='waves'){
+ const runner=id==='pincer',allies=s.units.filter(u=>u.team==='ally');
+ const templates=[guard,mage].map((u,i)=>({...structuredClone(u),x:width(s)-1,y:i?6:3,aiMode:runner?'escape':'advance',alerted:true,interceptRunner:runner,escapeTiles:runner?[{x:0,y:3},{x:0,y:6}]:undefined,drop:undefined}));
+ if(runner){guard.aiMode='escape';guard.escapeTiles=[{x:0,y:3},{x:0,y:6}];guard.interceptRunner=true;guard.alerted=true;
+ s.objective={kind:'intercept-waves',turns:8};
+ }else{s.objective={kind:'boss',ids:[guard.id]};guard.aiMode='stationary';}
+ s.waves=[{id:runner?'Crossing raiders':'Siege patrol',startTurn:2,interval:3,maxWaves:runner?2:null,units:templates,fallbackTiles:[{x:width(s)-1,y:2},{x:width(s)-1,y:7}]}];
+ }else if(id==='ritual'){
  const allies=s.units.filter(u=>u.team==='ally'),hero=allies[0],boss=guard;
  const supporters=s.units.filter(u=>u.team==='enemy'&&u!==boss);
  boss.structureBase=structuredClone(boss);
