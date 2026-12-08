@@ -1,7 +1,8 @@
 import {settings} from './difficulty.mjs';
 import {gainLevel,growthKeys,clamp} from './engine.mjs';
-// Sandbox XP approximation, not an authenticated original formula.
-export const xpFor=(u,v,kind)=>Math.max(1,Math.round(({combat:15,kill:35,utility:10}[kind]??0)*Math.pow(1.35,clamp(v.level-u.level,-12,12))));
+// Patch 1.5 notes document steep level-difference scaling, not exact coefficients.
+// Retain equal-level awards; overleveled penalty is deliberately steeper (provisional).
+export function xpFor(u,v,kind){const base={combat:15,kill:35,utility:10}[kind];if(!base)return 0;const delta=clamp(v.level-u.level,-12,12);return Math.max(1,Math.min(100,Math.round(base*Math.pow(delta<0?2:1.35,delta))));}
 export function awardXP(s,u,v,kind,rng=Math.random){
  if(!s.progression||u.team!=='ally'||!u.hp||!u.growth||u.level>=50)return;
  const amount=Math.max(1,Math.round(xpFor(u,v,kind)*settings(s).xp/100));grantXP(s,u,amount,rng);
