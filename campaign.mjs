@@ -1,0 +1,41 @@
+import {chapters} from './campaign-data.mjs';
+import {selectEncounter} from './encounters.mjs';
+import {selectMap,exitTiles} from './maps.mjs';
+import {width,height,landingLegal,movementCost} from './terrain.mjs';
+export const chapterDefinition=n=>chapters[n-1]??null;
+const species={baaz:'Baaz',kapak:'Kapak',bozak:'Bozak',sivak:'Sivak',aurak:'Aurak'};
+const recruits={'mountain-sentinel':['f','Mountain Sentinel'],'gnome-artificer':['w','Gnome Artificer'],'elven-scout':['r','Elven Scout'],'hill-dwarf-warden':['f','Hill Dwarf Warden'],'minotaur-captain':['f','Minotaur Captain'],'kender-guide':['q','Kender Guide'],'silvanesti-mage':['w','Silvanesti Mage'],'silver-envoy':['r','Silver Envoy'],'solamnic-veteran':['f','Solamnic Veteran'],'covenant-healer':['c','Covenant Healer'],'dragonarmy-defector':['b','Dragonarmy Defector']};
+export function campaignRecruits(p,c){
+ for(const id of c.recruits){if(p.army.some(u=>u.id===id))continue;const spec=recruits[id],base=p.campaignTemplates?.find(u=>u.id===(spec?.[0]??id));if(!base)continue;
+ const u=structuredClone(base);u.id=id;u.name=spec?.[1]??u.name;u.deployed=false;u.inventory=[null,'heal-20',null,null];p.army.push(u);p.state.units.push(u);}
+}
+export function configureChapter(p,n){
+ const c=chapterDefinition(n);if(!c||p.started)return false;
+ const s=p.state;campaignRecruits(p,c);
+ // Reuse tested scenario scripts; retain their special units and expand ordinary formations.
+ if(!(c.encounter?selectEncounter(p,c.encounter):selectMap(p,c.map)))return false;
+ s.chapter=n;s.campaignChapter=n;s.chapterTitle=c.title;
+ const initial=s.units.filter(u=>u.team==='enemy'),normal=initial.filter(u=>!u.structure&&!u.sharedHealth&&!u.supportHeal&&!u.crystalLink&&!u.dragon);
+ if(c.enemyCount>initial.length&&normal.length){
+ const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));
+ for(let i=initial.length;i<c.enemyCount;i++){const u=structuredClone(normal[(i-initial.length)%normal.length]);u.id='chapter-'+n+'-enemy-'+i;delete u.drop;delete u.structureBase;delete u.aspectBase;delete u.interceptRunner;delete u.escapeTiles;if(u.aiMode==='escape')u.aiMode='advance';const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)break;Object.assign(u,spot,{aiHome:{...spot}});s.units.push(u);}
+ }
+ if(c.objective)s.objective={kind:c.objective,...(c.objective==='boss'?{ids:['e1']}:c.objective==='defend'?{turns:n===10?8:7}:c.objective==='timed-rout'?{turns:9}:c.objective==='quota'?{count:Math.min(10,c.enemyCount)}:c.objective.startsWith('escape')?{tiles:exitTiles(s)}:{})};
+ if(n===5)s.waygates=[{id:'istar-north',ends:[{x:2,y:0},{x:8,y:1}]},{id:'istar-south',ends:[{x:2,y:7},{x:8,y:6}]}];
+ if(n===6||n===11)s.units.filter(u=>u.team==='enemy').forEach((u,i)=>{u.aiMode=i%3===0?'advance':'reactive';u.aiGroup='patrol-'+Math.floor(i/3);});
+ if(n===25)s.units.find(u=>u.id==='e1').aiMode='stationary';
+ if(n===7||n===12){const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);s.objective.ids=ids;for(const asset of s.protectedAssets??[])asset.attackerIds=ids;}
+ if(n===20){const boss=s.units.find(u=>u.id==='e1');s.events=s.units.filter(u=>u.team==='enemy'&&u!==boss).map(u=>({id:'ritual-'+u.id,trigger:{kind:'defeated',id:u.id},actions:[{kind:'weaken-boss',id:boss.id,fraction:.6/(s.units.filter(v=>v.team==='enemy').length-1)}]}));}
+ const enemies=s.units.filter(u=>u.team==='enemy');
+ for(const u of enemies){if(!u.structure&&!u.sharedHealth){const delta=c.level-1;for(const k of ['str','mag','dex','spd','def','for','mas','lck'])u[k]=Math.round(u[k]+delta*.55);u.maxHP+=Math.round(delta*1.5);u.hp=u.maxHP;u.level=c.level;}}
+ if(species[c.enemy]){s.extensions={...s.extensions,draconians:true,...(c.enemy==='sivak'?{flight:true}:{})};for(const u of enemies.filter(u=>!u.structure&&!u.sharedHealth&&!u.supportHeal&&!u.dragon).slice(0,c.draconianBudget)){u.draconian=c.enemy;u.name=species[c.enemy];u.maxHP=Math.max(1,Math.round(u.maxHP*.9));u.hp=u.maxHP;if(c.enemy==='sivak')u.flying=true;}}
+ if(c.tactics)s.extensions={...s.extensions,tactics:true};
+ if(c.dragonlances.length)s.extensions={...s.extensions,dragonlance:true};
+ if(c.dragonMount)s.extensions={...s.extensions,dragonMount:true};
+ s.campaignLances=c.dragonlances;s.campaignReward={gold:c.gold,tokens:c.tokens,loot:c.loot};
+ const allies=s.units.filter(u=>u.team==='ally');const existing=s.deployment??{};
+ s.deployment={...existing,max:Math.min(c.deployLimit,allies.length)};
+ allies.forEach((u,i)=>u.deployed=i<s.deployment.max);
+ for(const id of existing.required??[]){const u=allies.find(v=>v.id===id);if(u&&!u.deployed){const other=allies.findLast(v=>v.deployed&&!existing.required.includes(v.id));if(other)other.deployed=false;u.deployed=true;}}
+ return true;
+}
