@@ -1,3 +1,4 @@
+import {difficulties,setDifficulty,settings} from './difficulty.mjs';
 import {personalSkills,selectPersonal} from './personal.mjs';
 import {saveCheckpoint,loadCheckpoint} from './save.mjs';
 import {stock,purchase,sell} from './shop.mjs';
@@ -17,6 +18,7 @@ export async function mountPreparation(root,onLaunch,existing=null){
  const statLabels=['HP','STR','MAG','DEF','FOR','DEX','MAS','SPD','LCK'];
  function render(){
  root.replaceChildren();const saves=element('div',null,'prep-controls');saves.append(button('Save checkpoint',()=>{try{saveCheckpoint(p);saveStatus='Checkpoint saved on this browser.'}catch(e){saveStatus=e.message}render()}),button('Load checkpoint',()=>{try{const loaded=loadCheckpoint();if(loaded){p=loaded;u=roster(p)[0];candidate=null;saveStatus='Checkpoint loaded.'}else saveStatus='No checkpoint found.'}catch(e){saveStatus=e.message}render()}),element('span',saveStatus,'note'));root.append(saves);root.append(element('h2','Army preparation'),element('p','Training sandbox · Choose your army, class paths and equipment before deployment.','note'));
+ const difficulty=element('div',null,'prep-controls');difficulty.append(element('span','Difficulty'));for(const [id,d] of Object.entries(difficulties)){const choice=button(d.name,()=>{setDifficulty(p,id);render()});choice.setAttribute('aria-pressed',String((p.state.difficulty?.id??'hero')===id));difficulty.append(choice);}const d=settings(p.state);difficulty.append(element('span','Enemies '+d.enemy+'% · XP '+d.xp+'% · Gold '+d.gold+'% (sandbox values)','note'));root.append(difficulty);
  const layout=element('div',null,'prep-layout'),left=element('div',null,'prep-roster'),right=element('div',null,'prep-detail');layout.append(left,right);root.append(layout);
  for(const v of roster(p)){const row=button(v.name+' · '+v.className+' · Lv '+v.level,()=>{u=v;candidate=null;render()});row.className='roster-row'+(v===u?' active':'');row.setAttribute('aria-pressed',String(v===u));left.append(row);}
  right.append(element('h2',u.name+' — '+u.className),element('p','Level '+u.level+' · XP '+(u.xp||0)+'/100 · Tier '+u.tier+' · '+u.armor+' · MOV '+u.mov));
