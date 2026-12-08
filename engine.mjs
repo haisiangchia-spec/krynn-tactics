@@ -46,12 +46,13 @@ export function gainLevel(unit,rng=Math.random){
  const growth=unit.classProfile?.growth??unit.growth;
  if(!growth||growth.length!==9)throw Error('Missing class growth data');
  if((unit.tier===1&&unit.level>=10)||(unit.tier===2&&unit.level>=30))throw Error('Promotion required');
- const next={...unit,level:unit.level+1,aspectCrits:0};
+ const next={...unit,level:unit.level+1,aspectCrits:0,personalCrits:0};
  for(const [i,k] of growthKeys.entries()){
   const total=Math.max(0,growth[i]+(unit.personalGrowth?.[i]??0));
   const gain=(k==='maxHP'?1:0)+Math.floor(total/100)+(rng()*100<total%100?1:0);
   next[k]=(unit[k]??0)+gain;
   if(k==='maxHP')next.hp=Math.min(next.maxHP,(unit.hp??0)+gain);
  }
+ if(unit.personalSkill==='alden'){let gained=growthKeys.filter(k=>next[k]>unit[k]).length;const remaining=growthKeys.filter(k=>next[k]===unit[k]);while(gained<4&&remaining.length){const i=Math.min(remaining.length-1,Math.floor(rng()*remaining.length));next[remaining.splice(i,1)[0]]++;gained++;}}
  return next;
 }
