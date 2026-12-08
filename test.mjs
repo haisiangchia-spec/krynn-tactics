@@ -249,7 +249,7 @@ assert(personalData.selectPersonal(personalUnit,'monroe'));assert.equal(personal
 personalData.syncPersonalHP(personalUnit);assert.equal(personalUnit.maxHP,withBonus);
 personalUnit.mas+=2;personalData.syncPersonalHP(personalUnit);assert.equal(personalUnit.maxHP,withBonus+1);
 assert(personalData.selectPersonal(personalUnit,'irving'));assert.equal(personalUnit.maxHP,baseHP);assert.deepEqual(personalUnit.personalGrowth,personalData.personalGrowths.irving);
-assert(personalData.selectPersonal(personalUnit,'alden'));const old={...personalUnit};assert(prep.train(personalPrep,personalUnit,rules.classes,()=>.99));assert(['maxHP','str','mag','def','for','dex','mas','spd','lck'].filter(k=>personalUnit[k]>old[k]).length>=4);
+assert(personalData.selectPersonal(personalUnit,'alden'));const oldPersonal={...personalUnit};assert(prep.train(personalPrep,personalUnit,rules.classes,()=>.99));assert(['maxHP','str','mag','def','for','dex','mas','spd','lck'].filter(k=>personalUnit[k]>oldPersonal[k]).length>=4);
 assert(personalData.selectPersonal(personalUnit,'samara'));assert.equal(b.movement(personalUnit,personalPrep.state),personalUnit.mov+1);
 assert(!personalData.selectPersonal(personalUnit,'wren'));
 for(const skill of personalData.personalSkills.filter(s=>s.status!=='pending')){const f=b.forecast({...personalUnit,personalSkill:skill.id},personalPrep.state.units.find(u=>u.team==='enemy'),0,personalPrep.state);assert(Number.isFinite(f.damage)&&Number.isFinite(f.hit)&&Number.isFinite(f.crit),skill.id);}
