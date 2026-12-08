@@ -1,4 +1,4 @@
-import {mountDragon,dismount} from './dragons.mjs';
+import {mountDragon,dismount,dragonlances,equipDragonlance} from './dragons.mjs';
 import {classLabel,skillLabel,traitNames,itemLabel,attackLabel,armourLabel,difficultyNames,itemNames} from './theme.mjs';
 import {woundLabel} from './progression.mjs';
 import {encounters,selectEncounter} from './encounters.mjs';
@@ -41,6 +41,8 @@ export async function mountPreparation(root,onLaunch,existing=null){
  const cards=element('div',null,'prep-options');for(const c of options){const b=button(classLabel(c),()=>{candidate=c.id;render()});b.setAttribute('aria-pressed',String(candidate===c.id));cards.append(b);}right.append(cards);
  const c=options.find(c=>c.id===candidate);if(c){const next=promote(u,c.id,classes);right.append(element('h3',classLabel(c)+' preview'),element('p','Armour '+armourLabel(u.armor)+' → '+armourLabel(next.armor)+' · MOV '+u.mov+' → '+next.mov+' · HP '+u.maxHP+' → '+next.maxHP));const growth=element('div',null,'prep-stats');statLabels.forEach((label,i)=>growth.append(element('span',label+' '+(u.growth[i]+(u.personalGrowth?.[i]||0))+'% → '+(next.growth[i]+(u.personalGrowth?.[i]||0))+'%')));right.append(growth);for(const s of c.skills||[])right.append(element('p',skillLabel(s.id)+' — '+s.description));right.append(button('Confirm promotion',()=>{choosePromotion(p,u,c.id,classes);candidate=null;render()}));}
  }else if(tab==='weapons'){
+ if(p.state.extensions?.dragonlance&&Array.from({length:4},(_,i)=>classWeapon(u,i)).some(w=>w.family==='spear')){const panel=element('div',null,'prep-controls');panel.append(element('span','Dragonlance (sandbox)'));for(const [id,lance] of Object.entries(dragonlances)){const btn=button(lance.name+' · +'+Math.round(lance.bonus*100)+'% vs dragons',()=>{equipDragonlance(p,u,id);render()});btn.setAttribute('aria-pressed',String(u.dragonlance===id));panel.append(btn);}panel.append(button('Remove dragonlance',()=>{equipDragonlance(p,u,null);render()}));right.append(panel,element('p','Only spear attacks against dragons benefit; mounted variants require a dragon mount. Existing upgrades remain unchanged.','note'));}
+
  right.append(element('h3','Enchantment materials'),element('p',p.tokens.map((n,i)=>'Tier '+(i+1)+': '+n).join(' · ')));
  const fmt=w=>w?'PWR '+w.power+' · ACC '+w.hit+' · CRT '+w.crit+' · WT '+w.weight:'Unavailable';
  for(let i=0;i<4;i++){const stage=u.upgrades[i],w=referenceWeapon(u,i),next=referenceWeapon(u,i,stage+1),block=element('div',null,'prep-weapon');block.append(element('h3',paths[i]+' · '+attackLabel(family(u,i),i)+' · Stage '+(stage+1)+'/8'),element('p',fmt(w)),element('p',next?'Next: '+fmt(next):'Maximum stage','note'));block.append(button('Upgrade · '+itemNames['token-'+Math.floor(stage/2)],()=>{buyUpgrade(p,u,i);render()},!next||!p.tokens[Math.floor(stage/2)]));right.append(block);}
