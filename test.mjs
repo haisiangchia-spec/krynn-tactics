@@ -285,3 +285,10 @@ const obj=await import('./objectives.mjs');const s=b.createBattle(),a=s.units.fi
 const r=b.createBattle(),unit={...r.units.find(u=>u.team==='enemy'),id:'reinforcement-test',x:9,y:0};r.reinforcements=[{turn:2,unit}];obj.spawnReinforcements(r,()=>true);assert(!r.reinforcements[0].spawned);r.turn=2;obj.spawnReinforcements(r,()=>true);assert(r.reinforcements[0].spawned);assert.equal(r.units.filter(u=>u.id===unit.id).length,1);obj.spawnReinforcements(r,()=>true);assert.equal(r.units.filter(u=>u.id===unit.id).length,1);
 console.log('Objective variants, escape legality and scheduled reinforcement tests passed');
 }
+
+{
+ const mapsMod=await import('./maps.mjs'),terrainMod=await import('./terrain.mjs'),rw=await import('./rewards.mjs');
+ for(const id of Object.keys(mapsMod.maps)){const p=prep.createPreparation(rules.classes);assert(mapsMod.selectMap(p,id));const s=p.state;const seen=new Set();for(const u of s.units){assert(Number.isFinite(terrainMod.movementCost(s,u.x,u.y)));const k=u.x+','+u.y;assert(!seen.has(k));seen.add(k);for(const tile of b.reachable(s,u)){const [x,y]=tile.split(',').map(Number);assert(Number.isFinite(terrainMod.movementCost(s,x,y)));}}assert(mapsMod.exitTiles(s).length>0);}
+ const p=prep.createPreparation(rules.classes);assert(mapsMod.selectMap(p,'fortress'));const s=prep.launch(p),a=s.units.find(u=>u.id==='f'),e=s.units.find(u=>u.team==='enemy');Object.assign(a,{x:4,y:3});assert.equal(terrainMod.movementCost(s,5,3),Infinity);assert(rw.interact(s,a,'gate'));assert.equal(terrainMod.movementCost(s,5,3),1);assert(a.done);assert(!rw.interact(s,a,'gate'));Object.assign(a,{x:7,y:4,done:false});assert(rw.interact(s,a,'chest'));assert(!rw.interact(s,a,'chest'));e.hp=0;assert(rw.collectDrop(s,a,e));assert(!rw.collectDrop(s,a,e));for(const u of s.units.filter(u=>u.team==='enemy'))u.hp=0;const next=prep.nextPreparation(p);assert(next);assert.equal(next.tokens[0],15);assert.equal(next.convoy.filter(id=>id==='boost-1').length,p.convoy.filter(id=>id==='boost-1').length+1);
+ console.log('Five map layouts, door opening, chest collection and loot persistence tests passed');
+}
