@@ -668,3 +668,15 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'draconians'));assert.equal(p.state.units.filter(u=>u.draconian).length,4);assert(maps.selectMap(p,'forest'));assert(!p.state.extensions);assert(!p.state.units.some(u=>u.draconian));assert.equal(p.state.units.find(u=>u.id==='e1').maxHP,30);
  console.log('Draconian death effects, duplicate prevention, hazard timing and baseline reset passed');
 }
+
+{
+ const s=b.createBattle(),a=s.units.find(u=>u.id==='f'),e=s.units.find(u=>u.id==='e1');
+ s.units=[a,e];Object.assign(a,{x:4,y:2,mov:3,flying:true});Object.assign(e,{x:6,y:2});
+ const ground=b.reachable(s,a);assert(!ground.has('7,2'));assert(!ground.has('5,2'));
+ s.extensions={flight:true};const air=b.reachable(s,a);
+ assert(air.has('7,2'));assert(!air.has('5,2'));assert(!air.has('6,2'));assert(!air.has('8,2'));
+ a.bound=true;assert.deepEqual([...b.reachable(s,a)],['4,2']);
+ const terrain=await import('./terrain.mjs');assert.equal(terrain.traversalCost(s,a,2,0),1);assert.equal(terrain.traversalCost(s,a,-1,0),Infinity);
+ const p=prep.createPreparation(rules.classes),enc=await import('./encounters.mjs'),maps=await import('./maps.mjs');assert(enc.selectEncounter(p,'sivak'));assert(p.state.units.find(u=>u.id==='e1').flying);assert(maps.selectMap(p,'river'));assert(!p.state.units.some(u=>u.flying));assert(!p.state.extensions);
+ console.log('Flight obstacle crossing, occupied landing exclusion, movement budget and baseline isolation passed');
+}
