@@ -638,3 +638,16 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  s.turn++;assert.equal(b.wardMultiplier(s,ally),1);
  console.log('Warded Armor magical hit and next-player-turn duration passed');
 }
+
+{
+ const theme=await import('./theme.mjs'),inv=await import('./inventory.mjs'),pers=await import('./personal.mjs');
+ assert.equal(Object.keys(theme.classNames).length,54);
+ for(const c of rules.classes){assert(theme.classNames[c.id]);for(const s of c.skills??[])assert(theme.skillNames[s.id],s.id);}
+ assert.equal(Object.keys(theme.skillNames).length,96);
+ for(const i of inv.items)assert(theme.itemNames[i.id],i.id);
+ for(const trait of pers.personalSkills)assert(theme.traitNames[trait.id]);
+ for(const type of Object.keys(prog.woundStats))assert(theme.injuryNames[type]);
+ assert.equal(Object.keys(theme.attackNames).length,10);
+ for(const names of Object.values(theme.attackNames))assert.equal(names.length,4);
+ console.log('Complete Krynn theme mappings for classes, passives, equipment, traits and injuries passed');
+}
