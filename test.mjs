@@ -221,3 +221,13 @@ const boost=ip.convoy.indexOf('boost-1');assert(inv.exchangeItems(ip,null,boost,
 assert(prep.launch(ip));ia.hp=1;assert(inv.consumeItem(ip,ia,1));assert.equal(ia.hp,Math.min(ia.maxHP,21));assert(ia.done);assert(!inv.exchangeItems(ip,ib,0,ia,0));assert(!ib.done);
 ip.state.phase='enemy';assert(!inv.exchangeItems(ip,ib,0,null,ip.convoy.length));
 console.log('Four-slot inventory, item consumption and trade legality tests passed');
+
+const shop=await import('./shop.mjs'),save=await import('./save.mjs');
+const ep=prep.createPreparation(rules.classes),eu=prep.roster(ep)[0];
+assert.equal(ep.gold,5000);const oldTokens=ep.tokens[0];assert(shop.purchase(ep,'token-0'));assert.equal(ep.gold,4700);assert.equal(ep.tokens[0],oldTokens+1);
+assert(shop.purchase(ep,'heal-20'));assert.equal(ep.gold,4540);assert(shop.sell(ep,ep.convoy.length-1));assert.equal(ep.gold,4620);
+assert(!shop.purchase(ep,'not-an-item'));assert(!shop.sell(ep,ep.convoy.indexOf('ellis')));
+assert(relics.equipAspect(ep,eu,'ellis'));eu.xp=35;const loaded=save.decodeSave(save.encodeSave(ep));assert.deepEqual(loaded,ep);assert.equal(loaded.army[0],prep.roster(loaded)[0]);assert.equal(loaded.army[0].aspect,'ellis');assert.equal(loaded.army[0].xp,35);
+const store=new Map(),storage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null};assert.equal(save.loadCheckpoint(storage),null);save.saveCheckpoint(ep,storage);assert.deepEqual(save.loadCheckpoint(storage),ep);
+assert.throws(()=>save.decodeSave('not-json'));assert.throws(()=>save.decodeSave('{"version":2}'));assert(prep.launch(loaded));assert(!shop.purchase(loaded,'token-0'));assert.throws(()=>save.encodeSave(loaded));
+console.log('Shop economy and persistent checkpoint tests passed');
