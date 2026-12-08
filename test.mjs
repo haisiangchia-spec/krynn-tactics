@@ -273,3 +273,9 @@ const diff=await import('./difficulty.mjs');
 for(const id of ['mortal','hero','deity']){const p=prep.createPreparation(rules.classes),a=prep.roster(p)[0],e=p.state.units.find(u=>u.team==='enemy'),base=e.maxHP;assert(diff.setDifficulty(p,id));assert(prep.launch(p));assert.equal(e.maxHP,Math.round(base*diff.difficulties[id].enemy/100));const hp=e.maxHP;diff.scaleEnemies(p.state);assert.equal(e.maxHP,hp);assert(!diff.setDifficulty(p,'hero'));prog.awardXP(p.state,a,e,'combat',()=>.99);assert.equal(a.xp,Math.round(15*diff.difficulties[id].xp/100));for(const enemy of p.state.units.filter(u=>u.team==='enemy'))enemy.hp=0;const next=prep.nextPreparation(p);assert.equal(next.gold,5000+Math.round(1000*diff.difficulties[id].gold/100));assert.equal(next.state.difficulty.id,id);}
 console.log('Difficulty scaling, XP, gold and persistence tests passed');
 }
+
+{
+ const s=b.createBattle(),e=s.units.find(u=>u.id==='e1'),a=s.units.find(u=>u.id==='f');s.units=[e,a];e.aiMode='reactive';e.alerted=false;a.x=0;a.y=0;b.activateEnemies(s);assert(!e.alerted);const oldPath=e.path;const pos=[e.x,e.y];b.enemyPhase(s,()=>.99);assert.deepEqual([e.x,e.y],pos);a.x=e.x-1;a.y=e.y;b.activateEnemies(s);assert(e.alerted);assert(b.enemyChoices(s,e).some(c=>c.target===a));b.enemyPhase(s,()=>.99);assert.equal(e.path,oldPath);
+ const g=b.createBattle(),en=g.units.filter(u=>u.team==='enemy');for(const u of en){u.aiMode='reactive';u.aiGroup='patrol';u.alerted=false;}en[0].alerted=true;b.activateEnemies(g);assert(en.every(u=>u.alerted));en[0].aiMode='stationary';assert.equal(b.enemyTiles(g,en[0]).size,1);en[0].aiMode='guard';en[0].guardRadius=1;for(const k of b.enemyTiles(g,en[0])){const [x,y]=k.split(',').map(Number);assert(Math.abs(x-en[0].aiHome.x)+Math.abs(y-en[0].aiHome.y)<=1);}
+ console.log('Original-inspired enemy activation, guard and fixed weapon tests passed');
+}
