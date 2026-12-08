@@ -1,0 +1,596 @@
+{
+  "version": 1,
+  "status": "Narrative design register; not yet wired into campaign UI or combat",
+  "timeline": "Late 355 AC to early 356 AC, ending before Raistlin's journey into the past; exact dates provisional. Blue Lady's War is later.",
+  "canonRules": [
+    "No mandatory deaths or permanent changes to canonical characters",
+    "Raistlin is occasional mentor; Dalamar remains established apprentice",
+    "Kharadon is original subordinate commander under Kitiara's nominal authority",
+    "Edran and Garran are original characters associated with established figures",
+    "Kharadon's defeat does not prevent later Blue Lady's War",
+    "Canonical cameo availability and exact locations must be checked before scripting",
+    "No canonical character can be a mandatory lethal boss without documented continuity support"
+  ],
+  "arcs": {
+    "Aldren": "Honour over institutional obedience; Garran father and mentor",
+    "Serena": "Faith and compassion without coercion; Edran mentor",
+    "Cael": "Free will bounded by responsibility; Raistlin mentor",
+    "Lethariel": "Elven identity without inherited hatred; concealed love for Aldren",
+    "Pip": "Wisdom and responsibility despite guilt; Thistleknot family association provisional",
+    "Borin": "Covenant founder; diplomacy without avoidance and resistance without hatred"
+  },
+  "sources": [
+    "https://dragonlance.fandom.com/wiki/352_AC",
+    "https://dragonlance.fandom.com/wiki/Elistan",
+    "https://dragonlance.fandom.com/wiki/Gunthar_Uth_Wistan",
+    "https://dragonlance.fandom.com/wiki/Dalamar",
+    "https://dragonlance.fandom.com/wiki/Grag",
+    "https://dragonlance.fandom.com/wiki/Lord_Toede_(novel)",
+    "https://dragonlance.fandom.com/wiki/Glade_Hornfel_Kytil",
+    "https://dragonlance.fandom.com/wiki/Porthios_Kanan",
+    "https://dragonlance.fandom.com/wiki/Goodlund",
+    "https://dragonlance.fandom.com/wiki/Dragonlance_Timeline"
+  ],
+  "chapters": [
+    {
+      "chapter": 1,
+      "location": "Road to Palanthas",
+      "revelation": "The raiders are abandoned war veterans, not ordinary bandits.",
+      "focus": "Aldren",
+      "npcs": "Garran",
+      "battle": "Rout; surrendered survivors are not required kills",
+      "decision": {
+        "options": [
+          {
+            "text": "Offer surrender",
+            "flag": "justice_mercy"
+          },
+          {
+            "text": "Demand punishment",
+            "flag": "justice_strict"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 2,
+      "location": "Solamnic frontier",
+      "revelation": "Garran withdrew protection from refugees to defend an estate.",
+      "focus": "Aldren",
+      "npcs": "Garran; Gunthar",
+      "battle": "Defend the ford",
+      "decision": {
+        "options": [
+          {
+            "text": "Defy the withdrawal",
+            "flag": "knight_dissent"
+          },
+          {
+            "text": "Negotiate a lawful exception",
+            "flag": "knight_negotiation"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 3,
+      "location": "Vingaard countryside",
+      "revelation": "A Baaz patrol is collecting intelligence on Raistlin; Cael recognises the research.",
+      "focus": "Cael",
+      "npcs": "Dalamar; Kharadon",
+      "battle": "Timed rout; recover dispatch after patrol defeat",
+      "decision": {
+        "options": [
+          {
+            "text": "Inform the Conclave",
+            "flag": "conclave_trust"
+          },
+          {
+            "text": "Privately inform Raistlin",
+            "flag": "raistlin_access"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 4,
+      "location": "High Clerist's Tower outskirts",
+      "revelation": "Edran shelters former enemy auxiliaries from reprisal.",
+      "focus": "Serena",
+      "npcs": "Edran; Elistan",
+      "battle": "Free prisoners, then escape",
+      "decision": {
+        "options": [
+          {
+            "text": "Protect the prisoners",
+            "flag": "covenant_trust"
+          },
+          {
+            "text": "Demand a public inquiry",
+            "flag": "covenant_scrutiny"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 5,
+      "location": "Mount Nevermind",
+      "revelation": "A recovered Istarian device suppresses voluntary choice.",
+      "focus": "Cael",
+      "npcs": "Original gnome artificer",
+      "battle": "Paired gates and boss",
+      "decision": {
+        "options": [
+          {
+            "text": "Preserve research under supervision",
+            "flag": "research_retained"
+          },
+          {
+            "text": "Restrict the dangerous research",
+            "flag": "research_restricted"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 6,
+      "location": "Northern Ergoth",
+      "revelation": "Kharadon supplies genuine intelligence on a renegade unit threatening gnomes.",
+      "focus": "Company",
+      "npcs": "Kharadon; Grag (conditional cameo)",
+      "battle": "Reactive formations",
+      "decision": {
+        "options": [
+          {
+            "text": "Accept bounded cooperation",
+            "flag": "kharadon_truce"
+          },
+          {
+            "text": "Refuse military assistance",
+            "flag": "kharadon_distance"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 7,
+      "location": "Refugee settlement",
+      "revelation": "Borin is a founding Covenant supporter; its healers fill a genuine need.",
+      "focus": "Serena; Borin",
+      "npcs": "Edran",
+      "battle": "Protect aqueduct",
+      "decision": {
+        "options": [
+          {
+            "text": "Endorse Covenant publicly",
+            "flag": "covenant_endorsed"
+          },
+          {
+            "text": "Support charity without endorsing doctrine",
+            "flag": "covenant_independent"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 8,
+      "location": "Qualinesti frontier",
+      "revelation": "Elven soldiers plan to expel innocent human settlers.",
+      "focus": "Lethariel",
+      "npcs": "Porthios (messenger)",
+      "battle": "Defeat enemy quota",
+      "decision": {
+        "options": [
+          {
+            "text": "Protect civilians openly",
+            "flag": "elf_civilian_defence"
+          },
+          {
+            "text": "Appeal to elven authorities",
+            "flag": "elf_institutional_appeal"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 9,
+      "location": "Kharolis Mountains",
+      "revelation": "A mountain dwarf saved Borin's family during the war.",
+      "focus": "Borin",
+      "npcs": "Hornfel's envoy",
+      "battle": "Four-way assault",
+      "decision": {
+        "options": [
+          {
+            "text": "Reveal the account",
+            "flag": "dwarf_truth"
+          },
+          {
+            "text": "Keep it private pending reconciliation",
+            "flag": "dwarf_private"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 10,
+      "location": "Thorbardin approaches",
+      "revelation": "Hill-dwarf extremists plan to sabotage peace talks.",
+      "focus": "Borin",
+      "npcs": "Glade Hornfel Kytil",
+      "battle": "Defend gate eight turns",
+      "decision": {
+        "options": [
+          {
+            "text": "Confront his own faction",
+            "flag": "dwarf_resistance"
+          },
+          {
+            "text": "Seek nonviolent intervention first",
+            "flag": "dwarf_mediation"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 11,
+      "location": "Dwarven deep roads",
+      "revelation": "Records document wrongdoing on both sides of the Dwarfgate War.",
+      "focus": "Borin",
+      "npcs": "Original mountain dwarf archivist",
+      "battle": "Grouped enemy activation",
+      "decision": {
+        "options": [
+          {
+            "text": "Publish shared testimony",
+            "flag": "history_shared"
+          },
+          {
+            "text": "Let communities negotiate disclosure",
+            "flag": "history_gradual"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 12,
+      "location": "Blood Sea of Istar",
+      "revelation": "The minotaur captain once served the Dragonarmies but saved civilians against orders.",
+      "focus": "Aldren",
+      "npcs": "Original minotaur captain",
+      "battle": "Protect ship against spirits",
+      "decision": {
+        "options": [
+          {
+            "text": "Trust the captain with command at sea",
+            "flag": "captain_trust"
+          },
+          {
+            "text": "Retain joint command",
+            "flag": "captain_joint"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 13,
+      "location": "Kendermore coast",
+      "revelation": "Pip abandoned expected civic responsibility after a wartime rescue went wrong.",
+      "focus": "Pip",
+      "npcs": "Kronin Thistleknot (connection)",
+      "battle": "Scout extraction",
+      "decision": {
+        "options": [
+          {
+            "text": "Organise evacuation personally",
+            "flag": "pip_leads"
+          },
+          {
+            "text": "Delegate with accountability",
+            "flag": "pip_delegates"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 14,
+      "location": "Istarian coastal ruins",
+      "revelation": "Edran knowingly authorised research into suppressing violent impulses.",
+      "focus": "Serena; Borin",
+      "npcs": "Edran",
+      "battle": "Relic trap and escape; no involuntary experimentation permitted by either option",
+      "decision": {
+        "options": [
+          {
+            "text": "Demand suspension",
+            "flag": "research_suspended"
+          },
+          {
+            "text": "Permit bounded voluntary research",
+            "flag": "research_conditional"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 15,
+      "location": "Wayreth",
+      "revelation": "Dalamar demonstrates that Cael's work has contributed to Raistlin's plans.",
+      "focus": "Cael",
+      "npcs": "Dalamar; Par-Salian",
+      "battle": "Mirrored army",
+      "decision": {
+        "options": [
+          {
+            "text": "Confess involvement",
+            "flag": "cael_confession"
+          },
+          {
+            "text": "Conceal the full extent",
+            "flag": "cael_concealment"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 16,
+      "location": "Remote sanctuary",
+      "revelation": "Kharadon's warnings were credible: a failed binding creates a hostile projection.",
+      "focus": "Company",
+      "npcs": "Kharadon; original ritualist",
+      "battle": "Segmented five-headed projection, not Takhisis herself",
+      "decision": {
+        "options": [
+          {
+            "text": "Honour temporary truce",
+            "flag": "truce_honoured"
+          },
+          {
+            "text": "Separate the forces and fight independently",
+            "flag": "truce_declined"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 17,
+      "location": "Silvanesti",
+      "revelation": "An elven collaborator betrayed Lethariel's family.",
+      "focus": "Lethariel",
+      "npcs": "Original elven collaborators",
+      "battle": "Liberation and escape",
+      "decision": {
+        "options": [
+          {
+            "text": "Prioritise rescuing survivors",
+            "flag": "lethariel_rescue"
+          },
+          {
+            "text": "Demand the collaborator be held for trial",
+            "flag": "lethariel_justice"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 18,
+      "location": "Silvanesti wilderness",
+      "revelation": "Alhana's regard for Sturm challenges Lethariel's assumptions.",
+      "focus": "Lethariel",
+      "npcs": "Alhana Starbreeze (brief encounter or correspondence)",
+      "battle": "Reach and extract envoy",
+      "decision": {
+        "options": [
+          {
+            "text": "Confess her feelings without demands",
+            "flag": "lethariel_confessed"
+          },
+          {
+            "text": "Keep them private for now",
+            "flag": "lethariel_private"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 19,
+      "location": "Khalkist foothills",
+      "revelation": "Garran ordered nonhuman auxiliaries abandoned to preserve a knightly formation.",
+      "focus": "Aldren",
+      "npcs": "Garran",
+      "battle": "Full evacuation",
+      "decision": {
+        "options": [
+          {
+            "text": "Coordinate evacuation of all allies",
+            "flag": "coalition_rescue"
+          },
+          {
+            "text": "Follow orders while arranging independent rescue",
+            "flag": "knight_split_rescue"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 20,
+      "location": "Covenant sanctuary",
+      "revelation": "Edran used coercion on unwilling subjects, claiming it prevented a massacre.",
+      "focus": "Serena; Borin",
+      "npcs": "Edran; Borin",
+      "battle": "Ritual-linked original enforcer; Edran survives for narrative resolution",
+      "decision": {
+        "options": [
+          {
+            "text": "Seek surrender and accountability",
+            "flag": "edran_trial"
+          },
+          {
+            "text": "Expose Edran and dissolve his coercive apparatus",
+            "flag": "edran_exposed"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 21,
+      "location": "Dragonarmy stronghold",
+      "revelation": "Raistlin discloses his ambition to challenge the Dark Queen; Cael grasps its implications.",
+      "focus": "Cael",
+      "npcs": "Raistlin (private meeting or message)",
+      "battle": "Dragon boss; recovered dragonlance",
+      "decision": {
+        "options": [
+          {
+            "text": "Reject the doctrine and sever research ties",
+            "flag": "cael_rejects"
+          },
+          {
+            "text": "Retain dangerous knowledge but refuse obedience",
+            "flag": "cael_retains"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 22,
+      "location": "Sanction approaches",
+      "revelation": "Kharadon leaked selected intelligence to expose coalition divisions.",
+      "focus": "Company",
+      "npcs": "Kharadon",
+      "battle": "Interception waves",
+      "decision": {
+        "options": [
+          {
+            "text": "Share intelligence with allied councils",
+            "flag": "coalition_open"
+          },
+          {
+            "text": "Restrict it to trusted representatives",
+            "flag": "coalition_restricted"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 23,
+      "location": "Temples of Sanction",
+      "revelation": "Former Covenant healers support Kharadon out of fear of another war.",
+      "focus": "Serena; Borin",
+      "npcs": "Original renegade healers",
+      "battle": "Shared-health projections and healers",
+      "decision": {
+        "options": [
+          {
+            "text": "Offer amnesty conditional on withdrawal",
+            "flag": "healers_amnesty"
+          },
+          {
+            "text": "Demand accountability before reconciliation",
+            "flag": "healers_trial"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 24,
+      "location": "Solamnic fortress",
+      "revelation": "Garran concealed dishonourable wartime decisions by influential knights.",
+      "focus": "Aldren",
+      "npcs": "Garran; Gunthar",
+      "battle": "Either gate mechanism",
+      "decision": {
+        "options": [
+          {
+            "text": "Expose the records",
+            "flag": "garran_public"
+          },
+          {
+            "text": "Seek a private tribunal with safeguards",
+            "flag": "garran_tribunal"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 25,
+      "location": "Solamnic frontier",
+      "revelation": "Kharadon offers real peace under Dragonarmy authority, not a deceptive ceasefire.",
+      "focus": "Company",
+      "npcs": "Kharadon; original field commander",
+      "battle": "Defeat stationary commander after talks fail",
+      "decision": {
+        "options": [
+          {
+            "text": "Reject subordination",
+            "flag": "settlement_rejected"
+          },
+          {
+            "text": "Counteroffer independent coexistence",
+            "flag": "settlement_countered"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 26,
+      "location": "Coalition siege",
+      "revelation": "Allied commanders are waiting for someone else to coordinate their defence.",
+      "focus": "Pip",
+      "npcs": "Original coalition officers",
+      "battle": "Recurring reinforcement boss",
+      "decision": {
+        "options": [
+          {
+            "text": "Accept command",
+            "flag": "pip_command"
+          },
+          {
+            "text": "Organise a shared council of commanders",
+            "flag": "pip_council"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 27,
+      "location": "Approach to the citadel",
+      "revelation": "Metallic dragons demand limits on their use as weapons of conquest.",
+      "focus": "Company",
+      "npcs": "Theros Ironfeld (equipment connection); original silver dragon",
+      "battle": "Dragon-mounted boss engagement",
+      "decision": {
+        "options": [
+          {
+            "text": "Accept binding limits",
+            "flag": "dragon_oath"
+          },
+          {
+            "text": "Negotiate narrower defensive support",
+            "flag": "dragon_defensive"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": 28,
+      "location": "Kharadon's command citadel",
+      "revelation": "Kharadon offers each hero the goal they originally sought in exchange for obedience.",
+      "focus": "Six companions",
+      "npcs": "Kharadon",
+      "battle": "Destroy empowered standards and defeat Kharadon",
+      "decision": {
+        "options": [
+          {
+            "text": "Reject imposed order and affirm coalition",
+            "flag": "final_free_alliance"
+          },
+          {
+            "text": "Accept individual sacrifices to preserve coalition freedom",
+            "flag": "final_costly_alliance"
+          }
+        ]
+      }
+    }
+  ]
+}
