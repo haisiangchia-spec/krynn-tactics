@@ -1,6 +1,6 @@
 import {selectMap,exitTiles} from './maps.mjs';
 import {active} from './objectives.mjs';
-export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'}};
+export const encounters={fortress:{name:'Break the garrison',map:'fortress'},twins:{name:'Linked commanders',map:'pass'},intercept:{name:'Intercept the courier',map:'river'},rescue:{name:'Rescue the recruit',map:'forest'},draconians:{name:'Draconian patrol (extension test)',map:'forest'},sivak:{name:'Sivak river patrol (flight test)',map:'river'},dragon:{name:'Dragon footprint (extension test)',map:'forest'}};
 export function selectEncounter(p,id){
  const e=encounters[id];if(!e||!selectMap(p,e.map))return false;
  const s=p.state,guard=s.units.find(u=>u.id==='e1'),mage=s.units.find(u=>u.id==='e3');
@@ -12,6 +12,9 @@ export function selectEncounter(p,id){
  }else if(id==='sivak'){
  s.extensions={draconians:true,flight:true};s.objective={kind:'rout'};
  guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};guard.name='Sivak';guard.draconian='sivak';guard.flying=true;guard.maxHP=Math.round(guard.maxHP*.85);guard.hp=guard.maxHP;
+ }else if(id==='dragon'){
+ s.extensions={flight:true};s.objective={kind:'rout'};
+ guard.draconianBase={name:guard.name,maxHP:guard.maxHP,hp:guard.hp};Object.assign(guard,{name:'Dragon',size:2,flying:true,x:6,y:2,aiHome:{x:6,y:2}});
  }else if(id==='fortress'){
  s.objective={kind:'boss',ids:[guard.id]};
  guard.aiMode='stationary';
