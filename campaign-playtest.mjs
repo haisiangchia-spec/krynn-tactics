@@ -1,0 +1,107 @@
+import {setBond} from './bonds.mjs';
+import {chooseTechnique,useTechnique} from './tactics.mjs';
+import {mountDragon,equipDragonlance,breathPreview,breathTargets,scheduleBreath} from './dragons.mjs';
+import {footprint} from './engine.mjs';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createPreparation,createCampaign,roster,train,choosePromotion,launch,deploymentError,buyUpgrade} from './preparation.mjs';
+import {forecast,resolve,canAttack,reachable,enemyPhase,outcome,terrain,abilityPreview,useAbility} from './battle.mjs';
+import {width,height,movementCost} from './terrain.mjs';
+import {maps,selectMap,exitTiles} from './maps.mjs';
+import {encounters,selectEncounter} from './encounters.mjs';
+import {active,escapeUnit,canEscape} from './objectives.mjs';
+import {pendingPromotions,promoteInBattle} from './progression.mjs';
+import {setDifficulty,setModifier} from './difficulty.mjs';
+import {runEvents} from './events.mjs';
+import {availableObjects,interact} from './rewards.mjs';
+import {recruits,recruit} from './recruitment.mjs';
+import {consumeItem,itemById} from './inventory.mjs';
+import {nextPreparation} from './preparation.mjs';
+import {distance,promotionOptions,classWeapon} from './engine.mjs';
+const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
+function rngFor(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+function invariant(s){const occupied=new Set();for(const u of s.units){assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.maxHP,u.id+' invalid HP');if(active(u)){assert(Number.isInteger(u.x)&&Number.isInteger(u.y)&&u.x>=0&&u.x<width(s)&&u.y>=0&&u.y<height(s),`${s.mapId??'training'}: ${u.id} outside map at ${u.x},${u.y}`);assert(Number.isFinite(movementCost(s,u.x,u.y)),`${s.mapId??'training'}: ${u.id} on impassable tile ${u.x},${u.y}`);for(const t of footprint(u)){assert(Number.isFinite(movementCost(s,t.x,t.y)));const key=t.x+','+t.y;assert(!occupied.has(key),'Overlap '+key);occupied.add(key);}}}}
+
+import {chooseNarrative} from './narrative-state.mjs';
+import {refreshDragonAllies} from './campaign-allies.mjs';
+import {purchase} from './shop.mjs';
+import {exchangeItems} from './inventory.mjs';
+import {analyze} from './campaign-reachability.mjs';
+const support={heals:0,items:0,recruits:0,abilities:{},techniques:{}};
+function escapingObjective(s){return s.objective?.kind?.startsWith('escape');}
+ function promotions(s,rng){for(let i=0;i<100;i++){const u=pendingPromotions(s)[0];if(!u)return;const options=promotionOptions(u,classes);assert(options.length);assert(promoteInBattle(s,u,options[Math.floor(rng()*options.length)].id,classes,rng));}throw Error('Promotion loop');}
+
+function prepare(p,flag,rng){
+ assert(chooseNarrative(p,flag));refreshDragonAllies(p);
+ for(const u of p.army){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[Math.floor(rng()*opts.length)].id,classes));}
+ for(const u of p.army.filter(u=>u.deployed)){
+  if(!u.inventory[1]){let i=p.convoy.findIndex(id=>itemById(id)?.kind==='heal');if(i<0&&purchase(p,'heal-20'))i=p.convoy.length-1;if(i>=0)exchangeItems(p,null,i,u,1);}
+  const path=u.upgrades.indexOf(Math.min(...u.upgrades));if(u.upgrades[path]<Math.floor((p.state.campaignChapter+2)/4))buyUpgrade(p,u,path);
+ }
+ if(p.state.campaignLances?.length){const u=p.army.find(u=>u.deployed&&Array.from({length:4},(_,i)=>classWeapon(u,i)).some(w=>w.family==='spear'));if(u)equipDragonlance(p,u,'lesserFoot');}
+ // Mount only when placement is legal. Roll back the attempt if deployment validation fails.
+ if(p.state.availableDragons?.length){for(const u of p.army.filter(u=>u.deployed)){const before=structuredClone(u);if(mountDragon(p,u,p.state.availableDragons[0])){if(!deploymentError(p))break;for(const k of Object.keys(u))delete u[k];Object.assign(u,before);}}}
+}
+function fight(p,rng){
+ const s=launch(p);if(!s)return {result:'SetupError',error:deploymentError(p)};
+ invariant(s);
+ for(let round=0;round<60&&!outcome(s);round++){
+  for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done)){
+   if(outcome(s))break;promotions(s,rng);
+     if(s.extensions?.tactics){const tactic=chooseTechnique(s,u);if(tactic&&useTechnique(s,u,tactic.id,tactic.t,tactic.dest)){support.techniques[tactic.id]=(support.techniques[tactic.id]??0)+1;invariant(s);continue;}}
+     if(u.mountedDragon&&!escapingObjective(s)){const aims=s.units.filter(v=>active(v)&&v.team==='enemy').map(v=>({x:v.x,y:v.y}));const aim=aims.find(t=>{const p=breathPreview(s,u,t);return p&&breathTargets(s,u,p.tiles).filter(v=>v.team==='enemy').length>=2&&!breathTargets(s,u,p.tiles).some(v=>v.team==='ally');});if(aim&&scheduleBreath(s,u,aim)){invariant(s);continue;}}
+     if(u.hp/u.maxHP<=.5){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
+     const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;
+     for(const key of reachable(s,u)){
+      const [x,y]=key.split(',').map(Number),probe={...u,x,y,tilesMoved:distance(u,{x,y})};
+      const consider=(score,path=null,target=null,action=null)=>{if(!best||score>best.score)best={x,y,score,path,target,action};};
+      if(o.kind==='activate-any'||o.kind==='liberate'||s.encounterId==='relic'&&!(s.objects??[]).find(v=>v.id==='relic')?.opened){
+       const objects=(s.objects??[]).filter(v=>!v.opened&&(['liberate','activate-any'].includes(o.kind)?o.ids.includes(v.id):v.id==='relic'));
+       for(const obj of objects){const gap=Math.max(0,distance(probe,obj)-1);consider(5000-gap*100-distance(u,probe)*.1,null,gap?null:obj,gap?null:'interact');}
+      }
+      if(o.kind==='reach-npc'){const npc=s.units.find(v=>v.id===o.id);if(npc)consider(5000-Math.max(0,distance(probe,npc)-1)*100-distance(u,probe)*.1);}
+      if(!escaping){
+       // Preview the actual hypothetical board, not a detached actor (abilityPreview checks membership).
+       const board={...s,units:s.units.map(v=>v===u?probe:v)};
+       const gapToEnemy=t=>Math.min(Infinity,...targets.map(v=>distance(t,v)));
+       for(const v of board.units.filter(v=>active(v)&&v.id!==u.id)){
+        const d=distance(probe,v);
+        if(v.team==='neutral'){if(v.recruitable&&d===1)consider(10000,null,v,'recruit');continue;}
+        const ability=abilityPreview(board,probe,v);if(!ability)continue;
+        let score=-Infinity;
+        switch(ability.key){
+         case 'cleric':if(v.hp/v.maxHP<.75&&ability.heal>0)score=300+ability.heal;break;
+         case 'fighter':case 'wizard':{
+          if(v.team!=='ally'||v.done)break;
+          const gain=gapToEnemy(v)-gapToEnemy({x:ability.x,y:ability.y});
+          if(gain>0&&gapToEnemy(v)>2)score=8+gain*10;
+          break;
+         }
+         case 'ranger':if(!v.done&&!v.haste&&gapToEnemy(v)>v.mov)score=24;break;
+         case 'rogue':if(v.team==='enemy'&&!v.disarmed&&v.hp>10)score=12+Math.max(v.str??0,v.mag??0)*.6;break;
+         case 'bard':if(v.team==='enemy'&&!v.bound&&v.hp>10&&v.aiMode!=='stationary')score=12+(o.kind==='intercept'&&o.ids?.includes(v.id)?80:0);break;
+        }
+        if(Number.isFinite(score))consider(score-distance(u,probe)*.1,null,v,'ability');
+       }
+      }
+      if(escaping){const gap=Math.min(...o.tiles.map(t=>distance(probe,t)));consider(-gap*100-distance(u,probe)*.1+(gap===0?10000:0));}
+      for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*100-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,s);score+=f.damage*f.count*f.hit/100+10;if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
+     }
+     if(best){u.tilesMoved=distance(u,best);u.x=best.x;u.y=best.y;
+      if(canEscape(s,u))assert(escapeUnit(s,u));
+      else if(best.action==='interact'){assert(interact(s,u,best.target.id));}
+      else if(best.action==='recruit'){assert(recruits(s,u).includes(best.target));assert(recruit(p,u,best.target.id));support.recruits++;}
+      else if(best.action==='ability'){const preview=abilityPreview(s,u,best.target);assert(preview,'Selected ability no longer legal: '+u.id);assert(useAbility(s,u,best.target,rng));assert(u.done);support.abilities[preview.key]=(support.abilities[preview.key]??0)+1;if(preview.key==='cleric')support.heals++;}
+      else if(best.target)assert(resolve(s,u,best.target,best.path,rng));
+      else {const door=availableObjects(s,u).find(v=>v.kind==='door');if(door)interact(s,u,door.id);else u.done=true;}
+      runEvents(s);
+     }else u.done=true;
+     promotions(s,rng);invariant(s);
+    }
+    if(!outcome(s))enemyPhase(s,rng);promotions(s,rng);invariant(s);
+   }
+
+ return {result:outcome(s)??'Timeout',turns:s.turn,survivors:s.units.filter(u=>u.team==='ally'&&active(u)).length,injuries:p.army.reduce((n,u)=>n+(u.wounds?.length??0),0),levels:p.army.map(u=>[u.id,u.level]),gold:p.gold,roster:p.army.length,enemy:s.units.filter(u=>u.team==='enemy').length};
+}
+export function runCampaign(path,seed){let p=createCampaign(classes,path.origin),rows=[];const rng=rngFor(seed);for(let chapter=1;chapter<=28;chapter++){try{prepare(p,path.choices[chapter-1],rng);const row=fight(p,rng);rows.push({chapter,...row});if(row.result!=='Victory'||chapter===28)break; p=nextPreparation(p);assert(p,'Missing next chapter');}catch(e){rows.push({chapter,result:'Error',error:e.message});break;}}return {origin:path.origin,seed,rows,completed:rows.length===28&&rows.at(-1).result==='Victory'};}
+const report=JSON.parse(readFileSync(new URL('./campaign-reachability-report.json',import.meta.url),'utf8'));const paths=['weak','mixed','strong','rosterMin','rosterMax','dragonsMin','dragonsMax'];const runs=[];for(const name of paths)for(let sample=0;sample<(Number(process.argv[2])||2);sample++)runs.push({name,...runCampaign(report.candidates[name],123450+sample)});console.log(JSON.stringify({method:'Persistent armies; no forced victories, no XP grants, no retries. Objective-aware greedy bot; not a competent-human win-rate estimate.',summary:runs.map(r=>({name:r.name,seed:r.seed,completed:r.completed,last:r.rows.at(-1)})),runs},null,2));
