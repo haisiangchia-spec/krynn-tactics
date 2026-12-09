@@ -105,6 +105,16 @@ function advancedResources(p){
    const gain=value(probe)-value(u);const score=gain/(owned?1:1+shop.price/350);
    if(gain>0&&(!best||score>best.score))best={u,path,tier,owned,shop,score};
   }
+  // Permanent boosters compete with purchased tokens, but never spend the healing reserve.
+  let boost=null;
+  for(const shop of availableStock(p).filter(i=>itemById(i.id)?.kind==='boost'&&p.gold>=i.price+army.length*120)){
+   const item=itemById(shop.id);
+   for(const u of army){const slot=u.inventory.findIndex((v,i)=>i>0&&!v);if(slot<0)continue;
+    const probe={...u,[item.stat]:u[item.stat]+item.amount};const gain=combatValue(s,probe)-combatValue(s,u);const score=gain/(1+shop.price/350);
+    if(gain>0&&(!boost||score>boost.score))boost={u,slot,shop,score};
+   }
+  }
+  if(boost&&(!best||boost.score>best.score)){if(!purchase(p,boost.shop.id)||!exchangeItems(p,null,p.convoy.length-1,boost.u,boost.slot)||!consumeItem(p,boost.u,boost.slot))break;continue;}
   if(!best)break;if(!best.owned&&!purchase(p,best.shop.id))break;if(!buyUpgrade(p,best.u,best.path))break;
  }
 }
@@ -114,7 +124,7 @@ export function prepare(p,flag,rng,policy='legacy'){
  if(policy==='full-progression')optimiseDeployment(p);
  for(const u of p.army.filter(u=>u.deployed)){
   if(!u.inventory[1]){let i=p.convoy.findIndex(id=>itemById(id)?.kind==='heal');if(i<0&&purchase(p,'heal-20'))i=p.convoy.length-1;if(i>=0)exchangeItems(p,null,i,u,1);}
-  const path=['guided','formation','adaptive','upgrade-only','kill-upgrade'].includes(policy)?(u.tree==='fighter'?3:2):u.upgrades.indexOf(Math.min(...u.upgrades));if(u.upgrades[path]<(['guided','upgrade-only','kill-upgrade'].includes(policy)?Math.max(1,Math.floor((p.state.campaignChapter+3)/4)):Math.floor((p.state.campaignChapter+2)/4)))buyUpgrade(p,u,path);
+  const path=['guided','formation','adaptive','upgrade-only','kill-upgrade'].includes(policy)?(u.tree==='fighter'?3:2):u.upgrades.indexOf(Math.min(...u.upgrades));if(policy!=='full-progression'&&u.upgrades[path]<(['guided','upgrade-only','kill-upgrade'].includes(policy)?Math.max(1,Math.floor((p.state.campaignChapter+3)/4)):Math.floor((p.state.campaignChapter+2)/4)))buyUpgrade(p,u,path);
  }
  if(policy==='formation'||policy==='adaptive'){
   formation(p);
@@ -151,7 +161,7 @@ export function fight(p,rng,policy='legacy'){
  const diagnostic=[];
  const s=launch(p);if(!s)return {result:'SetupError',error:deploymentError(p)};
  invariant(s);
- const initial=s.units.map(u=>({aspect:u.aspect,inventory:u.inventory,bonds:u.bonds,mountedDragon:u.mountedDragon,dragonlance:u.dragonlance,id:u.id,team:u.team,level:u.level,hp:u.hp,str:u.str,mag:u.mag,def:u.def,for:u.for,dex:u.dex,spd:u.spd,mas:u.mas,lck:u.lck,upgrades:u.upgrades}));
+ const initial=s.units.map(u=>({tier:u.tier,classId:u.classId,skills:u.skills?[...u.skills]:[],aspect:u.aspect,inventory:u.inventory?[...u.inventory]:[],bonds:u.bonds?{...u.bonds}:{},mountedDragon:u.mountedDragon,dragonlance:u.dragonlance,id:u.id,team:u.team,level:u.level,hp:u.hp,str:u.str,mag:u.mag,def:u.def,for:u.for,dex:u.dex,spd:u.spd,mas:u.mas,lck:u.lck,upgrades:u.upgrades?[...u.upgrades]:[]}));
  for(let round=0;round<60&&!outcome(s);round++){
   for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done).sort((a,b)=>['guided','order-only','kill-order'].includes(policy)?({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[a.tree]??3)-({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[b.tree]??3):0)){
    if(outcome(s))break;promotions(s,rng,policy);
