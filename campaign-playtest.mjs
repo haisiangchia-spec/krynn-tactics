@@ -47,7 +47,7 @@ function prepare(p,flag,rng,policy='guided'){
   if(!u.inventory[1]){let i=p.convoy.findIndex(id=>itemById(id)?.kind==='heal');if(i<0&&purchase(p,'heal-20'))i=p.convoy.length-1;if(i>=0)exchangeItems(p,null,i,u,1);}
   const path=policy!=='legacy'?(u.tree==='fighter'?3:2):u.upgrades.indexOf(Math.min(...u.upgrades));if(u.upgrades[path]<(policy==='guided'?Math.max(1,Math.floor((p.state.campaignChapter+3)/4)):Math.floor((p.state.campaignChapter+2)/4)))buyUpgrade(p,u,path);
  }
- if(policy==='formation'){
+ if(policy==='formation'||policy==='adaptive'){
   formation(p);
   // Use all remaining affordable basic materials on the chosen reliable weapon paths.
   for(const u of p.army.filter(u=>u.deployed).sort((a,b)=>Number(b.tree==='fighter')-Number(a.tree==='fighter'))){
@@ -77,14 +77,16 @@ function exposure(board,u,threats,exclude=null){
  return {damage,attackers};
 }
 function fight(p,rng,policy='guided'){
+ const diagnostic=[];
  const s=launch(p);if(!s)return {result:'SetupError',error:deploymentError(p)};
  invariant(s);
+ const initial=s.units.map(u=>({id:u.id,team:u.team,level:u.level,hp:u.hp,str:u.str,mag:u.mag,def:u.def,for:u.for,dex:u.dex,spd:u.spd,mas:u.mas,lck:u.lck,upgrades:u.upgrades}));
  for(let round=0;round<60&&!outcome(s);round++){
   for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done).sort((a,b)=>policy==='guided'?({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[a.tree]??3)-({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[b.tree]??3):0)){
    if(outcome(s))break;promotions(s,rng);
      if(s.extensions?.tactics){const tactic=chooseTechnique(s,u);if(tactic&&useTechnique(s,u,tactic.id,tactic.t,tactic.dest)){support.techniques[tactic.id]=(support.techniques[tactic.id]??0)+1;invariant(s);continue;}}
      if(u.mountedDragon&&!escapingObjective(s)){const aims=s.units.filter(v=>active(v)&&v.team==='enemy').map(v=>({x:v.x,y:v.y}));const aim=aims.find(t=>{const p=breathPreview(s,u,t);return p&&breathTargets(s,u,p.tiles).filter(v=>v.team==='enemy').length>=2&&!breathTargets(s,u,p.tiles).some(v=>v.team==='ally');});if(aim&&scheduleBreath(s,u,aim)){invariant(s);continue;}}
-     if(u.hp/u.maxHP<=.5&&policy!=='formation'){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
+     if(u.hp/u.maxHP<=.5&&policy!=='formation'&&policy!=='adaptive'){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
      const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;const guided=policy==='guided',threats=guided?threatMap(s,targets):[];
      for(const key of reachable(s,u)){
       const [tx,ty]=key.split(',').map(Number),dest=guided?movementDestination(s,u,tx,ty):{x:tx,y:ty,moved:distance(u,{x:tx,y:ty})}, {x,y}=dest,probe={...u,x,y,tilesMoved:dest.moved};
@@ -94,9 +96,9 @@ function fight(p,rng,policy='guided'){
       const nearestFriend=Math.min(6,...friends.map(v=>distance(probe,v)));
       const front=friends.filter(v=>v.tree==='fighter'||v.tree==='bard');
       const covered=front.some(v=>v.x>=probe.x&&distance(probe,v)<=3);
-      const cohesion=policy==='formation'?Math.max(0,nearestFriend-2)*12+((u.tree==='wizard'||u.tree==='ranger'||u.tree==='cleric')&&!covered?12:0):0;
-      const consider=(score,path=null,target=null,action=null)=>{if(guided&&!escaping){const penalty=risk.damage*(u.tree==='fighter'?.65:1.15)+Math.max(0,risk.damage-u.hp*.65)*3+Math.max(0,risk.attackers-1)*12;score-=penalty+cohesion;}if(!best||score>best.score)best={x,y,score,path,target,action,moved:dest.moved};};
-      if(policy==='formation'&&u.hp/u.maxHP<.65){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0)consider(35+Math.min(u.maxHP-u.hp,itemById(u.inventory[slot]).kind==='percent'?u.maxHP*itemById(u.inventory[slot]).amount/100:itemById(u.inventory[slot]).amount)*1.8,null,slot,'consume');}
+      const cohesion=(policy==='formation'||policy==='adaptive')?Math.max(0,nearestFriend-2)*12+((u.tree==='wizard'||u.tree==='ranger'||u.tree==='cleric')&&!covered?12:0):0;
+      const consider=(score,path=null,target=null,action=null)=>{if(guided&&!escaping){const penalty=policy==='adaptive'?risk.damage*.35+Math.max(0,risk.damage-u.hp)*1.1+Math.max(0,risk.attackers-2)*5:risk.damage*(u.tree==='fighter'?.65:1.15)+Math.max(0,risk.damage-u.hp*.65)*3+Math.max(0,risk.attackers-1)*12;score-=penalty+cohesion;}if(!best||score>best.score)best={x,y,score,path,target,action,moved:dest.moved};};
+      if((policy==='formation'||policy==='adaptive')&&u.hp/u.maxHP<.65){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0)consider(35+Math.min(u.maxHP-u.hp,itemById(u.inventory[slot]).kind==='percent'?u.maxHP*itemById(u.inventory[slot]).amount/100:itemById(u.inventory[slot]).amount)*1.8,null,slot,'consume');}
       if(o.kind==='activate-any'||o.kind==='liberate'||s.encounterId==='relic'&&!(s.objects??[]).find(v=>v.id==='relic')?.opened){
        const objects=(s.objects??[]).filter(v=>!v.opened&&(['liberate','activate-any'].includes(o.kind)?o.ids.includes(v.id):v.id==='relic'));
        for(const obj of objects){const gap=Math.max(0,distance(probe,obj)-1);consider(5000-gap*100-distance(u,probe)*.1,null,gap?null:obj,gap?null:'interact');}
@@ -128,9 +130,9 @@ function fight(p,rng,policy='guided'){
       }
       if(guided&&!escaping){const nearest=Math.min(99,...targets.map(v=>distance(probe,v)));const defensive=o.kind==='defend';consider(defensive?8-distance(u,probe)*.5: -nearest*5+Math.min(nearest,4)*2); }
       if(escaping){const gap=Math.min(...o.tiles.map(t=>distance(probe,t)));consider(-gap*100-distance(u,probe)*.1+(gap===0?10000:0));}
-      for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*(guided?8:100)-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,board);if(guided){const attacker={...probe,path};const hit=actualHitChance(f.hit)/100;const kill=f.damage>=v.hp?hit:f.damage*f.count>=v.hp&&f.count===2?hit*hit:0;const retaliation=canAttack(v,attacker,v.path)?expected(forecast(v,attacker,v.path,board),u.hp)*(1-(f.damage>=v.hp?hit:0)):0;score+=expected(f,v.hp)*1.8+kill*55-retaliation*1.5-Math.max(0,retaliation+risk.damage-u.hp*.8)*3;score+=kill*risk.damage*.5;if(policy==='formation'){const followup=friends.filter(a=>!a.done&&distance(a,v)<=a.mov+Math.max(...Array.from({length:4},(_,i)=>classWeapon(a,i).range))).length;score+=Math.min(3,followup)*5*(1-kill)+kill*15;if(u.tree==='fighter'&&risk.attackers===1&&risk.damage<u.hp*.35)score+=12;}}else score+=f.damage*f.count*f.hit/100+10;if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
+      for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*(guided?8:100)-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,board);if(guided){const attacker={...probe,path};const hit=actualHitChance(f.hit)/100;const kill=f.damage>=v.hp?hit:f.damage*f.count>=v.hp&&f.count===2?hit*hit:0;const retaliation=canAttack(v,attacker,v.path)?expected(forecast(v,attacker,v.path,board),u.hp)*(1-(f.damage>=v.hp?hit:0)):0;score+=policy==='adaptive'?expected(f,v.hp)*2.5+kill*75-retaliation*.9-Math.max(0,retaliation+risk.damage-u.hp)*1.2:expected(f,v.hp)*1.8+kill*55-retaliation*1.5-Math.max(0,retaliation+risk.damage-u.hp*.8)*3;score+=kill*risk.damage*.5;if(policy==='formation'){const followup=friends.filter(a=>!a.done&&distance(a,v)<=a.mov+Math.max(...Array.from({length:4},(_,i)=>classWeapon(a,i).range))).length;score+=Math.min(3,followup)*5*(1-kill)+kill*15;if(u.tree==='fighter'&&risk.attackers===1&&risk.damage<u.hp*.35)score+=12;}}else score+=f.damage*f.count*f.hit/100+10;if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
      }
-     if(best){u.tilesMoved=best.moved??distance(u,best);u.x=best.x;u.y=best.y;
+     if(best){if(s.chapter<=2)diagnostic.push({turn:s.turn,actor:u.id,from:[u.x,u.y],to:[best.x,best.y],action:best.action??(best.target?'attack':'wait'),target:best.target?.id??best.target??null,path:best.path,score:best.score});u.tilesMoved=best.moved??distance(u,best);u.x=best.x;u.y=best.y;
       if(canEscape(s,u))assert(escapeUnit(s,u));
       else if(best.action==='consume'){assert(consumeItem(p,u,best.target));support.items++;}
       else if(best.action==='interact'){assert(interact(s,u,best.target.id));}
@@ -145,7 +147,7 @@ function fight(p,rng,policy='guided'){
     if(!outcome(s))enemyPhase(s,rng);promotions(s,rng);invariant(s);
    }
 
- return {result:outcome(s)??'Timeout',turns:s.turn,survivors:s.units.filter(u=>u.team==='ally'&&active(u)).length,injuries:p.army.reduce((n,u)=>n+(u.wounds?.length??0),0),levels:p.army.map(u=>[u.id,u.level]),gold:p.gold,roster:p.army.length,enemy:s.units.filter(u=>u.team==='enemy').length};
+ return {result:outcome(s)??'Timeout',initial,diagnostic,combatLog:s.chapter<=2?s.log:undefined,enemySurvivors:s.units.filter(u=>u.team==='enemy'&&active(u)).length,enemyRemainingHP:s.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0),turns:s.turn,survivors:s.units.filter(u=>u.team==='ally'&&active(u)).length,injuries:p.army.reduce((n,u)=>n+(u.wounds?.length??0),0),levels:p.army.map(u=>[u.id,u.level]),gold:p.gold,roster:p.army.length,enemy:s.units.filter(u=>u.team==='enemy').length};
 }
 export function runCampaign(path,seed,policy='guided'){let p=createCampaign(classes,path.origin),rows=[];const rng=rngFor(seed);for(let chapter=1;chapter<=28;chapter++){try{prepare(p,path.choices[chapter-1],rng,policy);const row=fight(p,rng,policy);rows.push({chapter,...row});if(row.result!=='Victory'||chapter===28)break; p=nextPreparation(p);assert(p,'Missing next chapter');}catch(e){rows.push({chapter,result:'Error',error:e.message});break;}}return {origin:path.origin,seed,policy,rows,completed:rows.length===28&&rows.at(-1).result==='Victory'};}
-const report=JSON.parse(readFileSync(new URL('./campaign-reachability-report.json',import.meta.url),'utf8'));const paths=['weak','mixed','strong','rosterMin','rosterMax','dragonsMin','dragonsMax','lifetimeWeak','lifetimeStrong'].filter(k=>report.candidates[k]);const runs=[];for(const name of paths)for(let sample=0;sample<(Number(process.argv[2])||2);sample++)for(const policy of ['legacy','guided','formation'])runs.push({name,...runCampaign(report.candidates[name],123450+sample,policy)});console.log(JSON.stringify({method:'Persistent armies; no forced victories, no XP grants, no retries. Matched legacy and walkthrough-guided policies; not a competent-human win-rate estimate.',summary:runs.map(r=>({name:r.name,seed:r.seed,policy:r.policy,completed:r.completed,last:r.rows.at(-1)})),runs},null,2));
+const report=JSON.parse(readFileSync(new URL('./campaign-reachability-report.json',import.meta.url),'utf8'));const paths=['weak','mixed','strong','rosterMin','rosterMax','dragonsMin','dragonsMax','lifetimeWeak','lifetimeStrong'].filter(k=>report.candidates[k]);const runs=[];for(const name of paths)for(let sample=0;sample<(Number(process.argv[2])||2);sample++)for(const policy of ['legacy','guided','formation','adaptive'])runs.push({name,...runCampaign(report.candidates[name],123450+sample,policy)});console.log(JSON.stringify({method:'Persistent armies; no forced victories, no XP grants, no retries. Matched legacy and walkthrough-guided policies; not a competent-human win-rate estimate.',summary:runs.map(r=>({name:r.name,seed:r.seed,policy:r.policy,completed:r.completed,last:(({initial,diagnostic,combatLog,...rest})=>rest)(r.rows.at(-1))})),runs},null,2));
