@@ -22,7 +22,7 @@ export function developUnit(u,level,classes,paths=[],deferFinal=false){
 }
 export function campaignRecruits(p,c){
  for(const id of c.recruits){if(p.army.some(u=>u.id===id))continue;const spec=recruits[id],base=p.campaignTemplates?.find(u=>u.id===(spec?.[0]??id));if(!base)continue;
- const u=structuredClone(base);u.id=id;u.name=spec?.[1]??u.name;if(spec){selectPersonal(u,recruitTraits[id]);developUnit(u,Math.max(1,c.level-1),p.campaignClasses,recruitPromotions[id]);}u.deployed=false;u.inventory=[null,'heal-20',null,null];p.army.push(u);p.state.units.push(u);}
+ const u=structuredClone(base);u.id=id;u.name=spec?.[1]??u.name;if(spec){delete u.campaignProtagonist;delete u.conviction;delete u.affiliation;selectPersonal(u,recruitTraits[id]);developUnit(u,Math.max(1,c.level-1),p.campaignClasses,recruitPromotions[id]);}u.deployed=false;u.inventory=[null,'heal-20',null,null];p.army.push(u);p.state.units.push(u);}
 }
 export function configureChapter(p,n){
  const c=chapterDefinition(n);if(!c||p.started)return false;
@@ -43,7 +43,7 @@ export function configureChapter(p,n){
  const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));
  while(standards.length<8){const u={...structuredClone(standards[0]),id:'standard-'+standards.length};const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)throw Error('No standard position');Object.assign(u,spot);standards.push(u);s.units.push(u);initial.push(u);}
  standards.forEach((u,i)=>u.name='Dragonarmy Standard '+(i+1));boss.name='Highlord Kharadon';boss.crystalLink={ids:standards.map(u=>u.id),bonus:.075};
- const base=p.campaignTemplates.find(u=>u.id==='f'); 
+ const base={...p.campaignTemplates.find(u=>u.id==='f'),campaignProtagonist:false,conviction:undefined,affiliation:undefined}; 
  for(let i=initial.length;i<c.enemyCount;i++){const u={...structuredClone(base),id:'chapter-28-escort-'+i,team:'enemy',name:'Dragonarmy Guard',personalSkill:null,personalGrowth:null,level:1,aiMode:'advance'};const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)throw Error('No escort position');Object.assign(u,spot,{aiHome:{...spot}});s.units.push(u);}
  }
  if(n===23){const spots=Array.from({length:width(s)*height(s)},(_,i)=>({x:width(s)-1-i%width(s),y:Math.floor(i/width(s))})).filter(t=>t.x>=Math.floor(width(s)/2));const base=p.campaignTemplates.find(u=>u.id==='f');for(let i=initial.length;i<c.enemyCount;i++){const u={...structuredClone(base),id:'chapter-23-escort-'+i,team:'enemy',name:'Temple Guard',personalSkill:null,personalGrowth:null,level:1,aiMode:'advance'};const spot=spots.find(t=>landingLegal(s,u,t.x,t.y));if(!spot)throw Error('No escort position');Object.assign(u,spot,{aiHome:{...spot}});s.units.push(u);}}
