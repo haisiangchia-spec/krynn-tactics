@@ -12,7 +12,7 @@ import {width,height,movementCost,terrainAt} from './terrain.mjs';
 import {difficulties,setDifficulty,settings,setModifier,modifierBounds} from './difficulty.mjs';
 import {personalSkills,selectPersonal,applyBaseTemplate} from './personal.mjs';
 import {saveCheckpoint,loadCheckpoint} from './save.mjs';
-import {stock,purchase,sell} from './shop.mjs';
+import {stock,availableStock,purchase,sell} from './shop.mjs';
 import {renderInventory} from './inventory-ui.mjs';
 import {aspects,equipAspect} from './aspects.mjs';
 import {createCampaign,createPreparation,roster,train,choosePromotion,buyUpgrade,deployAt,launch,setLinearLevels,deploymentAllowed,deploymentError,setDeployed} from './preparation.mjs';
@@ -61,7 +61,7 @@ export async function mountPreparation(root,onLaunch,existing=null){
  const fmt=w=>w?'PWR '+w.power+' · ACC '+w.hit+' · CRT '+w.crit+' · WT '+w.weight:'Unavailable';
  for(let i=0;i<4;i++){const stage=u.upgrades[i],w=referenceWeapon(u,i),next=referenceWeapon(u,i,stage+1),block=element('div',null,'prep-weapon');block.append(element('h3',paths[i]+' · '+attackLabel(family(u,i),i)+' · Stage '+(stage+1)+'/8'),element('p',fmt(w)),element('p',next?'Next: '+fmt(next):'Maximum stage','note'));block.append(button('Upgrade · '+itemNames['token-'+Math.floor(stage/2)],()=>{buyUpgrade(p,u,i);render()},!next||!p.tokens[Math.floor(stage/2)]));right.append(block);}
  }else if(tab==='shop'){
- right.append(element('h3','Shop · '+p.gold+' steel'),element('p','Sandbox prices; relics cannot be sold.','note'));for(const item of stock){const row=element('div',null,'prep-weapon');row.append(element('p',itemLabel(item)+' · '+item.price+' steel'),button('Buy',()=>{purchase(p,item.id);render()},p.gold<item.price));right.append(row);}right.append(element('h3','Sell from party inventory'));for(const [index,id] of p.convoy.entries()){const item=stock.find(i=>i.id===id);if(item)right.append(button('Sell '+itemLabel(item)+' · '+Math.floor(item.price/2)+' steel',()=>{sell(p,index);render()}));}
+ right.append(element('h3','Shop · '+p.gold+' steel'),element('p',p.state.campaignChapter?'Available stock depends on chapter and faction trust. Relics cannot be sold.':'Sandbox prices; relics cannot be sold.','note'));for(const item of availableStock(p)){const row=element('div',null,'prep-weapon');row.append(element('p',itemLabel(item)+' · '+item.price+' steel'),button('Buy',()=>{purchase(p,item.id);render()},p.gold<item.price));right.append(row);}right.append(element('h3','Sell from party inventory'));for(const [index,id] of p.convoy.entries()){const item=stock.find(i=>i.id===id);if(item)right.append(button('Sell '+itemLabel(item)+' · '+Math.floor(item.price/2)+' steel',()=>{sell(p,index);render()}));}
  }else if(tab==='aspects'){
  renderInventory(right,p,u,render);
  }else{
