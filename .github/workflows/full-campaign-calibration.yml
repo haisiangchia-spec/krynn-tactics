@@ -1,0 +1,71 @@
+name: Full campaign staged calibration
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/full-campaign-calibration.yml'
+env:
+  CALIBRATION_POLICY: full-progression
+  CALIBRATION_ARMIES: 3
+  CALIBRATION_SEED_OFFSET: 3000000
+  CALIBRATION_CHECKPOINT: army-checkpoint.bin
+jobs:
+  early:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node campaign-calibrate.mjs 24 12 > calibration-12.json
+      - run: node -e "const r=require('./calibration-12.json');if(r.rows.length!==12||r.rows.some(x=>x.status==='blocked'||x.status==='error'))process.exitCode=1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-12
+          path: |
+            army-checkpoint.bin
+            calibration-12.json
+  middle:
+    needs: early
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: calibration-12
+      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-calibrate.mjs 24 20 > calibration-20.json
+      - run: node -e "const r=require('./calibration-20.json');if(r.rows.length!==20||r.rows.some(x=>x.status==='blocked'||x.status==='error'))process.exitCode=1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-20
+          path: |
+            army-checkpoint.bin
+            calibration-20.json
+  late:
+    needs: middle
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: calibration-20
+      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-calibrate.mjs 24 28 > calibration-28.json
+      - run: node -e "const r=require('./calibration-28.json');console.log(JSON.stringify(r.rows.map(x=>({chapter:x.chapter,rate:x.selectedRate,status:x.status,holdout:x.holdout})),null,2));if(r.rows.length!==28||r.rows.some(x=>x.status==='blocked'||x.status==='error'))process.exitCode=1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-28
+          path: |
+            army-checkpoint.bin
+            calibration-28.json
