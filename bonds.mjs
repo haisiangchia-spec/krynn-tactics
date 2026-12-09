@@ -10,4 +10,4 @@ export function bondBonus(s,u){
  return {hit:rank>=2?5:0,dodge:rank>=3?5:0,rank};
 }
 export function setBond(a,b,rank){if(!a||!b||a===b||a.id===b.id||a.team!==b.team||!bondRanks.includes(rank))return false;for(const [u,v] of [[a,b],[b,a]]){u.bonds={...u.bonds,[v.id]:rank};u.bondedIds=[...new Set([...(u.bondedIds??[]).filter(id=>id!==v.id),...(rank==='none'?[]:[v.id])])];}return true;}
-export function setPreparationBond(p,a,b,rank){return !p.started&&p.army.includes(a)&&p.army.includes(b)&&setBond(a,b,rank);}
+export function setPreparationBond(p,a,b,rank){return !p.started&&!p.state.campaignChapter&&p.army.includes(a)&&p.army.includes(b)&&setBond(a,b,rank);}
