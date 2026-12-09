@@ -1,3 +1,4 @@
+import {recruitEligible,strategicEnemyCount,eliteBudget,eliteWeaponStage} from './campaign-strategy.mjs';
 import {applyClass,gainLevel,promote,promotionOptions,growthKeys} from './engine.mjs';
 import {selectPersonal} from './personal.mjs';
 import {enterNarrativeChapter} from './narrative-state.mjs';
@@ -22,12 +23,12 @@ export function developUnit(u,level,classes,paths=[],deferFinal=false){
  u.hp=u.maxHP;return u;
 }
 export function campaignRecruits(p,c){
- for(const id of c.recruits){if(p.army.some(u=>u.id===id))continue;const spec=recruits[id],base=p.campaignTemplates?.find(u=>u.id===(spec?.[0]??id));if(!base)continue;
+ for(const id of c.recruits){if(p.army.some(u=>u.id===id)||!recruitEligible(p.narrative,id))continue;const spec=recruits[id],base=p.campaignTemplates?.find(u=>u.id===(spec?.[0]??id));if(!base)continue;
  const u=structuredClone(base);u.id=id;u.name=spec?.[1]??u.name;if(spec){delete u.campaignProtagonist;delete u.conviction;delete u.affiliation;selectPersonal(u,recruitTraits[id]);developUnit(u,Math.max(1,c.level-1),p.campaignClasses,recruitPromotions[id]);}u.deployed=false;u.inventory=[null,'heal-20',null,null];p.army.push(u);p.state.units.push(u);}
 }
 export function configureChapter(p,n){
- const c=chapterDefinition(n);if(!c||p.started)return false;
- const s=p.state;campaignRecruits(p,c);enterNarrativeChapter(p,n);
+ const baseChapter=chapterDefinition(n);if(!baseChapter||p.started)return false;
+ const s=p.state;enterNarrativeChapter(p,n);const c={...baseChapter,enemyCount:strategicEnemyCount(baseChapter,p.narrative)};campaignRecruits(p,c);enterNarrativeChapter(p,n);s.strategicSnapshot=structuredClone(p.narrative.world);
  // Reuse tested scenario scripts; retain their special units and expand ordinary formations.
  if(!(c.encounter?selectEncounter(p,c.encounter):selectMap(p,c.map)))return false;
  s.chapter=n;s.campaignChapter=n;s.chapterTitle=c.title;
@@ -60,7 +61,12 @@ export function configureChapter(p,n){
  if(n===7||n===12){const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);s.objective.ids=ids;for(const asset of s.protectedAssets??[]){asset.attackerIds=ids;asset.maxHP=asset.hp=Math.max(60,ids.length*(n===12?12:8));}}
  if(n===20){const boss=s.units.find(u=>u.id==='e1');s.events=s.units.filter(u=>u.team==='enemy'&&u!==boss).map(u=>({id:'ritual-'+u.id,trigger:{kind:'defeated',id:u.id},actions:[{kind:'weaken-boss',id:boss.id,fraction:.6/(s.units.filter(v=>v.team==='enemy').length-1)}]}));}
  if(n===21)s.objective={kind:'boss',ids:['e1']};
+ // Trim only generated escorts, never original scripted units or their targets.
  const enemies=s.units.filter(u=>u.team==='enemy');
+ const variable=['baaz','kapak','bozak','sivak','aurak','dragonarmy','dragon'].includes(c.enemy)&&n>2;
+ const eliteCandidates=enemies.filter(u=>!u.structure&&!u.sharedHealth&&!u.supportHeal&&!u.crystalLink&&!u.dragon);
+ const elites=new Set(variable?eliteCandidates.slice(-eliteBudget(eliteCandidates.length,p.narrative.world.dragonarmyCohesion)).map(u=>u.id):[]);
+ if(variable&&eliteBudget(eliteCandidates.length,p.narrative.world.dragonarmyCohesion)===0)elites.clear();
  const classes=p.campaignClasses??[];
  const ordinary=[['fighter','knight','champion'],['ranger','archer','sniper'],['wizard','arcanist','wizard'],['rogue','raider','slayer']];
  function scaleUnit(u,i){
@@ -74,7 +80,7 @@ export function configureChapter(p,n){
   if(!base){for(const k of growthKeys.slice(1))u[k]=Math.round(u[k]+delta*.55);u.maxHP+=Math.round(delta*1.5);u.hp=u.maxHP;u.level=c.level;return;}
   Object.assign(u,{tree:base.tree,tier:1,classId:base.id,className:base.name,classProfile:base.stats,skills:[],upgrades:[0,0,0,0]});
   Object.assign(u,applyClass(u));developUnit(u,c.level,classes,role.slice(1));
-  const stage=Math.min(7,Math.floor((n-1)/4));u.upgrades=[stage,stage,stage,stage];
+  const stage=eliteWeaponStage(Math.floor((n-1)/4),elites.has(u.id));u.upgrades=[stage,stage,stage,stage];if(elites.has(u.id))u.campaignElite=true;
  }
  enemies.forEach(scaleUnit);
  for(const wave of s.waves??[])wave.units.forEach(scaleUnit);
@@ -83,7 +89,7 @@ export function configureChapter(p,n){
  if(c.tactics)s.extensions={...s.extensions,tactics:true};
  if(c.dragonlances.length)s.extensions={...s.extensions,dragonlance:true};
  s.extensions={...s.extensions,bonds:true};refreshDragonAllies(p);
- s.campaignLances=c.dragonlances;s.campaignReward={gold:c.gold,tokens:c.tokens,loot:c.loot};
+ s.campaignFormation={baseline:baseChapter.enemyCount,target:c.enemyCount,actual:enemies.length,elites:elites.size};s.campaignLances=c.dragonlances;s.campaignReward={gold:c.gold,tokens:c.tokens,loot:c.loot};
  const allies=s.units.filter(u=>u.team==='ally');const existing=s.deployment??{};
  s.deployment={...existing,max:Math.min(c.deployLimit,allies.length)};
  allies.forEach((u,i)=>u.deployed=i<s.deployment.max);
