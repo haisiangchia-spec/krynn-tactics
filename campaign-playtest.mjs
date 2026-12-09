@@ -24,7 +24,8 @@ function invariant(s){const occupied=new Set();for(const u of s.units){assert(Nu
 
 import {chooseNarrative} from './narrative-state.mjs';
 import {refreshDragonAllies} from './campaign-allies.mjs';
-import {purchase} from './shop.mjs';
+import {purchase,availableStock} from './shop.mjs';
+import {equipAspect} from './aspects.mjs';
 import {exchangeItems} from './inventory.mjs';
 import {choiceDefinitions} from './campaign-choices.mjs';
 import {prologues} from './campaign-strategy.mjs';
@@ -41,6 +42,43 @@ function formation(p){
  const slots=units.map(u=>({x:u.x,y:u.y})).sort((a,b)=>b.x-a.x||Math.abs(a.y-center)-Math.abs(b.y-center));
  for(let i=0;i<order.length;i++)deployAt(p,order[i],slots[i].x,slots[i].y);
 }
+// Preparation uses only legitimately earned resources and the existing public action APIs.
+function advancedResources(p){
+ const s=p.state, army=p.army.filter(u=>u.deployed), foes=s.units.filter(u=>u.team==='enemy'&&active(u));
+ const value=(u)=>{const scores=foes.map(e=>Math.max(...Array.from({length:4},(_,i)=>{const w=classWeapon(u,i),probe={...u,x:e.x-w.range,y:e.y};return expected(forecast(probe,e,i,s),e.hp);})));return scores.reduce((a,b)=>a+b,0)/Math.max(1,scores.length);};
+ const aspectValue=(u,id)=>value({...u,aspect:id})+(id==='ellis'&&u.tree==='cleric'?18:0)+(id==='jahno'&&u.tree==='fighter'?10:0)+(id==='huss'?5:0)+(id==='soleric'?5:0)+(id==='sarathel'?5:0);
+ for(const id of [...p.convoy].filter(id=>itemById(id)?.kind==='aspect')){
+  const best=army.map(u=>({u,gain:aspectValue(u,id)-aspectValue(u,u.aspect)})).sort((a,b)=>b.gain-a.gain)[0];
+  if(best?.gain>0)equipAspect(p,best.u,id);
+ }
+ // Apply found stat boosters outside battle; reserve money for food before buying upgrades.
+ for(const id of [...p.convoy].filter(id=>itemById(id)?.kind==='boost')){
+  const item=itemById(id),best=army.map(u=>({u,gain:value({...u,[item.stat]:u[item.stat]+item.amount})-value(u)+(item.stat==='maxHP'||item.stat==='def'||item.stat==='for'?1:0)})).sort((a,b)=>b.gain-a.gain)[0];
+  const slot=best?.u.inventory.findIndex((v,i)=>i>0&&!v)??-1;
+  if(slot>=0&&exchangeItems(p,null,p.convoy.indexOf(id),best.u,slot))consumeItem(p,best.u,slot);
+ }
+ for(const u of army){
+  for(let slot=1;slot<=2;slot++){
+   if(u.inventory[slot])continue;
+   let index=p.convoy.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind));
+   if(index<0){const food=availableStock(p).filter(i=>['heal','percent'].includes(itemById(i.id)?.kind)&&i.price<=p.gold).sort((a,b)=>{const amount=i=>Math.min(u.maxHP,itemById(i.id).kind==='heal'?itemById(i.id).amount:u.maxHP*itemById(i.id).amount/100);return amount(b)/b.price-amount(a)/a.price;})[0];if(food&&purchase(p,food.id))index=p.convoy.length-1;}
+   if(index>=0)exchangeItems(p,null,index,u,slot);
+  }
+ }
+ // Compare marginal combat forecast gains from each legal upgrade, including affordable shop tokens.
+ for(let step=0;step<army.length*4;step++){
+  let best=null;
+  for(const u of army)for(let path=0;path<4;path++){
+   const stage=u.upgrades[path],tier=Math.floor(stage/2);if(stage>=7)continue;
+   const shop=availableStock(p).find(i=>i.tier===tier),owned=p.tokens[tier]>0;
+   if(!owned&&(!shop||p.gold<shop.price+army.length*60))continue;
+   const probe={...u,upgrades:[...u.upgrades]};probe.upgrades[path]++;
+   const gain=value(probe)-value(u);const score=gain/(owned?1:1+shop.price/350);
+   if(gain>0&&(!best||score>best.score))best={u,path,tier,owned,shop,score};
+  }
+  if(!best)break;if(!best.owned&&!purchase(p,best.shop.id))break;if(!buyUpgrade(p,best.u,best.path))break;
+ }
+}
 export function prepare(p,flag,rng,policy='legacy'){
  assert(chooseNarrative(p,flag));refreshDragonAllies(p);
  for(const u of p.army){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[Math.floor(rng()*opts.length)].id,classes));}
@@ -56,6 +94,7 @@ export function prepare(p,flag,rng,policy='legacy'){
    if(!u.inventory[2]&&p.gold>=120&&purchase(p,'heal-20'))exchangeItems(p,null,p.convoy.length-1,u,2);
   }
  }
+ if(policy==='full-progression')advancedResources(p);
  if(p.state.campaignLances?.length){const u=p.army.find(u=>u.deployed&&Array.from({length:4},(_,i)=>classWeapon(u,i)).some(w=>w.family==='spear'));if(u)equipDragonlance(p,u,'lesserFoot');}
  // Mount only when placement is legal. Roll back the attempt if deployment validation fails.
  if(p.state.availableDragons?.length){for(const u of p.army.filter(u=>u.deployed)){const before=structuredClone(u);if(mountDragon(p,u,p.state.availableDragons[0])){if(!deploymentError(p))break;for(const k of Object.keys(u))delete u[k];Object.assign(u,before);}}}
@@ -81,16 +120,16 @@ export function fight(p,rng,policy='legacy'){
  const diagnostic=[];
  const s=launch(p);if(!s)return {result:'SetupError',error:deploymentError(p)};
  invariant(s);
- const initial=s.units.map(u=>({id:u.id,team:u.team,level:u.level,hp:u.hp,str:u.str,mag:u.mag,def:u.def,for:u.for,dex:u.dex,spd:u.spd,mas:u.mas,lck:u.lck,upgrades:u.upgrades}));
+ const initial=s.units.map(u=>({aspect:u.aspect,inventory:u.inventory,bonds:u.bonds,mountedDragon:u.mountedDragon,dragonlance:u.dragonlance,id:u.id,team:u.team,level:u.level,hp:u.hp,str:u.str,mag:u.mag,def:u.def,for:u.for,dex:u.dex,spd:u.spd,mas:u.mas,lck:u.lck,upgrades:u.upgrades}));
  for(let round=0;round<60&&!outcome(s);round++){
   for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done).sort((a,b)=>['guided','order-only','kill-order'].includes(policy)?({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[a.tree]??3)-({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[b.tree]??3):0)){
    if(outcome(s))break;promotions(s,rng);
      if(s.extensions?.tactics){const tactic=chooseTechnique(s,u);if(tactic&&useTechnique(s,u,tactic.id,tactic.t,tactic.dest)){support.techniques[tactic.id]=(support.techniques[tactic.id]??0)+1;invariant(s);continue;}}
-     if(u.mountedDragon&&!escapingObjective(s)){const aims=s.units.filter(v=>active(v)&&v.team==='enemy').map(v=>({x:v.x,y:v.y}));const aim=aims.find(t=>{const p=breathPreview(s,u,t);return p&&breathTargets(s,u,p.tiles).filter(v=>v.team==='enemy').length>=2&&!breathTargets(s,u,p.tiles).some(v=>v.team==='ally');});if(aim&&scheduleBreath(s,u,aim)){invariant(s);continue;}}
+     if(u.mountedDragon&&!escapingObjective(s)){const aims=s.units.filter(v=>active(v)&&v.team==='enemy').map(v=>({x:v.x,y:v.y}));const aim=aims.find(t=>{const p=breathPreview(s,u,t);return p&&breathTargets(s,u,p.tiles).filter(v=>v.team==='enemy').length>=(policy==='full-progression'&&p.tiles.length===1?1:2)&&!breathTargets(s,u,p.tiles).some(v=>v.team==='ally');});if(aim&&scheduleBreath(s,u,aim)){invariant(s);continue;}}
      if(u.hp/u.maxHP<=(policy==='heal-only'?.7:.5)&&policy!=='formation'&&policy!=='adaptive'){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
      const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;const guided=policy==='guided',threats=guided?threatMap(s,targets):[];
      for(const key of reachable(s,u)){
-      const [tx,ty]=key.split(',').map(Number),dest=guided?movementDestination(s,u,tx,ty):{x:tx,y:ty,moved:distance(u,{x:tx,y:ty})}, {x,y}=dest,probe={...u,x,y,tilesMoved:dest.moved};
+      const [tx,ty]=key.split(',').map(Number),dest=(guided||policy==='full-progression')?movementDestination(s,u,tx,ty):{x:tx,y:ty,moved:distance(u,{x:tx,y:ty})}, {x,y}=dest,probe={...u,x,y,tilesMoved:dest.moved};
       const board={...s,units:s.units.map(v=>v===u?probe:v)};
       const risk=guided?exposure(board,probe,threats):{damage:0,attackers:0};
       const friends=board.units.filter(v=>v.id!==u.id&&v.team==='ally'&&active(v));
@@ -98,7 +137,7 @@ export function fight(p,rng,policy='legacy'){
       const front=friends.filter(v=>v.tree==='fighter'||v.tree==='bard');
       const covered=front.some(v=>v.x>=probe.x&&distance(probe,v)<=3);
       const cohesion=(policy==='formation'||policy==='adaptive')?Math.max(0,nearestFriend-2)*12+((u.tree==='wizard'||u.tree==='ranger'||u.tree==='cleric')&&!covered?12:0):0;
-      const consider=(score,path=null,target=null,action=null)=>{if(guided&&!escaping){const penalty=policy==='adaptive'?risk.damage*.35+Math.max(0,risk.damage-u.hp)*1.1+Math.max(0,risk.attackers-2)*5:risk.damage*(u.tree==='fighter'?.65:1.15)+Math.max(0,risk.damage-u.hp*.65)*3+Math.max(0,risk.attackers-1)*12;score-=penalty+cohesion;}if(!best||score>best.score)best={x,y,score,path,target,action,moved:dest.moved};};
+      const consider=(score,path=null,target=null,action=null)=>{if(policy==='full-progression'&&!escaping){const bonded=board.units.some(v=>v.id!==u.id&&v.team==='ally'&&active(v)&&distance(probe,v)<=2&&['C','B','A'].includes(u.bonds?.[v.id]));if(bonded)score+=2;}if(guided&&!escaping){const penalty=policy==='adaptive'?risk.damage*.35+Math.max(0,risk.damage-u.hp)*1.1+Math.max(0,risk.attackers-2)*5:risk.damage*(u.tree==='fighter'?.65:1.15)+Math.max(0,risk.damage-u.hp*.65)*3+Math.max(0,risk.attackers-1)*12;score-=penalty+cohesion;}if(!best||score>best.score)best={x,y,score,path,target,action,moved:dest.moved};};
       if((policy==='formation'||policy==='adaptive')&&u.hp/u.maxHP<.65){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0)consider(35+Math.min(u.maxHP-u.hp,itemById(u.inventory[slot]).kind==='percent'?u.maxHP*itemById(u.inventory[slot]).amount/100:itemById(u.inventory[slot]).amount)*1.8,null,slot,'consume');}
       if(o.kind==='activate-any'||o.kind==='liberate'||s.encounterId==='relic'&&!(s.objects??[]).find(v=>v.id==='relic')?.opened){
        const objects=(s.objects??[]).filter(v=>!v.opened&&(['liberate','activate-any'].includes(o.kind)?o.ids.includes(v.id):v.id==='relic'));
@@ -131,7 +170,7 @@ export function fight(p,rng,policy='legacy'){
       }
       if(guided&&!escaping){const nearest=Math.min(99,...targets.map(v=>distance(probe,v)));const defensive=o.kind==='defend';consider(defensive?8-distance(u,probe)*.5: -nearest*5+Math.min(nearest,4)*2); }
       if(escaping){const gap=Math.min(...o.tiles.map(t=>distance(probe,t)));consider(-gap*100-distance(u,probe)*.1+(gap===0?10000:0));}
-      for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*(guided?8:100)-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,board);if(guided){const attacker={...probe,path};const hit=actualHitChance(f.hit)/100;const kill=f.damage>=v.hp?hit:f.damage*f.count>=v.hp&&f.count===2?hit*hit:0;const retaliation=canAttack(v,attacker,v.path)?expected(forecast(v,attacker,v.path,board),u.hp)*(1-(f.damage>=v.hp?hit:0)):0;score+=policy==='adaptive'?expected(f,v.hp)*2.5+kill*75-retaliation*.9-Math.max(0,retaliation+risk.damage-u.hp)*1.2:expected(f,v.hp)*1.8+kill*55-retaliation*1.5-Math.max(0,retaliation+risk.damage-u.hp*.8)*3;score+=kill*risk.damage*.5;if(policy==='formation'){const followup=friends.filter(a=>!a.done&&distance(a,v)<=a.mov+Math.max(...Array.from({length:4},(_,i)=>classWeapon(a,i).range))).length;score+=Math.min(3,followup)*5*(1-kill)+kill*15;if(u.tree==='fighter'&&risk.attackers===1&&risk.damage<u.hp*.35)score+=12;}}else {score+=f.damage*f.count*f.hit/100+10;if(['kill-only','kill-counter','kill-order','kill-upgrade'].includes(policy)){const h=actualHitChance(f.hit)/100;score+=f.damage>=v.hp?30*h:f.count===2&&f.damage*2>=v.hp?30*h*h:0;}if(['counter-only','kill-counter'].includes(policy)&&canAttack(v,{...probe,path},v.path))score-=.5*expected(forecast(v,{...probe,path},v.path,board),u.hp);}if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
+      for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*(guided?8:100)-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,board);if(guided){const attacker={...probe,path};const hit=actualHitChance(f.hit)/100;const kill=f.damage>=v.hp?hit:f.damage*f.count>=v.hp&&f.count===2?hit*hit:0;const retaliation=canAttack(v,attacker,v.path)?expected(forecast(v,attacker,v.path,board),u.hp)*(1-(f.damage>=v.hp?hit:0)):0;score+=policy==='adaptive'?expected(f,v.hp)*2.5+kill*75-retaliation*.9-Math.max(0,retaliation+risk.damage-u.hp)*1.2:expected(f,v.hp)*1.8+kill*55-retaliation*1.5-Math.max(0,retaliation+risk.damage-u.hp*.8)*3;score+=kill*risk.damage*.5;if(policy==='formation'){const followup=friends.filter(a=>!a.done&&distance(a,v)<=a.mov+Math.max(...Array.from({length:4},(_,i)=>classWeapon(a,i).range))).length;score+=Math.min(3,followup)*5*(1-kill)+kill*15;if(u.tree==='fighter'&&risk.attackers===1&&risk.damage<u.hp*.35)score+=12;}}else {score+=f.damage*f.count*f.hit/100+10;if(['kill-only','kill-counter','kill-order','kill-upgrade','full-progression'].includes(policy)){const h=actualHitChance(f.hit)/100;score+=f.damage>=v.hp?30*h:f.count===2&&f.damage*2>=v.hp?30*h*h:0;}if(['counter-only','kill-counter','full-progression'].includes(policy)&&canAttack(v,{...probe,path},v.path))score-=.5*expected(forecast(v,{...probe,path},v.path,board),u.hp);}if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
      }
      if(best){if(s.chapter<=2)diagnostic.push({turn:s.turn,actor:u.id,from:[u.x,u.y],to:[best.x,best.y],action:best.action??(best.target?'attack':'wait'),target:best.target?.id??best.target??null,path:best.path,score:best.score});u.tilesMoved=best.moved??distance(u,best);u.x=best.x;u.y=best.y;
       if(canEscape(s,u))assert(escapeUnit(s,u));
@@ -148,7 +187,7 @@ export function fight(p,rng,policy='legacy'){
     if(!outcome(s))enemyPhase(s,rng);promotions(s,rng);invariant(s);
    }
 
- return {result:outcome(s)??'Timeout',initial,diagnostic,combatLog:s.chapter<=2?s.log:undefined,enemySurvivors:s.units.filter(u=>u.team==='enemy'&&active(u)).length,enemyRemainingHP:s.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0),turns:s.turn,survivors:s.units.filter(u=>u.team==='ally'&&active(u)).length,injuries:p.army.reduce((n,u)=>n+(u.wounds?.length??0),0),levels:p.army.map(u=>[u.id,u.level]),gold:p.gold,roster:p.army.length,enemy:s.units.filter(u=>u.team==='enemy').length};
+ return {result:outcome(s)??'Timeout',resources:{gold:p.gold,tokens:[...p.tokens],convoy:[...p.convoy],army:p.army.map(u=>({id:u.id,level:u.level,aspect:u.aspect,inventory:[...u.inventory],upgrades:[...u.upgrades],bonds:u.bonds,dragonlance:u.dragonlance,mountedDragon:u.mountedDragon}))},initial,diagnostic,combatLog:s.chapter<=2?s.log:undefined,enemySurvivors:s.units.filter(u=>u.team==='enemy'&&active(u)).length,enemyRemainingHP:s.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0),turns:s.turn,survivors:s.units.filter(u=>u.team==='ally'&&active(u)).length,injuries:p.army.reduce((n,u)=>n+(u.wounds?.length??0),0),levels:p.army.map(u=>[u.id,u.level]),gold:p.gold,roster:p.army.length,enemy:s.units.filter(u=>u.team==='enemy').length};
 }
 export function runCampaign(path,seed,policy='legacy',limit=28){let p=createCampaign(classes,path.origin),rows=[];const rng=rngFor(seed);for(let chapter=1;chapter<=limit;chapter++){try{prepare(p,path.choices[chapter-1],rng,policy);const row=fight(p,rng,policy);rows.push({chapter,...row});if(row.result!=='Victory'||chapter===limit)break; p=nextPreparation(p);assert(p,'Missing next chapter');}catch(e){rows.push({chapter,result:'Error',error:e.message});break;}}return {origin:path.origin,seed,policy,rows,completed:rows.length===28&&rows.at(-1).result==='Victory'};}
 
