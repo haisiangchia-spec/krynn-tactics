@@ -1028,3 +1028,27 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  }
  console.log('All 28 campaign setups, legal deployments, enemy counts, saves and synthetic victory transitions passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),eng=await import('./engine.mjs'),cv=await import('./convictions.mjs'),save=await import('./save.mjs');
+ const p=prep.createCampaign(rules.classes);
+ let checked=0;
+ for(const base of p.campaignTemplates)for(const [tier,level] of [[1,10],[2,30]])for(let conviction=-100;conviction<=100;conviction++){
+  const u={...structuredClone(base),tier,level,conviction};
+  const all=rules.classes.filter(c=>c.tree===u.tree&&c.tier===tier+1);
+  const opts=eng.promotionOptions(u,rules.classes);
+  assert(opts.length>=2,base.name+' tier '+tier+' conviction '+conviction);
+  for(const c of all){assert.equal(opts.some(v=>v.id===c.id),cv.convictionAllows(u,c.id));if(!cv.convictionAllows(u,c.id))assert.throws(()=>eng.promote(u,c.id,rules.classes));}
+  assert.equal(eng.promotionOptions({...u,campaignProtagonist:false},rules.classes).length,4);
+  checked++;
+ }
+ const cael=p.army.find(u=>u.id==='w');cael.level=10;cv.changeConviction(cael,-50);
+ assert(!prep.choosePromotion(p,cael,'conjurer',rules.classes));
+ assert(prep.choosePromotion(p,cael,'battlemage',rules.classes));
+ const before=JSON.stringify({...cael,affiliation:null,conviction:null});
+ assert(cv.setAffiliation(cael,'Black Robes'));cv.changeConviction(cael,150);
+ assert.equal(JSON.stringify({...cael,affiliation:null,conviction:null}),before);
+ assert.equal(cael.conviction,100);
+ const loaded=save.decodeSave(save.encodeSave(p));assert.equal(loaded.army.find(u=>u.id==='w').affiliation,'Black Robes');assert.equal(loaded.army.find(u=>u.id==='w').conviction,100);
+ console.log(checked+' conviction/tier cases; promotion eligibility, unrestricted recruits, affiliation independence and save persistence passed');
+}
