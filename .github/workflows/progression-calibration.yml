@@ -12,9 +12,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: CALIBRATION_POLICY=full-progression node campaign-calibrate.mjs 24 8 > progression-calibration.json
+      - run: CALIBRATION_POLICY=full-progression CALIBRATION_ARMIES=3 CALIBRATION_SEED_OFFSET=3000000 node campaign-calibrate.mjs 24 12 > progression-calibration.json
       - run: node -e "const r=require('./progression-calibration.json');console.log(JSON.stringify({policy:r.policy,path:r.path,rows:r.rows.map(x=>({chapter:x.chapter,status:x.status,selectedRate:x.selectedRate,holdout:x.holdout,representative:x.representative}))},null,2))"
+      - run: node -e "const r=require('./progression-calibration.json');if(r.rows.some(x=>x.status==='error'||x.status==='blocked'||x.holdout?.errors?.length))process.exitCode=1"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: progression-calibration
           path: progression-calibration.json
