@@ -14,7 +14,7 @@ const rows=[];
 function trial(base,chapter,percent,seed){
  const p=structuredClone(base),rng=rngFor(seed);
  // Simulation-only experimental rate, including below the public custom slider floor.
- p.state.difficulty={...p.state.difficulty,id:'hero',enemy:percent,xp:100,gold:100};
+ p.state.difficulty={...p.state.difficulty,id:'hero',enemy:100,xp:100,gold:100};p.state.calibrationEnemyRate=percent;
  try{prepare(p,path.choices[chapter-1],rng,policy);const row=fight(p,rng,policy);return {p,row,seed};}
  catch(e){return {p,row:{result:'Error',error:e.message},seed};}
 }
@@ -31,6 +31,8 @@ for(let chapter=1;chapter<=limit;chapter++){
  const rank=(a,b)=>Math.abs(a.summary.winRate-target)-Math.abs(b.summary.winRate-target)||b.rate-a.rate;
  const coarse=[...results.values()].sort(rank)[0];
  for(let rate=Math.max(25,coarse.rate-10);rate<=Math.min(110,coarse.rate+10);rate+=5)get(rate);
+ const fine=[...results.values()].sort(rank)[0];
+ for(let rate=Math.max(25,fine.rate-4);rate<=Math.min(110,fine.rate+4);rate++)get(rate);
  const selected=[...results.values()].filter(x=>!x.summary.errors.length&&x.wins.length).sort(rank)[0];
  if(!selected){rows.push({chapter,status:'blocked',screen:[...results.values()].map(r=>r.summary)});break;}
  const validated=evaluate(checkpoint,chapter,selected.rate,samples*2,validationSeed);
