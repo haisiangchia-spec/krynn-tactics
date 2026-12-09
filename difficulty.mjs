@@ -9,8 +9,12 @@ export function setDifficulty(p,id){
  if(p.started||!Object.hasOwn(difficulties,id))return false;
  const d=difficulties[id];p.state.difficulty={...d,id};return true;
 }
+// Fixed chapter coefficients calibrated against a favourable reachable campaign path.
+// Apply equally to all backgrounds; never scale based on player performance.
+export const campaignEnemyRates=Object.freeze({2:80});
+export function enemyRate(s){return settings(s).enemy/100*(s.calibrationEnemyRate!==undefined?s.calibrationEnemyRate/100:(campaignEnemyRates[s.campaignChapter]??100)/100);}
 export function scaleEnemies(s){
- const rate=settings(s).enemy/100;
+ const rate=enemyRate(s);
  for(const u of s.units.filter(u=>u.team==='enemy')){
  if(u.difficultyScaled)continue;
  for(const k of ['maxHP','str','mag','def','for','dex','mas','spd','lck'])u[k]=Math.max(k==='maxHP'?1:0,Math.round(u[k]*rate));
