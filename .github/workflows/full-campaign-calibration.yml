@@ -1,19 +1,16 @@
-name: Full campaign staged calibration
+name: Joint narrative envelope calibration
 on:
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/full-campaign-calibration.yml'
-      - 'campaign-playtest.mjs'
-      - 'campaign-calibrate.mjs'
-      - 'calibration-worker.mjs'
+      - 'campaign-envelope.mjs'
 env:
   CALIBRATION_POLICY: full-progression
   CALIBRATION_ARMIES: 3
-  CALIBRATION_SEED_OFFSET: 6000000
+  CALIBRATION_SEED_OFFSET: 9000000
   CALIBRATION_CHECKPOINT: army-checkpoint.bin
   CALIBRATION_WORKERS: 4
-  CALIBRATION_REFINE: '1'
 concurrency:
   group: full-campaign-calibration-v2
   cancel-in-progress: true
@@ -28,11 +25,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: CALIBRATION_WORKERS=1 node campaign-calibrate.mjs 6 1 > serial.json
-      - run: CALIBRATION_WORKERS=2 node campaign-calibrate.mjs 6 1 > parallel.json
-      - run: node -e "const a=require('./serial.json'),b=require('./parallel.json');const assert=require('node:assert/strict');assert.equal(a.rows.length,1);assert.ok(a.rows[0].holdout);assert.equal(a.rows[0].holdout.errors.length,0);assert.deepEqual(a.rows,b.rows);assert.equal(a.executed,b.executed);console.log('Serial/parallel equivalence passed',a.executed,'trials')"
-      - run: CALIBRATION_WORKERS=2 CALIBRATION_RESUME=smoke-checkpoint.bin node campaign-calibrate.mjs 6 2 > resumed.json
-      - run: node -e "const r=require('./resumed.json');require('node:assert/strict').equal(r.rows.length,2);if(r.rows.some(x=>x.status==='blocked'||x.status==='error'))process.exitCode=1"
+      - run: CALIBRATION_WORKERS=1 node campaign-envelope.mjs 6 1 > serial.json
+      - run: CALIBRATION_WORKERS=2 node campaign-envelope.mjs 6 1 > parallel.json
+      - run: node -e "const a=require('./serial.json'),b=require('./parallel.json');const assert=require('node:assert/strict');assert.equal(a.rows.length,1);assert.equal(Object.keys(a.rows[0].holdout).length,3);assert.ok(Object.values(a.rows[0].holdout).every(h=>!h.errors.length));assert.deepEqual(a.rows,b.rows);assert.equal(a.executed,b.executed);console.log('Serial/parallel equivalence passed',a.executed,'trials')"
+      - run: CALIBRATION_WORKERS=2 CALIBRATION_RESUME=smoke-checkpoint.bin node campaign-envelope.mjs 6 2 > resumed.json
+      - run: node -e "const r=require('./resumed.json');require('node:assert/strict').equal(r.rows.length,2);if(r.rows.some(x=>x.status==='error'||Object.values(x.rescue??{}).some(h=>h.errors.length)))process.exitCode=1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,8 +47,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node campaign-calibrate.mjs 24 12 > calibration-12.json
-      - run: node -e "const r=require('./calibration-12.json');console.log(JSON.stringify(r.rows.filter(x=>x.status==='error'||x.status==='blocked'),null,2));if(r.rows.length!==12||r.rows.some(x=>x.status==='blocked'||x.status==='error'))process.exitCode=1"
+      - run: node campaign-envelope.mjs 24 12 > calibration-12.json
+      - run: node -e "const r=require('./calibration-12.json');console.log(JSON.stringify(r.rows.filter(x=>x.status==='error'||x.status==='blocked'),null,2));if(r.rows.length!==12||r.rows.some(x=>x.status==='error'||Object.values(x.rescue??{}).some(h=>h.errors.length)))process.exitCode=1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,8 +68,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: calibration-12
-      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-calibrate.mjs 24 20 > calibration-20.json
-      - run: node -e "const r=require('./calibration-20.json');if(r.rows.length!==20||r.rows.some(x=>x.status==='blocked'||x.status==='error'))process.exitCode=1"
+      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-envelope.mjs 24 20 > calibration-20.json
+      - run: node -e "const r=require('./calibration-20.json');if(r.rows.length!==20||r.rows.some(x=>x.status==='error'||Object.values(x.rescue??{}).some(h=>h.errors.length)))process.exitCode=1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -92,8 +89,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: calibration-20
-      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-calibrate.mjs 24 28 > calibration-28.json
-      - run: node -e "const r=require('./calibration-28.json');console.log(JSON.stringify(r.rows.map(x=>({chapter:x.chapter,rate:x.selectedRate,status:x.status,holdout:x.holdout})),null,2));if(r.rows.length!==28||r.rows.some(x=>x.status==='blocked'||x.status==='error'))process.exitCode=1"
+      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-envelope.mjs 24 28 > calibration-28.json
+      - run: node -e "const r=require('./calibration-28.json');console.log(JSON.stringify(r.rows.map(x=>({chapter:x.chapter,rate:x.rate,status:x.status,holdout:x.holdout})),null,2));if(r.rows.length!==28||r.rows.some(x=>x.status==='error'||Object.values(x.rescue??{}).some(h=>h.errors.length)))process.exitCode=1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
