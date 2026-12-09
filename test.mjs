@@ -1068,3 +1068,19 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(dr.eligibleDragons(ns.createNarrativeState(),27).length,0);n.trust.metallic=50;assert.equal(dr.eligibleDragons(n,27).length,3);
  console.log('56 narrative choices, bounded effects, delayed resolution, duplicate prevention, save persistence, bond restrictions and dragon trust gates passed');
 }
+
+{
+ const st=await import('./campaign-strategy.mjs'),ns=await import('./narrative-state.mjs'),shop=await import('./shop.mjs'),prep=await import('./preparation.mjs');
+ const n=ns.createNarrativeState();assert.equal(st.incomeMultiplier(n),1);
+ n.trust.solamnic=n.trust.freePeoples=-100;assert.equal(st.incomeMultiplier(n),.7);
+ n.trust.solamnic=n.trust.freePeoples=100;assert.equal(st.incomeMultiplier(n),1.3);
+ const p=prep.createCampaign(rules.classes);p.gold=100000;
+ assert(shop.availableStock(p).some(i=>i.id==='token-0'));assert(!shop.purchase(p,'token-3'));assert(!shop.purchase(p,'boost-1'));
+ p.state.campaignChapter=19;p.narrative.trust.arcane=50;assert(shop.purchase(p,'token-3'));assert(shop.purchase(p,'boost-1'));
+ n.world.coalitionStrength=0;assert.equal(st.coalitionDeployment({chapter:20,deployLimit:12},n,17),11);
+ n.world.coalitionStrength=100;assert.equal(st.coalitionDeployment({chapter:20,deployLimit:12},n,17),13);
+ n.world.intelligence=100;assert.equal(st.intelligenceAdvance({chapter:25},n),1);assert.equal(st.intelligenceAdvance({chapter:15},n),0);
+ assert(!st.recruitEligible({trust:{freePeoples:-100}},'elven-scout'));assert(st.recruitEligible(n,'elven-scout'));
+ assert.equal(st.strategicEnemyCount({chapter:25,enemy:'dragonarmy',enemyCount:14},{world:{dragonarmyStrength:100}}),20);
+ console.log('Strategic recruitment, formation, income, shop and deployment boundaries passed');
+}
