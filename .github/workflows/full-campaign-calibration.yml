@@ -8,9 +8,10 @@ on:
 env:
   CALIBRATION_POLICY: full-progression
   CALIBRATION_ARMIES: 3
-  CALIBRATION_SEED_OFFSET: 9000000
+  CALIBRATION_SEED_OFFSET: 12000000
   CALIBRATION_CHECKPOINT: army-checkpoint.bin
   CALIBRATION_WORKERS: 4
+  ENVELOPE_ORIGIN: standard
 concurrency:
   group: full-campaign-calibration-v2
   cancel-in-progress: true
