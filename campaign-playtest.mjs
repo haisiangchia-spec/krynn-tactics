@@ -26,7 +26,8 @@ import {chooseNarrative} from './narrative-state.mjs';
 import {refreshDragonAllies} from './campaign-allies.mjs';
 import {purchase} from './shop.mjs';
 import {exchangeItems} from './inventory.mjs';
-import {analyze} from './campaign-reachability.mjs';
+import {choiceDefinitions} from './campaign-choices.mjs';
+import {prologues} from './campaign-strategy.mjs';
 const support={heals:0,items:0,recruits:0,abilities:{},techniques:{}};
 function escapingObjective(s){return s.objective?.kind?.startsWith('escape');}
  function promotions(s,rng){for(let i=0;i<100;i++){const u=pendingPromotions(s)[0];if(!u)return;const options=promotionOptions(u,classes);assert(options.length);assert(promoteInBattle(s,u,options[Math.floor(rng()*options.length)].id,classes,rng));}throw Error('Promotion loop');}
@@ -76,7 +77,7 @@ function exposure(board,u,threats,exclude=null){
  }
  return {damage,attackers};
 }
-function fight(p,rng,policy='guided'){
+function fight(p,rng,policy='legacy'){
  const diagnostic=[];
  const s=launch(p);if(!s)return {result:'SetupError',error:deploymentError(p)};
  invariant(s);
@@ -149,5 +150,16 @@ function fight(p,rng,policy='guided'){
 
  return {result:outcome(s)??'Timeout',initial,diagnostic,combatLog:s.chapter<=2?s.log:undefined,enemySurvivors:s.units.filter(u=>u.team==='enemy'&&active(u)).length,enemyRemainingHP:s.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0),turns:s.turn,survivors:s.units.filter(u=>u.team==='ally'&&active(u)).length,injuries:p.army.reduce((n,u)=>n+(u.wounds?.length??0),0),levels:p.army.map(u=>[u.id,u.level]),gold:p.gold,roster:p.army.length,enemy:s.units.filter(u=>u.team==='enemy').length};
 }
-export function runCampaign(path,seed,policy='guided'){let p=createCampaign(classes,path.origin),rows=[];const rng=rngFor(seed);for(let chapter=1;chapter<=28;chapter++){try{prepare(p,path.choices[chapter-1],rng,policy);const row=fight(p,rng,policy);rows.push({chapter,...row});if(row.result!=='Victory'||chapter===28)break; p=nextPreparation(p);assert(p,'Missing next chapter');}catch(e){rows.push({chapter,result:'Error',error:e.message});break;}}return {origin:path.origin,seed,policy,rows,completed:rows.length===28&&rows.at(-1).result==='Victory'};}
-const report=JSON.parse(readFileSync(new URL('./campaign-reachability-report.json',import.meta.url),'utf8'));const paths=['weak','mixed','strong','rosterMin','rosterMax','dragonsMin','dragonsMax','lifetimeWeak','lifetimeStrong'].filter(k=>report.candidates[k]);const runs=[];for(const name of paths)for(let sample=0;sample<(Number(process.argv[2])||2);sample++)for(const policy of (process.env.PLAYTEST_POLICIES??'legacy,kill-only,counter-only,heal-only,upgrade-only,order-only').split(','))runs.push({name,...runCampaign(report.candidates[name],123450+sample,policy)});console.log(JSON.stringify({method:'Persistent armies; no forced victories, no XP grants, no retries. Matched legacy and single-change ablation policies; not a competent-human win-rate estimate.',summary:runs.map(r=>({name:r.name,seed:r.seed,policy:r.policy,completed:r.completed,last:(({initial,diagnostic,combatLog,...rest})=>rest)(r.rows.at(-1))})),runs},null,2));
+export function runCampaign(path,seed,policy='legacy',limit=28){let p=createCampaign(classes,path.origin),rows=[];const rng=rngFor(seed);for(let chapter=1;chapter<=limit;chapter++){try{prepare(p,path.choices[chapter-1],rng,policy);const row=fight(p,rng,policy);rows.push({chapter,...row});if(row.result!=='Victory'||chapter===limit)break; p=nextPreparation(p);assert(p,'Missing next chapter');}catch(e){rows.push({chapter,result:'Error',error:e.message});break;}}return {origin:path.origin,seed,policy,rows,completed:rows.length===28&&rows.at(-1).result==='Victory'};}
+
+if(process.argv[1]?.endsWith('campaign-playtest.mjs')){
+ const opening=process.env.PLAYTEST_OPENING==='1';
+ const candidates=opening?Object.fromEntries(Object.keys(prologues).map(origin=>[origin,{origin,choices:choiceDefinitions.map(c=>c.options[0].flag)}])):JSON.parse(readFileSync(new URL('./campaign-reachability-report.json',import.meta.url),'utf8')).candidates;
+ const paths=opening?Object.keys(candidates):['weak','mixed','strong','rosterMin','rosterMax','dragonsMin','dragonsMax','lifetimeWeak','lifetimeStrong'].filter(k=>candidates[k]);
+ const policies=(process.env.PLAYTEST_POLICIES??'legacy,kill-only,counter-only,heal-only,upgrade-only,order-only').split(',');
+ const samples=Number(process.argv[2])||2, runs=[];
+ for(const name of paths)for(let sample=0;sample<samples;sample++)for(const policy of policies)runs.push({name,...runCampaign(candidates[name],(opening?740000:123450)+sample,policy,opening?2:28)});
+ const win=(r,ch)=>r.rows.some(x=>x.chapter===ch&&x.result==='Victory');
+ const aggregate=policies.map(policy=>{const a=runs.filter(r=>r.policy===policy),base=runs.filter(r=>r.policy==='legacy');let gained=0,lost=0;for(const r of a){const b=base.find(x=>x.name===r.name&&x.seed===r.seed);if(!b)continue;gained+=Number(win(r,1)&&!win(b,1));lost+=Number(!win(r,1)&&win(b,1));}return {policy,runs:a.length,chapter1Wins:a.filter(r=>win(r,1)).length,chapter2Wins:a.filter(r=>win(r,2)).length,errors:a.filter(r=>['Error','SetupError'].includes(r.rows.at(-1)?.result)).length,pairedWinsGained:gained,pairedWinsLost:lost,byOrigin:Object.fromEntries(paths.map(name=>[name,{runs:a.filter(r=>r.name===name).length,wins:a.filter(r=>r.name===name&&win(r,1)).length}]))};});
+ console.log(JSON.stringify({method:'Matched policy trials; opening mode uses all six backgrounds and independent seeds; no forced victories or changes to game stats.',aggregate,summary:runs.map(r=>({name:r.name,seed:r.seed,policy:r.policy,completed:r.completed,last:(({initial,diagnostic,combatLog,...rest})=>rest)(r.rows.at(-1))})),runs},null,2));
+}
