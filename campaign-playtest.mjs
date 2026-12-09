@@ -15,7 +15,7 @@ import {setDifficulty,setModifier} from './difficulty.mjs';
 import {runEvents} from './events.mjs';
 import {availableObjects,interact} from './rewards.mjs';
 import {recruits,recruit} from './recruitment.mjs';
-import {consumeItem,itemById} from './inventory.mjs';
+import {consumeItem,itemById,eligible} from './inventory.mjs';
 import {nextPreparation} from './preparation.mjs';
 import {distance,promotionOptions,classWeapon,promote} from './engine.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
@@ -165,9 +165,11 @@ export function fight(p,rng,policy='legacy'){
  for(let round=0;round<60&&!outcome(s);round++){
   for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done).sort((a,b)=>['guided','order-only','kill-order'].includes(policy)?({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[a.tree]??3)-({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[b.tree]??3):0)){
    if(outcome(s))break;promotions(s,rng,policy);
+   // Prior actions/events can invalidate an actor in the turn-start snapshot.
+   if(!s.units.includes(u)||!active(u)||u.done||u.team!=='ally')continue;
      if(s.extensions?.tactics){const tactic=chooseTechnique(s,u);if(tactic&&useTechnique(s,u,tactic.id,tactic.t,tactic.dest)){support.techniques[tactic.id]=(support.techniques[tactic.id]??0)+1;invariant(s);continue;}}
      if(u.mountedDragon&&!escapingObjective(s)){const aims=s.units.filter(v=>active(v)&&v.team==='enemy').map(v=>({x:v.x,y:v.y}));const aim=aims.find(t=>{const p=breathPreview(s,u,t);return p&&breathTargets(s,u,p.tiles).filter(v=>v.team==='enemy').length>=(policy==='full-progression'&&p.tiles.length===1?1:2)&&!breathTargets(s,u,p.tiles).some(v=>v.team==='ally');});if(aim&&scheduleBreath(s,u,aim)){invariant(s);continue;}}
-     if(u.hp/u.maxHP<=(policy==='heal-only'?.7:.5)&&policy!=='formation'&&policy!=='adaptive'){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
+     if(eligible(p,u)&&u.hp/u.maxHP<=(policy==='heal-only'?.7:.5)&&policy!=='formation'&&policy!=='adaptive'){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot),JSON.stringify({action:'consume',unit:u.id,chapter:s.campaignChapter,turn:s.turn,phase:s.phase,hp:u.hp,done:u.done,slot,army:p.army.includes(u),board:s.units.includes(u)}));support.items++;invariant(s);continue;}}
      const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;const guided=policy==='guided',threats=guided?threatMap(s,targets):[];
      for(const key of reachable(s,u)){
       const [tx,ty]=key.split(',').map(Number),dest=(guided||policy==='full-progression')?movementDestination(s,u,tx,ty):{x:tx,y:ty,moved:distance(u,{x:tx,y:ty})}, {x,y}=dest,probe={...u,x,y,tilesMoved:dest.moved};
@@ -179,7 +181,7 @@ export function fight(p,rng,policy='legacy'){
       const covered=front.some(v=>v.x>=probe.x&&distance(probe,v)<=3);
       const cohesion=(policy==='formation'||policy==='adaptive')?Math.max(0,nearestFriend-2)*12+((u.tree==='wizard'||u.tree==='ranger'||u.tree==='cleric')&&!covered?12:0):0;
       const consider=(score,path=null,target=null,action=null)=>{if(policy==='full-progression'&&!escaping){const bonded=board.units.some(v=>v.id!==u.id&&v.team==='ally'&&active(v)&&distance(probe,v)<=2&&['C','B','A'].includes(u.bonds?.[v.id]));if(bonded)score+=2;}if(guided&&!escaping){const penalty=policy==='adaptive'?risk.damage*.35+Math.max(0,risk.damage-u.hp)*1.1+Math.max(0,risk.attackers-2)*5:risk.damage*(u.tree==='fighter'?.65:1.15)+Math.max(0,risk.damage-u.hp*.65)*3+Math.max(0,risk.attackers-1)*12;score-=penalty+cohesion;}if(!best||score>best.score)best={x,y,score,path,target,action,moved:dest.moved};};
-      if((policy==='formation'||policy==='adaptive')&&u.hp/u.maxHP<.65){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0)consider(35+Math.min(u.maxHP-u.hp,itemById(u.inventory[slot]).kind==='percent'?u.maxHP*itemById(u.inventory[slot]).amount/100:itemById(u.inventory[slot]).amount)*1.8,null,slot,'consume');}
+      if(eligible(p,u)&&(policy==='formation'||policy==='adaptive')&&u.hp/u.maxHP<.65){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0)consider(35+Math.min(u.maxHP-u.hp,itemById(u.inventory[slot]).kind==='percent'?u.maxHP*itemById(u.inventory[slot]).amount/100:itemById(u.inventory[slot]).amount)*1.8,null,slot,'consume');}
       if(o.kind==='activate-any'||o.kind==='liberate'||s.encounterId==='relic'&&!(s.objects??[]).find(v=>v.id==='relic')?.opened){
        const objects=(s.objects??[]).filter(v=>!v.opened&&(['liberate','activate-any'].includes(o.kind)?o.ids.includes(v.id):v.id==='relic'));
        for(const obj of objects){const gap=Math.max(0,distance(probe,obj)-1);consider(5000-gap*100-distance(u,probe)*.1,null,gap?null:obj,gap?null:'interact');}
