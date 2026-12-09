@@ -19,7 +19,7 @@ import {consumeItem,itemById} from './inventory.mjs';
 import {nextPreparation} from './preparation.mjs';
 import {distance,promotionOptions,classWeapon} from './engine.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
-function rngFor(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+export function rngFor(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 function invariant(s){const occupied=new Set();for(const u of s.units){assert(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.maxHP,u.id+' invalid HP');if(active(u)){assert(Number.isInteger(u.x)&&Number.isInteger(u.y)&&u.x>=0&&u.x<width(s)&&u.y>=0&&u.y<height(s),`${s.mapId??'training'}: ${u.id} outside map at ${u.x},${u.y}`);assert(Number.isFinite(movementCost(s,u.x,u.y)),`${s.mapId??'training'}: ${u.id} on impassable tile ${u.x},${u.y}`);for(const t of footprint(u)){assert(Number.isFinite(movementCost(s,t.x,t.y)));const key=t.x+','+t.y;assert(!occupied.has(key),'Overlap '+key);occupied.add(key);}}}}
 
 import {chooseNarrative} from './narrative-state.mjs';
@@ -41,7 +41,7 @@ function formation(p){
  const slots=units.map(u=>({x:u.x,y:u.y})).sort((a,b)=>b.x-a.x||Math.abs(a.y-center)-Math.abs(b.y-center));
  for(let i=0;i<order.length;i++)deployAt(p,order[i],slots[i].x,slots[i].y);
 }
-function prepare(p,flag,rng,policy='legacy'){
+export function prepare(p,flag,rng,policy='legacy'){
  assert(chooseNarrative(p,flag));refreshDragonAllies(p);
  for(const u of p.army){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[Math.floor(rng()*opts.length)].id,classes));}
  for(const u of p.army.filter(u=>u.deployed)){
@@ -77,7 +77,7 @@ function exposure(board,u,threats,exclude=null){
  }
  return {damage,attackers};
 }
-function fight(p,rng,policy='legacy'){
+export function fight(p,rng,policy='legacy'){
  const diagnostic=[];
  const s=launch(p);if(!s)return {result:'SetupError',error:deploymentError(p)};
  invariant(s);
