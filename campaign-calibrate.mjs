@@ -7,7 +7,7 @@ import {createCampaign,nextPreparation} from './preparation.mjs';
 import {prepare,fight,rngFor} from './campaign-playtest.mjs';
 import {setDifficulty} from './difficulty.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
-const target=.8,policy='kill-counter',samples=Number(process.argv[2])||20,limit=Number(process.argv[3])||28;
+const target=.8,policy=process.env.CALIBRATION_POLICY??'kill-counter',samples=Number(process.argv[2])||20,limit=Number(process.argv[3])||28;
 const reach=analyze(24),path=reach.candidates.lifetimeStrong;
 let checkpoint=createCampaign(classes,path.origin);setDifficulty(checkpoint,'hero');
 const rows=[];
