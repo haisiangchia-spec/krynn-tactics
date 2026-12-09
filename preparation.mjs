@@ -23,7 +23,7 @@ export function createPreparation(classes){
 export function createCampaign(classes){
  const p=createPreparation(classes);
  p.campaignClasses=classes;p.campaignChoices={};p.dragonAllies=[];
- for(const u of p.army)applyBaseTemplate(u);
+ for(const u of p.army){applyBaseTemplate(u);u.campaignProtagonist=true;u.conviction=0;u.affiliation=({f:'Crown',w:'Red Robes',c:'Mishakal'})[u.id]??null;}
  p.campaignTemplates=structuredClone(p.army);
  const names={f:'Aldren',r:'Lethariel',w:'Cael',c:'Serena',b:'Borin',q:'Pip'};
  for(const u of [...p.army,...p.campaignTemplates])u.name=names[u.id]??u.name;
