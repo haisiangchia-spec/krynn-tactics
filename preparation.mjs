@@ -1,3 +1,4 @@
+import {prologues} from './campaign-strategy.mjs';
 import {createNarrativeState} from './narrative-state.mjs';
 import {applyBaseTemplate} from './personal.mjs';
 import {configureChapter,chapterDefinition} from './campaign.mjs';
@@ -21,16 +22,17 @@ export function createPreparation(classes){
  }
  state.progression=true;state.chapter=1;const p=initInventory({state,gold:5000,tokens:[12,8,6,4],started:false,army:state.units.filter(u=>u.team==='ally')});setDifficulty(p,'hero');return p;
 }
-export function createCampaign(classes){
+export function createCampaign(classes,background='standard'){
+ const origin=prologues[background];if(!origin)throw Error('Unknown campaign background');
  const p=createPreparation(classes);
- p.campaignClasses=classes;p.narrative=createNarrativeState();p.campaignChoices={};p.dragonAllies=[];
+ p.campaignClasses=classes;p.narrative=createNarrativeState();p.narrative.facts.prologue=background;Object.assign(p.narrative.trust,origin.trust);Object.assign(p.narrative.world,origin.world);p.campaignChoices={};p.dragonAllies=[];
  for(const u of p.army){applyBaseTemplate(u);u.campaignProtagonist=true;u.conviction=0;u.affiliation=({f:'Crown',w:'Red Robes',c:'Mishakal'})[u.id]??null;}
  p.campaignTemplates=structuredClone(p.army);
  const names={f:'Aldren',r:'Lethariel',w:'Cael',c:'Serena',b:'Borin',q:'Pip'};
  for(const u of [...p.army,...p.campaignTemplates])u.name=names[u.id]??u.name;
- p.army=p.army.filter(u=>!['b','q'].includes(u.id));
+ p.army=p.army.filter(u=>origin.party.includes(u.id));
  p.state.units=p.state.units.filter(u=>u.team!=='ally'||p.army.includes(u));
- p.gold=750;p.tokens=[3,0,0,0];p.convoy=['heal-10','heal-20'];
+ p.gold=origin.gold;p.tokens=[...origin.tokens];p.convoy=['heal-10','heal-20'];
  if(!configureChapter(p,1))throw Error('Unable to configure campaign chapter 1');
  return p;
 }
