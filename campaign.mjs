@@ -1,4 +1,4 @@
-import {recruitEligible,strategicEnemyCount,eliteBudget,eliteWeaponStage} from './campaign-strategy.mjs';
+import {recruitEligible,strategicEnemyCount,eliteBudget,eliteWeaponStage,incomeMultiplier,coalitionDeployment,intelligenceAdvance} from './campaign-strategy.mjs';
 import {applyClass,gainLevel,promote,promotionOptions,growthKeys} from './engine.mjs';
 import {selectPersonal} from './personal.mjs';
 import {enterNarrativeChapter} from './narrative-state.mjs';
@@ -89,9 +89,15 @@ export function configureChapter(p,n){
  if(c.tactics)s.extensions={...s.extensions,tactics:true};
  if(c.dragonlances.length)s.extensions={...s.extensions,dragonlance:true};
  s.extensions={...s.extensions,bonds:true};refreshDragonAllies(p);
- s.campaignFormation={baseline:baseChapter.enemyCount,target:c.enemyCount,actual:enemies.length,elites:elites.size};s.campaignLances=c.dragonlances;s.campaignReward={gold:c.gold,tokens:c.tokens,loot:c.loot};
+ s.campaignFormation={baseline:baseChapter.enemyCount,target:c.enemyCount,actual:enemies.length,elites:elites.size};s.campaignLances=c.dragonlances;s.campaignReward={gold:Math.round(c.gold*incomeMultiplier(p.narrative)),tokens:c.tokens,loot:c.loot};
  const allies=s.units.filter(u=>u.team==='ally');const existing=s.deployment??{};
- s.deployment={...existing,max:Math.min(c.deployLimit,allies.length)};
+ s.deployment={...existing,max:coalitionDeployment(c,p.narrative,allies.length)};
+ // Extend only ordinary, unrestricted deployment zones into a scouted fourth column.
+ const advance=intelligenceAdvance(c,p.narrative);
+ if(advance&&!existing.tiles&&!existing.zones&&!existing.fixed&&!existing.available){
+  s.deployment.tiles=Array.from({length:height(s)},(_,y)=>Array.from({length:3+advance},(_,x)=>({x,y}))).flat().filter(t=>Number.isFinite(movementCost(s,t.x,t.y))&&!s.units.some(u=>u.team!=='ally'&&u.x===t.x&&u.y===t.y));
+ }
+ s.campaignSupport={incomeMultiplier:incomeMultiplier(p.narrative),deploymentLimit:s.deployment.max,scouted:!!(advance&&s.deployment.tiles!==existing.tiles)};
  allies.forEach((u,i)=>u.deployed=i<s.deployment.max);
  for(const id of existing.required??[]){const u=allies.find(v=>v.id===id);if(u&&!u.deployed){const other=allies.findLast(v=>v.deployed&&!existing.required.includes(v.id));if(other)other.deployed=false;u.deployed=true;}}
  return true;
