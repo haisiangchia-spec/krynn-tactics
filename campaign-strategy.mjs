@@ -26,3 +26,14 @@ export function campaignStockAllowed(p,item){
 }
 export function coalitionDeployment(c,n,available){const v=n?.world?.coalitionStrength??50;const delta=c.chapter<8?0:v>=75?1:v<=25?-1:0;return Math.min(available,14,Math.max(Math.min(8,c.deployLimit),c.deployLimit+delta));}
 export function intelligenceAdvance(c,n){return c.chapter>=8&&(n?.world?.intelligence??50)>=75&&[8,11,21,25,26].includes(c.chapter)?1:0;}
+
+export const prologues={
+ standard:{name:'Original fellowship',party:['f','r','w','c'],gold:750,tokens:[3,0,0,0],trust:{},world:{},description:'Four companions; balanced supplies and neutral relations.'},
+ solamnic:{name:'Solamnic expedition',party:['f','r','w','c'],gold:850,tokens:[4,0,0,0],trust:{solamnic:15,arcane:-10},world:{},description:'More steel and weapon materials; reduced arcane trust.'},
+ covenant:{name:'Covenant mission',party:['f','r','w','c','b'],gold:650,tokens:[2,0,0,0],trust:{divine:15,solamnic:-10},world:{},description:'Borin joins early; fewer funds and weaker knightly support.'},
+ arcane:{name:'Arcane investigation',party:['f','r','w','c'],gold:750,tokens:[3,1,0,0],trust:{arcane:15,metallic:-10},world:{},description:'Advanced weapon material and arcane contacts; dragon suspicion.'},
+ independent:{name:'Independent fellowship',party:['f','r','w','c','q'],gold:600,tokens:[2,0,0,0],trust:{freePeoples:15,solamnic:-15},world:{},description:'Pip joins early; less steel and institutional support.'},
+ united:{name:'Shared undertaking',party:['f','r','w','c','b','q'],gold:350,tokens:[1,0,0,0],trust:{solamnic:-15,arcane:-10},world:{coalitionStrength:55},description:'All six companions start together; scarce funds, materials and institutional support.'}
+};
+export function coalitionReinforcementCount(c,n){const v=n?.world?.coalitionStrength??50;return [11,22,26].includes(c.chapter)?v>=90?2:v>=75?1:0:0;}
+export function eliteRole(i,cohesion){const roles=cohesion>=75?[['cleric','guardian','paladin'],['wizard','battlemage','aegis'],['fighter','defender','sentinel'],['ranger','witch-hunter','green-knight']]:[['fighter','dragoon','dragon-knight'],['ranger','archer','sniper'],['wizard','arcanist','wizard'],['rogue','duelist','gladiator']];return roles[i%roles.length];}
