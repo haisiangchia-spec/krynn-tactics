@@ -1,5 +1,5 @@
 {
-  "status": "First-pass mechanical dependency design; not active game balance or final dialogue",
+  "status": "Consolidated consequence data; coefficients provisional pending reachability and campaign balance.",
   "bounds": {
     "heroicMajorEncounterWinRate": [
       0.1,
@@ -45,8 +45,8 @@
         "c"
       ],
       "steel": 850,
-      "benefit": "knights",
-      "cost": "conclave"
+      "benefit": "solamnic",
+      "cost": "arcane"
     },
     {
       "id": "covenant",
@@ -58,8 +58,8 @@
         "b"
       ],
       "steel": 650,
-      "benefit": "covenant",
-      "cost": "knights"
+      "benefit": "divine",
+      "cost": "solamnic"
     },
     {
       "id": "arcane",
@@ -70,8 +70,8 @@
         "c"
       ],
       "steel": 750,
-      "benefit": "research",
-      "cost": "dragons"
+      "benefit": "arcane",
+      "cost": "metallic"
     },
     {
       "id": "independent",
@@ -83,8 +83,8 @@
         "q"
       ],
       "steel": 600,
-      "benefit": "kender",
-      "cost": "knights"
+      "benefit": "freePeoples",
+      "cost": "solamnic"
     }
   ],
   "decisions": [
@@ -93,63 +93,83 @@
       "options": [
         {
           "flag": "justice_mercy",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "mercy",
-              "delta": 1,
+              "kind": "trust",
+              "id": "dragonarmy",
+              "delta": 8,
               "chapter": 1
             },
             {
               "kind": "bond",
               "id": "f-q",
-              "delta": 1,
+              "delta": 15,
               "chapter": 1
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -8,
               "chapter": 3
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 3
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": 12,
+              "chapter": 1
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": -5,
+              "chapter": 1
             }
           ]
         },
         {
           "flag": "justice_strict",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 8,
               "chapter": 1
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 1
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "mercy",
-              "delta": -1,
+              "kind": "trust",
+              "id": "dragonarmy",
+              "delta": -8,
               "chapter": 6
             },
             {
               "kind": "bond",
               "id": "f-q",
-              "delta": -1,
+              "delta": -15,
               "chapter": 6
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": -12,
+              "chapter": 1
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": 5,
+              "chapter": 1
             }
           ]
         }
@@ -160,63 +180,83 @@
       "options": [
         {
           "flag": "knight_dissent",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 2
             },
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": 1,
+              "id": "c-f",
+              "delta": 15,
               "chapter": 2
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -16,
               "chapter": 4
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 4
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": 18,
+              "chapter": 2
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -5,
+              "chapter": 2
             }
           ]
         },
         {
           "flag": "knight_negotiation",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 16,
               "chapter": 2
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 2
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 7
             },
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": -1,
+              "id": "c-f",
+              "delta": -15,
               "chapter": 7
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": -18,
+              "chapter": 2
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 2
             }
           ]
         }
@@ -227,63 +267,83 @@
       "options": [
         {
           "flag": "conclave_trust",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "conclave",
-              "delta": 2,
+              "kind": "bond",
+              "id": "c-w",
+              "delta": 15,
               "chapter": 3
             },
             {
               "kind": "bond",
-              "id": "w-c",
-              "delta": 1,
-              "chapter": 3
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "raistlin",
-              "delta": -2,
+              "id": "f-w",
+              "delta": -15,
               "chapter": 15
             },
             {
-              "kind": "bond",
-              "id": "w-f",
-              "delta": -1,
-              "chapter": 15
+              "kind": "trust",
+              "id": "arcane",
+              "delta": 12,
+              "chapter": 3
+            },
+            {
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -6,
+              "chapter": 4
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": 18,
+              "chapter": 3
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": -5,
+              "chapter": 3
             }
           ]
         },
         {
           "flag": "raistlin_access",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "raistlin",
-              "delta": 2,
+              "kind": "bond",
+              "id": "f-w",
+              "delta": 15,
               "chapter": 3
             },
             {
               "kind": "bond",
-              "id": "w-f",
-              "delta": 1,
-              "chapter": 3
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "conclave",
-              "delta": -2,
+              "id": "c-w",
+              "delta": -15,
               "chapter": 15
             },
             {
-              "kind": "bond",
-              "id": "w-c",
-              "delta": -1,
-              "chapter": 15
+              "kind": "trust",
+              "id": "arcane",
+              "delta": -8,
+              "chapter": 3
+            },
+            {
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -8,
+              "chapter": 4
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": -18,
+              "chapter": 3
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 8,
+              "chapter": 3
             }
           ]
         }
@@ -294,63 +354,83 @@
       "options": [
         {
           "flag": "covenant_trust",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": 2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": 16,
               "chapter": 4
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": 1,
+              "id": "b-c",
+              "delta": 15,
               "chapter": 4
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -8,
               "chapter": 20
             },
             {
               "kind": "bond",
               "id": "c-f",
-              "delta": -1,
+              "delta": -15,
               "chapter": 20
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": 12,
+              "chapter": 4
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 4
             }
           ]
         },
         {
           "flag": "covenant_scrutiny",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 8,
               "chapter": 4
             },
             {
               "kind": "bond",
               "id": "c-f",
-              "delta": 1,
+              "delta": 15,
               "chapter": 4
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": -2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": -16,
               "chapter": 7
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": -1,
+              "id": "b-c",
+              "delta": -15,
               "chapter": 7
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": -12,
+              "chapter": 4
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 5,
+              "chapter": 4
             }
           ]
         }
@@ -361,63 +441,83 @@
       "options": [
         {
           "flag": "research_retained",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": 2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": 16,
               "chapter": 5
             },
             {
               "kind": "bond",
-              "id": "w-q",
-              "delta": 1,
+              "id": "q-w",
+              "delta": 15,
               "chapter": 5
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": -1,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -8,
               "chapter": 21
             },
             {
               "kind": "bond",
-              "id": "w-c",
-              "delta": -1,
+              "id": "c-w",
+              "delta": -15,
               "chapter": 21
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": -18,
+              "chapter": 5
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": 5,
+              "chapter": 5
             }
           ]
         },
         {
           "flag": "research_restricted",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "conclave",
-              "delta": 2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": 16,
               "chapter": 5
             },
             {
               "kind": "bond",
-              "id": "w-c",
-              "delta": 1,
+              "id": "c-w",
+              "delta": 15,
               "chapter": 5
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": -2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": -16,
               "chapter": 14
             },
             {
               "kind": "bond",
-              "id": "w-q",
-              "delta": -1,
+              "id": "q-w",
+              "delta": -15,
               "chapter": 14
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": 18,
+              "chapter": 5
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": -5,
+              "chapter": 5
             }
           ]
         }
@@ -428,63 +528,71 @@
       "options": [
         {
           "flag": "kharadon_truce",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": 2,
+              "delta": 10,
               "chapter": 6
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 6
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": -2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -16,
               "chapter": 18
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 18
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": 5,
+              "chapter": 6
             }
           ]
         },
         {
           "flag": "kharadon_distance",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": 2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": 16,
               "chapter": 6
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 6
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": -2,
+              "delta": -10,
               "chapter": 22
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 22
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": -5,
+              "chapter": 6
             }
           ]
         }
@@ -495,63 +603,83 @@
       "options": [
         {
           "flag": "covenant_endorsed",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": 2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": 16,
               "chapter": 7
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": 1,
+              "id": "b-c",
+              "delta": 15,
               "chapter": 7
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "conclave",
-              "delta": -1,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": -8,
               "chapter": 20
             },
             {
               "kind": "bond",
               "id": "c-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 20
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": -18,
+              "chapter": 7
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 7
             }
           ]
         },
         {
           "flag": "covenant_independent",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": 1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 8,
               "chapter": 7
             },
             {
               "kind": "bond",
               "id": "c-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 7
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": -2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": -16,
               "chapter": 14
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": -1,
+              "id": "b-c",
+              "delta": -15,
               "chapter": 14
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": 18,
+              "chapter": 7
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -3,
+              "chapter": 7
             }
           ]
         }
@@ -562,63 +690,83 @@
       "options": [
         {
           "flag": "elf_civilian_defence",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 8
             },
             {
               "kind": "bond",
-              "id": "r-f",
-              "delta": 1,
+              "id": "f-r",
+              "delta": 15,
               "chapter": 8
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "elves",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 17
             },
             {
               "kind": "bond",
-              "id": "r-b",
-              "delta": -1,
+              "id": "b-r",
+              "delta": -15,
               "chapter": 17
+            },
+            {
+              "kind": "conviction",
+              "id": "r",
+              "delta": 18,
+              "chapter": 8
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -4,
+              "chapter": 8
             }
           ]
         },
         {
           "flag": "elf_institutional_appeal",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "elves",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 8
             },
             {
               "kind": "bond",
-              "id": "r-b",
-              "delta": 1,
+              "id": "b-r",
+              "delta": 15,
               "chapter": 8
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": -2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -16,
               "chapter": 17
             },
             {
               "kind": "bond",
-              "id": "r-f",
-              "delta": -1,
+              "id": "f-r",
+              "delta": -15,
               "chapter": 17
+            },
+            {
+              "kind": "conviction",
+              "id": "r",
+              "delta": -18,
+              "chapter": 8
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 6,
+              "chapter": 8
             }
           ]
         }
@@ -629,63 +777,83 @@
       "options": [
         {
           "flag": "dwarf_truth",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "dwarves",
-              "delta": 2,
-              "chapter": 9
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "b-f",
-              "delta": 1,
+              "delta": 15,
               "chapter": 9
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "hill",
-              "delta": -1,
-              "chapter": 10
             },
             {
               "kind": "bond",
               "id": "b-q",
-              "delta": -1,
+              "delta": -15,
               "chapter": 10
+            },
+            {
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 12,
+              "chapter": 9
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -5,
+              "chapter": 10
+            },
+            {
+              "kind": "conviction",
+              "id": "b",
+              "delta": 12,
+              "chapter": 9
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 9
             }
           ]
         },
         {
           "flag": "dwarf_private",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "hill",
-              "delta": 2,
-              "chapter": 9
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "b-q",
-              "delta": 1,
+              "delta": 15,
               "chapter": 9
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "dwarves",
-              "delta": -1,
-              "chapter": 11
             },
             {
               "kind": "bond",
               "id": "b-f",
-              "delta": -1,
+              "delta": -15,
               "chapter": 11
+            },
+            {
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 8,
+              "chapter": 9
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": -5,
+              "chapter": 10
+            },
+            {
+              "kind": "conviction",
+              "id": "b",
+              "delta": -12,
+              "chapter": 9
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 5,
+              "chapter": 9
             }
           ]
         }
@@ -696,63 +864,83 @@
       "options": [
         {
           "flag": "dwarf_resistance",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "dwarves",
-              "delta": 2,
-              "chapter": 10
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "b-f",
-              "delta": 1,
+              "delta": 15,
               "chapter": 10
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "hill",
-              "delta": -2,
-              "chapter": 11
             },
             {
               "kind": "bond",
               "id": "b-c",
-              "delta": -1,
+              "delta": -15,
               "chapter": 11
+            },
+            {
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 8,
+              "chapter": 10
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -8,
+              "chapter": 11
+            },
+            {
+              "kind": "conviction",
+              "id": "b",
+              "delta": -18,
+              "chapter": 10
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -5,
+              "chapter": 10
             }
           ]
         },
         {
           "flag": "dwarf_mediation",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "hill",
-              "delta": 2,
-              "chapter": 10
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "b-c",
-              "delta": 1,
+              "delta": 15,
               "chapter": 10
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "dwarves",
-              "delta": -1,
-              "chapter": 26
             },
             {
               "kind": "bond",
               "id": "b-f",
-              "delta": -1,
+              "delta": -15,
               "chapter": 26
+            },
+            {
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 12,
+              "chapter": 10
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": -5,
+              "chapter": 11
+            },
+            {
+              "kind": "conviction",
+              "id": "b",
+              "delta": 18,
+              "chapter": 10
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 6,
+              "chapter": 10
             }
           ]
         }
@@ -763,63 +951,83 @@
       "options": [
         {
           "flag": "history_shared",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "dwarves",
-              "delta": 2,
-              "chapter": 11
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "b-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 11
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "hill",
-              "delta": -1,
-              "chapter": 26
             },
             {
               "kind": "bond",
               "id": "b-q",
-              "delta": -1,
+              "delta": -15,
               "chapter": 26
+            },
+            {
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 10,
+              "chapter": 11
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": -5,
+              "chapter": 12
+            },
+            {
+              "kind": "conviction",
+              "id": "b",
+              "delta": 18,
+              "chapter": 11
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 6,
+              "chapter": 11
             }
           ]
         },
         {
           "flag": "history_gradual",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "hill",
-              "delta": 2,
-              "chapter": 11
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "b-q",
-              "delta": 1,
+              "delta": 15,
               "chapter": 11
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "intelligence",
-              "delta": -1,
-              "chapter": 22
             },
             {
               "kind": "bond",
               "id": "b-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 22
+            },
+            {
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 8,
+              "chapter": 11
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -4,
+              "chapter": 12
+            },
+            {
+              "kind": "conviction",
+              "id": "b",
+              "delta": -18,
+              "chapter": 11
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 11
             }
           ]
         }
@@ -830,63 +1038,83 @@
       "options": [
         {
           "flag": "captain_trust",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "minotaurs",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 12
             },
             {
               "kind": "bond",
               "id": "f-q",
-              "delta": 1,
+              "delta": 15,
               "chapter": 12
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -8,
               "chapter": 19
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 19
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": 12,
+              "chapter": 12
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 6,
+              "chapter": 12
             }
           ]
         },
         {
           "flag": "captain_joint",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 8,
               "chapter": 12
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 12
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "minotaurs",
-              "delta": -2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -16,
               "chapter": 13
             },
             {
               "kind": "bond",
               "id": "f-q",
-              "delta": -1,
+              "delta": -15,
               "chapter": 13
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": -12,
+              "chapter": 12
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 12
             }
           ]
         }
@@ -897,63 +1125,83 @@
       "options": [
         {
           "flag": "pip_leads",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "kender",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 13
             },
             {
               "kind": "bond",
-              "id": "q-c",
-              "delta": 1,
+              "id": "c-q",
+              "delta": 15,
               "chapter": 13
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": -1,
+              "delta": -5,
               "chapter": 22
             },
             {
               "kind": "bond",
               "id": "q-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 22
+            },
+            {
+              "kind": "conviction",
+              "id": "q",
+              "delta": 20,
+              "chapter": 13
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 13
             }
           ]
         },
         {
           "flag": "pip_delegates",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": 2,
+              "delta": 10,
               "chapter": 13
             },
             {
               "kind": "bond",
               "id": "q-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 13
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "kender",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 26
             },
             {
               "kind": "bond",
-              "id": "q-c",
-              "delta": -1,
+              "id": "c-q",
+              "delta": -15,
               "chapter": 26
+            },
+            {
+              "kind": "conviction",
+              "id": "q",
+              "delta": -20,
+              "chapter": 13
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 5,
+              "chapter": 13
             }
           ]
         }
@@ -964,63 +1212,83 @@
       "options": [
         {
           "flag": "research_suspended",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 14
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": 1,
+              "id": "b-c",
+              "delta": 15,
               "chapter": 14
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": -2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": -16,
               "chapter": 15
             },
             {
               "kind": "bond",
               "id": "c-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 15
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": 18,
+              "chapter": 14
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": -6,
+              "chapter": 14
             }
           ]
         },
         {
           "flag": "research_conditional",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": 2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": 16,
               "chapter": 14
             },
             {
               "kind": "bond",
               "id": "c-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 14
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": -2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -16,
               "chapter": 21
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": -1,
+              "id": "b-c",
+              "delta": -15,
               "chapter": 21
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": -18,
+              "chapter": 14
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": 5,
+              "chapter": 14
             }
           ]
         }
@@ -1031,63 +1299,83 @@
       "options": [
         {
           "flag": "cael_confession",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "conclave",
-              "delta": 2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": 16,
               "chapter": 15
             },
             {
               "kind": "bond",
-              "id": "w-c",
-              "delta": 1,
+              "id": "c-w",
+              "delta": 15,
               "chapter": 15
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "raistlin",
-              "delta": -2,
+              "kind": "world",
+              "id": "intelligence",
+              "delta": -8,
               "chapter": 21
             },
             {
               "kind": "bond",
-              "id": "w-f",
-              "delta": -1,
+              "id": "f-w",
+              "delta": -15,
               "chapter": 21
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": 18,
+              "chapter": 15
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 5,
+              "chapter": 15
             }
           ]
         },
         {
           "flag": "cael_concealment",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "raistlin",
-              "delta": 2,
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 8,
               "chapter": 15
             },
             {
               "kind": "bond",
-              "id": "w-f",
-              "delta": 1,
+              "id": "f-w",
+              "delta": 15,
               "chapter": 15
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "conclave",
-              "delta": -2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": -16,
               "chapter": 22
             },
             {
               "kind": "bond",
-              "id": "w-c",
-              "delta": -1,
+              "id": "c-w",
+              "delta": -15,
               "chapter": 22
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": -18,
+              "chapter": 15
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": 5,
+              "chapter": 15
             }
           ]
         }
@@ -1098,63 +1386,71 @@
       "options": [
         {
           "flag": "truce_honoured",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": 2,
+              "delta": 10,
               "chapter": 16
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 16
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -8,
               "chapter": 24
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 24
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": 5,
+              "chapter": 16
             }
           ]
         },
         {
           "flag": "truce_declined",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 16,
               "chapter": 16
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 16
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": -2,
+              "delta": -10,
               "chapter": 22
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 22
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": -5,
+              "chapter": 16
             }
           ]
         }
@@ -1165,63 +1461,83 @@
       "options": [
         {
           "flag": "lethariel_rescue",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 17
             },
             {
               "kind": "bond",
-              "id": "r-c",
-              "delta": 1,
+              "id": "c-r",
+              "delta": 15,
               "chapter": 17
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "elves",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 18
             },
             {
               "kind": "bond",
-              "id": "r-b",
-              "delta": -1,
+              "id": "b-r",
+              "delta": -15,
               "chapter": 18
+            },
+            {
+              "kind": "conviction",
+              "id": "r",
+              "delta": 18,
+              "chapter": 17
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 17
             }
           ]
         },
         {
           "flag": "lethariel_justice",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "elves",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 17
             },
             {
               "kind": "bond",
-              "id": "r-b",
-              "delta": 1,
+              "id": "b-r",
+              "delta": 15,
               "chapter": 17
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 19
             },
             {
               "kind": "bond",
-              "id": "r-c",
-              "delta": -1,
+              "id": "c-r",
+              "delta": -15,
               "chapter": 19
+            },
+            {
+              "kind": "conviction",
+              "id": "r",
+              "delta": -18,
+              "chapter": 17
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": -5,
+              "chapter": 17
             }
           ]
         }
@@ -1232,62 +1548,34 @@
       "options": [
         {
           "flag": "lethariel_confessed",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "elves",
-              "delta": 1,
-              "chapter": 18
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 2,
+              "delta": 30,
               "chapter": 18
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": -1,
-              "chapter": 20
             },
             {
               "kind": "bond",
               "id": "c-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 20
             }
           ]
         },
         {
           "flag": "lethariel_private",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": 2,
-              "chapter": 18
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "c-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 18
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "elves",
-              "delta": -1,
-              "chapter": 25
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 25
             }
           ]
@@ -1299,63 +1587,83 @@
       "options": [
         {
           "flag": "coalition_rescue",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": 2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": 16,
               "chapter": 19
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 19
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -16,
               "chapter": 24
             },
             {
               "kind": "bond",
-              "id": "f-b",
-              "delta": -1,
+              "id": "b-f",
+              "delta": -15,
               "chapter": 24
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": 18,
+              "chapter": 19
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 6,
+              "chapter": 19
             }
           ]
         },
         {
           "flag": "knight_split_rescue",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 16,
               "chapter": 19
             },
             {
               "kind": "bond",
-              "id": "f-b",
-              "delta": 1,
+              "id": "b-f",
+              "delta": 15,
               "chapter": 19
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": -1,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -8,
               "chapter": 27
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 27
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": -18,
+              "chapter": 19
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 5,
+              "chapter": 19
             }
           ]
         }
@@ -1366,63 +1674,83 @@
       "options": [
         {
           "flag": "edran_trial",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": 2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": 16,
               "chapter": 20
             },
             {
               "kind": "bond",
               "id": "c-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 20
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 23
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": -1,
+              "id": "b-c",
+              "delta": -15,
               "chapter": 23
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": -12,
+              "chapter": 20
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": -5,
+              "chapter": 20
             }
           ]
         },
         {
           "flag": "edran_exposed",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 20
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": 1,
+              "id": "b-c",
+              "delta": 15,
               "chapter": 20
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": -2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": -16,
               "chapter": 23
             },
             {
               "kind": "bond",
               "id": "c-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 23
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": 12,
+              "chapter": 20
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": -5,
+              "chapter": 20
             }
           ]
         }
@@ -1433,63 +1761,83 @@
       "options": [
         {
           "flag": "cael_rejects",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": 2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": 16,
               "chapter": 21
             },
             {
               "kind": "bond",
-              "id": "w-f",
-              "delta": 1,
+              "id": "f-w",
+              "delta": 15,
               "chapter": 21
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": -2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": -16,
               "chapter": 27
             },
             {
               "kind": "bond",
-              "id": "w-c",
-              "delta": -1,
+              "id": "c-w",
+              "delta": -15,
               "chapter": 27
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": 25,
+              "chapter": 21
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": -6,
+              "chapter": 21
             }
           ]
         },
         {
           "flag": "cael_retains",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": 2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": 16,
               "chapter": 21
             },
             {
               "kind": "bond",
-              "id": "w-c",
-              "delta": 1,
+              "id": "c-w",
+              "delta": 15,
               "chapter": 21
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": -2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -16,
               "chapter": 27
             },
             {
               "kind": "bond",
-              "id": "w-f",
-              "delta": -1,
+              "id": "f-w",
+              "delta": -15,
               "chapter": 27
+            },
+            {
+              "kind": "conviction",
+              "id": "w",
+              "delta": -25,
+              "chapter": 21
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 8,
+              "chapter": 21
             }
           ]
         }
@@ -1500,63 +1848,71 @@
       "options": [
         {
           "flag": "coalition_open",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": 2,
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 10,
               "chapter": 22
             },
             {
               "kind": "bond",
               "id": "f-q",
-              "delta": 1,
+              "delta": 15,
               "chapter": 22
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": -1,
+              "delta": -5,
               "chapter": 25
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 25
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 8,
+              "chapter": 22
             }
           ]
         },
         {
           "flag": "coalition_restricted",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": 2,
+              "delta": 10,
               "chapter": 22
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 22
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": -2,
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -10,
               "chapter": 26
             },
             {
               "kind": "bond",
               "id": "f-q",
-              "delta": -1,
+              "delta": -15,
               "chapter": 26
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 8,
+              "chapter": 22
             }
           ]
         }
@@ -1567,63 +1923,83 @@
       "options": [
         {
           "flag": "healers_amnesty",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": 2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": 16,
               "chapter": 23
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": 1,
+              "id": "b-c",
+              "delta": 15,
               "chapter": 23
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -1,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -8,
               "chapter": 25
             },
             {
               "kind": "bond",
               "id": "c-f",
-              "delta": -1,
+              "delta": -15,
               "chapter": 25
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": 18,
+              "chapter": 23
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": -8,
+              "chapter": 23
             }
           ]
         },
         {
           "flag": "healers_trial",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 16,
               "chapter": 23
             },
             {
               "kind": "bond",
               "id": "c-f",
-              "delta": 1,
+              "delta": 15,
               "chapter": 23
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "covenant",
-              "delta": -2,
+              "kind": "trust",
+              "id": "divine",
+              "delta": -16,
               "chapter": 26
             },
             {
               "kind": "bond",
-              "id": "c-b",
-              "delta": -1,
+              "id": "b-c",
+              "delta": -15,
               "chapter": 26
+            },
+            {
+              "kind": "conviction",
+              "id": "c",
+              "delta": -18,
+              "chapter": 23
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": -8,
+              "chapter": 23
             }
           ]
         }
@@ -1634,63 +2010,83 @@
       "options": [
         {
           "flag": "garran_public",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 24
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": 1,
+              "delta": 15,
               "chapter": 24
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": -2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": -16,
               "chapter": 26
             },
             {
               "kind": "bond",
-              "id": "f-b",
-              "delta": -1,
+              "id": "b-f",
+              "delta": -15,
               "chapter": 26
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": 18,
+              "chapter": 24
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -5,
+              "chapter": 24
             }
           ]
         },
         {
           "flag": "garran_tribunal",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "knights",
-              "delta": 2,
+              "kind": "trust",
+              "id": "solamnic",
+              "delta": 16,
               "chapter": 24
             },
             {
               "kind": "bond",
-              "id": "f-b",
-              "delta": 1,
+              "id": "b-f",
+              "delta": 15,
               "chapter": 24
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "civilians",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 28
             },
             {
               "kind": "bond",
               "id": "f-r",
-              "delta": -1,
+              "delta": -15,
               "chapter": 28
+            },
+            {
+              "kind": "conviction",
+              "id": "f",
+              "delta": -18,
+              "chapter": 24
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 5,
+              "chapter": 24
             }
           ]
         }
@@ -1701,63 +2097,71 @@
       "options": [
         {
           "flag": "settlement_rejected",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": 2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": 16,
               "chapter": 25
             },
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": 1,
+              "id": "c-f",
+              "delta": 15,
               "chapter": 25
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": -1,
+              "delta": -5,
               "chapter": 27
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 27
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyStrength",
+              "delta": -7,
+              "chapter": 25
             }
           ]
         },
         {
           "flag": "settlement_countered",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
+              "kind": "world",
               "id": "intelligence",
-              "delta": 2,
+              "delta": 10,
               "chapter": 25
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 25
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": -1,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -8,
               "chapter": 27
             },
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": -1,
+              "id": "c-f",
+              "delta": -15,
               "chapter": 27
+            },
+            {
+              "kind": "world",
+              "id": "dragonarmyCohesion",
+              "delta": -7,
+              "chapter": 25
             }
           ]
         }
@@ -1768,63 +2172,83 @@
       "options": [
         {
           "flag": "pip_command",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "kender",
-              "delta": 2,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": 16,
               "chapter": 26
             },
             {
               "kind": "bond",
-              "id": "q-f",
-              "delta": 1,
+              "id": "f-q",
+              "delta": 15,
               "chapter": 26
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": -1,
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": -5,
               "chapter": 27
             },
             {
               "kind": "bond",
-              "id": "q-b",
-              "delta": -1,
+              "id": "b-q",
+              "delta": -15,
               "chapter": 27
+            },
+            {
+              "kind": "conviction",
+              "id": "q",
+              "delta": 18,
+              "chapter": 26
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 7,
+              "chapter": 26
             }
           ]
         },
         {
           "flag": "pip_council",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": 2,
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 10,
               "chapter": 26
             },
             {
               "kind": "bond",
-              "id": "q-b",
-              "delta": 1,
+              "id": "b-q",
+              "delta": 15,
               "chapter": 26
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "kender",
-              "delta": -1,
+              "kind": "trust",
+              "id": "freePeoples",
+              "delta": -8,
               "chapter": 28
             },
             {
               "kind": "bond",
-              "id": "q-f",
-              "delta": -1,
+              "id": "f-q",
+              "delta": -15,
               "chapter": 28
+            },
+            {
+              "kind": "conviction",
+              "id": "q",
+              "delta": -18,
+              "chapter": 26
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 7,
+              "chapter": 26
             }
           ]
         }
@@ -1835,63 +2259,71 @@
       "options": [
         {
           "flag": "dragon_oath",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": 2,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": 16,
               "chapter": 27
             },
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": 1,
+              "id": "c-f",
+              "delta": 15,
               "chapter": 27
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": -1,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": -8,
               "chapter": 28
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 28
+            },
+            {
+              "kind": "world",
+              "id": "coalitionStrength",
+              "delta": 6,
+              "chapter": 27
             }
           ]
         },
         {
           "flag": "dragon_defensive",
-          "benefits": [
+          "effects": [
             {
-              "kind": "faction",
-              "id": "research",
-              "delta": 2,
+              "kind": "trust",
+              "id": "arcane",
+              "delta": 16,
               "chapter": 27
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": 1,
+              "delta": 15,
               "chapter": 27
-            }
-          ],
-          "costs": [
+            },
             {
-              "kind": "faction",
-              "id": "dragons",
-              "delta": -1,
+              "kind": "trust",
+              "id": "metallic",
+              "delta": -8,
               "chapter": 28
             },
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": -1,
+              "id": "c-f",
+              "delta": -15,
               "chapter": 28
+            },
+            {
+              "kind": "world",
+              "id": "intelligence",
+              "delta": 6,
+              "chapter": 27
             }
           ]
         }
@@ -1902,62 +2334,34 @@
       "options": [
         {
           "flag": "final_free_alliance",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": 2,
-              "chapter": 28
-            },
+          "effects": [
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": 1,
-              "chapter": 28
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "intelligence",
-              "delta": -1,
+              "id": "c-f",
+              "delta": 15,
               "chapter": 28
             },
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": -1,
+              "delta": -15,
               "chapter": 28
             }
           ]
         },
         {
           "flag": "final_costly_alliance",
-          "benefits": [
-            {
-              "kind": "faction",
-              "id": "intelligence",
-              "delta": 2,
-              "chapter": 28
-            },
+          "effects": [
             {
               "kind": "bond",
               "id": "f-w",
-              "delta": 1,
-              "chapter": 28
-            }
-          ],
-          "costs": [
-            {
-              "kind": "faction",
-              "id": "cohesion",
-              "delta": -1,
+              "delta": 15,
               "chapter": 28
             },
             {
               "kind": "bond",
-              "id": "f-c",
-              "delta": -1,
+              "id": "c-f",
+              "delta": -15,
               "chapter": 28
             }
           ]
@@ -1966,21 +2370,12 @@
     }
   ],
   "factions": {
-    "knights": "Martial recruits, steel and fortified support",
-    "covenant": "Healers and restorative consumables",
-    "conclave": "Mage access, anti-magic items",
-    "raistlin": "Rare research rewards; conflict with dragon trust",
-    "research": "Arcane equipment and tactical control",
-    "dragons": "Metallic dragon trust",
-    "civilians": "Volunteers, local supplies and safe passage",
-    "elves": "Elven scout and Silvanesti mage",
-    "dwarves": "Mountain sentinel, runestones and siege support",
-    "hill": "Hill dwarf warden and local routes",
-    "minotaurs": "Captain and sea passage",
-    "kender": "Guide and evacuation support",
-    "intelligence": "Enemy formation and reinforcement reductions",
-    "cohesion": "Combined allied support and coordination",
-    "mercy": "Surrender and defection opportunities"
+    "solamnic": "Solamnic institutions",
+    "divine": "Clerical communities",
+    "arcane": "Orders of High Sorcery",
+    "freePeoples": "Independent peoples",
+    "metallic": "Metallic dragons",
+    "dragonarmy": "Negotiating credibility with Dragonarmy"
   },
   "notes": [
     "All choices have positive and negative effects; costs may mature later.",
@@ -1989,6 +2384,14 @@
     "No moral alignment meter. Faction approval is distinct from actual ethics.",
     "Do not make confession itself a faction requirement; chapter 18 entries are provisional and should be reframed around observable conduct.",
     "No automatic compensation or hidden dynamic difficulty.",
-    "All four core characters remain available in this first pass; alternate initial compositions and six-person option not yet designed."
-  ]
+    "All four core characters remain available in this first pass; alternate initial compositions and six-person option not yet designed.",
+    "Chapter decisions are taken before the battle, without revealing future revelations. Chapter 18 and 28 personal decisions affect relationships only. Local recruitment facts remain chapter-specific; affiliations are separate narrative metadata."
+  ],
+  "version": 2,
+  "world": {
+    "dragonarmyStrength": 50,
+    "dragonarmyCohesion": 50,
+    "coalitionStrength": 50,
+    "intelligence": 50
+  }
 }
