@@ -38,3 +38,10 @@ jobs:
         with:
           name: campaign-reachability-report
           path: campaign-reachability-report.json
+
+      - run: node campaign-playtest.mjs 2 > campaign-playtest-report.json
+      - run: node -e "console.log(JSON.stringify(require('./campaign-playtest-report.json').summary,null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campaign-playtest-report
+          path: campaign-playtest-report.json
