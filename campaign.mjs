@@ -1,4 +1,4 @@
-import {recruitEligible,strategicEnemyCount,eliteBudget,eliteWeaponStage,incomeMultiplier,coalitionDeployment,intelligenceAdvance} from './campaign-strategy.mjs';
+import {recruitEligible,strategicEnemyCount,eliteBudget,eliteWeaponStage,incomeMultiplier,coalitionDeployment,intelligenceAdvance,prologues,coalitionReinforcementCount,eliteRole} from './campaign-strategy.mjs';
 import {applyClass,gainLevel,promote,promotionOptions,growthKeys} from './engine.mjs';
 import {selectPersonal} from './personal.mjs';
 import {enterNarrativeChapter} from './narrative-state.mjs';
@@ -28,7 +28,7 @@ export function campaignRecruits(p,c){
 }
 export function configureChapter(p,n){
  const baseChapter=chapterDefinition(n);if(!baseChapter||p.started)return false;
- const s=p.state;enterNarrativeChapter(p,n);const c={...baseChapter,enemyCount:strategicEnemyCount(baseChapter,p.narrative)};campaignRecruits(p,c);enterNarrativeChapter(p,n);s.strategicSnapshot=structuredClone(p.narrative.world);
+ const s=p.state;enterNarrativeChapter(p,n);const c={...baseChapter,enemyCount:strategicEnemyCount(baseChapter,p.narrative),deployLimit:n===1?(prologues[p.narrative.facts.prologue]?.party.length??4):baseChapter.deployLimit};campaignRecruits(p,c);enterNarrativeChapter(p,n);s.strategicSnapshot=structuredClone(p.narrative.world);
  // Reuse tested scenario scripts; retain their special units and expand ordinary formations.
  if(!(c.encounter?selectEncounter(p,c.encounter):selectMap(p,c.map)))return false;
  s.chapter=n;s.campaignChapter=n;s.chapterTitle=c.title;
@@ -76,11 +76,11 @@ export function configureChapter(p,n){
    if(!u.structure)for(const k of growthKeys.slice(1))u[k]=Math.round(u[k]+delta*.55);
    return;
   }
-  const role=ordinary[i%ordinary.length],base=classes.find(v=>v.tree===role[0]&&v.tier===1);
+  const role=elites.has(u.id)?eliteRole(i,p.narrative.world.dragonarmyCohesion):ordinary[i%ordinary.length],base=classes.find(v=>v.tree===role[0]&&v.tier===1);
   if(!base){for(const k of growthKeys.slice(1))u[k]=Math.round(u[k]+delta*.55);u.maxHP+=Math.round(delta*1.5);u.hp=u.maxHP;u.level=c.level;return;}
   Object.assign(u,{tree:base.tree,tier:1,classId:base.id,className:base.name,classProfile:base.stats,skills:[],upgrades:[0,0,0,0]});
   Object.assign(u,applyClass(u));developUnit(u,c.level,classes,role.slice(1));
-  const stage=eliteWeaponStage(Math.floor((n-1)/4),elites.has(u.id));u.upgrades=[stage,stage,stage,stage];if(elites.has(u.id))u.campaignElite=true;
+  const stage=eliteWeaponStage(Math.floor((n-1)/4),elites.has(u.id));u.upgrades=[stage,stage,stage,stage];if(elites.has(u.id)){u.campaignElite=true;u.name='Elite '+u.name;if(p.narrative.world.dragonarmyCohesion>=75&&u.aiMode==='reactive')u.aiGroup='elite-cohort';}
  }
  enemies.forEach(scaleUnit);
  for(const wave of s.waves??[])wave.units.forEach(scaleUnit);
@@ -90,6 +90,9 @@ export function configureChapter(p,n){
  if(c.dragonlances.length)s.extensions={...s.extensions,dragonlance:true};
  s.extensions={...s.extensions,bonds:true};refreshDragonAllies(p);
  s.campaignFormation={baseline:baseChapter.enemyCount,target:c.enemyCount,actual:enemies.length,elites:elites.size};s.campaignLances=c.dragonlances;s.campaignReward={gold:Math.round(c.gold*incomeMultiplier(p.narrative)),tokens:c.tokens,loot:c.loot};
+ const supportCount=coalitionReinforcementCount(c,p.narrative);
+ const supportTiles=Array.from({length:height(s)},(_,y)=>[0,1,2].map(x=>({x,y}))).flat().filter(t=>Number.isFinite(movementCost(s,t.x,t.y)));
+ for(let i=0;i<supportCount;i++){const base=p.campaignTemplates.find(u=>u.id===(i?'c':'f'));const u=structuredClone(base);Object.assign(u,{id:'coalition-'+n+'-'+i,name:i?'Coalition Healer':'Coalition Guard',campaignProtagonist:false,personalSkill:null,personalGrowth:null,affiliation:null,conviction:0,permanentArrival:false,inventory:[null,null,null,null],bonds:{},bondedIds:[]});developUnit(u,Math.max(1,c.level-2),classes,i?['guardian','paladin']:['defender','sentinel']);Object.assign(u,supportTiles[i]);s.reinforcements??=[];s.reinforcements.push({turn:3,unit:u,fallbackTiles:supportTiles});}
  const allies=s.units.filter(u=>u.team==='ally');const existing=s.deployment??{};
  s.deployment={...existing,max:coalitionDeployment(c,p.narrative,allies.length)};
  // Extend only ordinary, unrestricted deployment zones into a scouted fourth column.
@@ -97,7 +100,7 @@ export function configureChapter(p,n){
  if(advance&&!existing.tiles&&!existing.zones&&!existing.fixed&&!existing.available){
   s.deployment.tiles=Array.from({length:height(s)},(_,y)=>Array.from({length:3+advance},(_,x)=>({x,y}))).flat().filter(t=>Number.isFinite(movementCost(s,t.x,t.y))&&!s.units.some(u=>u.team!=='ally'&&u.x===t.x&&u.y===t.y));
  }
- s.campaignSupport={incomeMultiplier:incomeMultiplier(p.narrative),deploymentLimit:s.deployment.max,scouted:!!(advance&&s.deployment.tiles!==existing.tiles)};
+ s.campaignSupport={incomeMultiplier:incomeMultiplier(p.narrative),deploymentLimit:s.deployment.max,reinforcements:supportCount,scouted:!!(advance&&s.deployment.tiles!==existing.tiles)};
  allies.forEach((u,i)=>u.deployed=i<s.deployment.max);
  for(const id of existing.required??[]){const u=allies.find(v=>v.id===id);if(u&&!u.deployed){const other=allies.findLast(v=>v.deployed&&!existing.required.includes(v.id));if(other)other.deployed=false;u.deployed=true;}}
  return true;
