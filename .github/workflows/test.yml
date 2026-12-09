@@ -31,3 +31,10 @@ jobs:
         with:
           name: rider-balance-report
           path: rider-balance-report.json
+
+      - run: node campaign-reachability.mjs > campaign-reachability-report.json
+      - run: node -e "const r=require('./campaign-reachability-report.json');console.log(JSON.stringify({examined:r.examined,final:Object.fromEntries(Object.entries(r.summary.final).map(([k,v])=>[k,[v.min,v.max]])),candidates:Object.fromEntries(Object.entries(r.summary.candidates).map(([k,v])=>[k,{origin:v.origin,final:v.final}]))},null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campaign-reachability-report
+          path: campaign-reachability-report.json
