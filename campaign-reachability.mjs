@@ -37,6 +37,8 @@ export function analyze(width=24){
    ranges[name]={min:score(last(low)),max:score(last(high)),minPath:trace(low),maxPath:trace(high)};
    for(const p of [...ranked.slice(0,width),...ranked.slice(-width)])keep.set(key(p),p);
   }
+  const cumulative=p=>sum(p.history.map(metrics.advantage))/p.history.length;
+  const lifetime=next.slice().sort((a,b)=>cumulative(a)-cumulative(b));for(const p of [...lifetime.slice(0,width),...lifetime.slice(-width)])keep.set(key(p),p);
   // Preserve each background and a deterministic sample of middle paths.
   for(const id of Object.keys(prologues)){const group=next.filter(p=>p.origin===id);for(const p of group.slice(0,width))keep.set(key(p),p);}
   for(let i=0;i<next.length;i+=Math.max(1,Math.floor(next.length/width)))keep.set(key(next[i]),next[i]);
@@ -44,6 +46,8 @@ export function analyze(width=24){
  }
  const ranked=beam.slice().sort((a,b)=>metrics.advantage(last(a))-metrics.advantage(last(b)));
  const candidates={weak:ranked[0],mixed:ranked[Math.floor(ranked.length/2)],strong:ranked.at(-1)};
+ const cumulative=p=>sum(p.history.map(metrics.advantage))/p.history.length;
+ const lifetime=beam.slice().sort((a,b)=>cumulative(a)-cumulative(b));candidates.lifetimeWeak=lifetime[0];candidates.lifetimeStrong=lifetime.at(-1);
  for(const name of ['roster','dragons','enemy','totalIncome','promotionOptions','bonds']){const a=beam.slice().sort((p,q)=>metrics[name](last(p))-metrics[name](last(q)));candidates[name+'Min']=a[0];candidates[name+'Max']=a.at(-1);}
  return {method:'Multi-objective deterministic beam search; observed reachable bounds, not proven global extrema. Counts are target formations, not actual board counts; income excludes spending and loot. Advantage is a heuristic, not win probability.',width,examined,summary:{final:perChapter.at(-1).ranges,candidates:Object.fromEntries(Object.entries(candidates).map(([k,p])=>[k,{...trace(p),final:last(p)}]))},perChapter,candidates:Object.fromEntries(Object.entries(candidates).map(([k,p])=>[k,{...trace(p),history:p.history}]))};
 }
