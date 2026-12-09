@@ -5,7 +5,7 @@ import {footprint} from './engine.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createPreparation,createCampaign,roster,train,choosePromotion,launch,deploymentError,buyUpgrade} from './preparation.mjs';
-import {forecast,resolve,canAttack,reachable,enemyPhase,outcome,terrain,abilityPreview,useAbility} from './battle.mjs';
+import {forecast,resolve,canAttack,reachable,enemyPhase,outcome,terrain,abilityPreview,useAbility,enemyTiles,movementDestination,actualHitChance} from './battle.mjs';
 import {width,height,movementCost} from './terrain.mjs';
 import {maps,selectMap,exitTiles} from './maps.mjs';
 import {encounters,selectEncounter} from './encounters.mjs';
@@ -31,30 +31,49 @@ const support={heals:0,items:0,recruits:0,abilities:{},techniques:{}};
 function escapingObjective(s){return s.objective?.kind?.startsWith('escape');}
  function promotions(s,rng){for(let i=0;i<100;i++){const u=pendingPromotions(s)[0];if(!u)return;const options=promotionOptions(u,classes);assert(options.length);assert(promoteInBattle(s,u,options[Math.floor(rng()*options.length)].id,classes,rng));}throw Error('Promotion loop');}
 
-function prepare(p,flag,rng){
+function prepare(p,flag,rng,policy='guided'){
  assert(chooseNarrative(p,flag));refreshDragonAllies(p);
  for(const u of p.army){const opts=promotionOptions(u,classes);if(opts.length)assert(choosePromotion(p,u,opts[Math.floor(rng()*opts.length)].id,classes));}
  for(const u of p.army.filter(u=>u.deployed)){
   if(!u.inventory[1]){let i=p.convoy.findIndex(id=>itemById(id)?.kind==='heal');if(i<0&&purchase(p,'heal-20'))i=p.convoy.length-1;if(i>=0)exchangeItems(p,null,i,u,1);}
-  const path=u.upgrades.indexOf(Math.min(...u.upgrades));if(u.upgrades[path]<Math.floor((p.state.campaignChapter+2)/4))buyUpgrade(p,u,path);
+  const path=policy==='guided'?(u.tree==='fighter'?3:2):u.upgrades.indexOf(Math.min(...u.upgrades));if(u.upgrades[path]<(policy==='guided'?Math.max(1,Math.floor((p.state.campaignChapter+3)/4)):Math.floor((p.state.campaignChapter+2)/4)))buyUpgrade(p,u,path);
  }
  if(p.state.campaignLances?.length){const u=p.army.find(u=>u.deployed&&Array.from({length:4},(_,i)=>classWeapon(u,i)).some(w=>w.family==='spear'));if(u)equipDragonlance(p,u,'lesserFoot');}
  // Mount only when placement is legal. Roll back the attempt if deployment validation fails.
  if(p.state.availableDragons?.length){for(const u of p.army.filter(u=>u.deployed)){const before=structuredClone(u);if(mountDragon(p,u,p.state.availableDragons[0])){if(!deploymentError(p))break;for(const k of Object.keys(u))delete u[k];Object.assign(u,before);}}}
 }
-function fight(p,rng){
+// Walkthrough-derived policy: ranged softening, safe finishers, protected healers,
+ // enemy range checks, counterattack avoidance and holding defensive lines.
+ // https://tacticsgames.org/dark-deity/chapter-1/
+ // https://tacticsgames.org/dark-deity/chapter-2/
+ // https://gamefaqs.gamespot.com/pc/311552-dark-deity/faqs/81179
+function expected(f,hp=Infinity){return Math.min(hp,f.damage*f.count*actualHitChance(f.hit)/100*(1+f.crit/100*(f.critMultiplier-1)));}
+function threatMap(s,targets){
+ return targets.filter(e=>!e.structure&&!e.passiveSegment).map(e=>({e,tiles:[...enemyTiles(s,e)].map(k=>{const [x,y]=k.split(',').map(Number);return {...e,x,y};})}));
+}
+function exposure(board,u,threats,exclude=null){
+ let damage=0,attackers=0;
+ for(const {e,tiles} of threats){if(e.id===exclude)continue;const w=classWeapon(e,e.path);
+ const pos=tiles.find(t=>{const d=distance(t,u);return d>=w.minRange&&d<=w.range;});
+ if(pos){damage+=expected(forecast(pos,u,e.path,board),u.hp);attackers++;}
+ }
+ return {damage,attackers};
+}
+function fight(p,rng,policy='guided'){
  const s=launch(p);if(!s)return {result:'SetupError',error:deploymentError(p)};
  invariant(s);
  for(let round=0;round<60&&!outcome(s);round++){
-  for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done)){
+  for(const u of s.units.filter(v=>v.team==='ally'&&active(v)&&!v.done).sort((a,b)=>policy==='guided'?({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[a.tree]??3)-({ranger:0,wizard:1,rogue:2,bard:3,fighter:4,cleric:5}[b.tree]??3):0)){
    if(outcome(s))break;promotions(s,rng);
      if(s.extensions?.tactics){const tactic=chooseTechnique(s,u);if(tactic&&useTechnique(s,u,tactic.id,tactic.t,tactic.dest)){support.techniques[tactic.id]=(support.techniques[tactic.id]??0)+1;invariant(s);continue;}}
      if(u.mountedDragon&&!escapingObjective(s)){const aims=s.units.filter(v=>active(v)&&v.team==='enemy').map(v=>({x:v.x,y:v.y}));const aim=aims.find(t=>{const p=breathPreview(s,u,t);return p&&breathTargets(s,u,p.tiles).filter(v=>v.team==='enemy').length>=2&&!breathTargets(s,u,p.tiles).some(v=>v.team==='ally');});if(aim&&scheduleBreath(s,u,aim)){invariant(s);continue;}}
      if(u.hp/u.maxHP<=.5){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0){assert(consumeItem(p,u,slot));support.items++;invariant(s);continue;}}
-     const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;
+     const o=s.objective??{kind:'rout'},escaping=o.kind.startsWith('escape'),targets=s.units.filter(v=>v.team==='enemy'&&active(v));let best=null;const guided=policy==='guided',threats=guided?threatMap(s,targets):[];
      for(const key of reachable(s,u)){
-      const [x,y]=key.split(',').map(Number),probe={...u,x,y,tilesMoved:distance(u,{x,y})};
-      const consider=(score,path=null,target=null,action=null)=>{if(!best||score>best.score)best={x,y,score,path,target,action};};
+      const [tx,ty]=key.split(',').map(Number),dest=guided?movementDestination(s,u,tx,ty):{x:tx,y:ty,moved:distance(u,{x:tx,y:ty})}, {x,y}=dest,probe={...u,x,y,tilesMoved:dest.moved};
+      const board={...s,units:s.units.map(v=>v===u?probe:v)};
+      const risk=guided?exposure(board,probe,threats):{damage:0,attackers:0};
+      const consider=(score,path=null,target=null,action=null)=>{if(guided&&!escaping){const penalty=risk.damage*(u.tree==='fighter'?.65:1.15)+Math.max(0,risk.damage-u.hp*.65)*3+Math.max(0,risk.attackers-1)*12;score-=penalty;}if(!best||score>best.score)best={x,y,score,path,target,action,moved:dest.moved};};
       if(o.kind==='activate-any'||o.kind==='liberate'||s.encounterId==='relic'&&!(s.objects??[]).find(v=>v.id==='relic')?.opened){
        const objects=(s.objects??[]).filter(v=>!v.opened&&(['liberate','activate-any'].includes(o.kind)?o.ids.includes(v.id):v.id==='relic'));
        for(const obj of objects){const gap=Math.max(0,distance(probe,obj)-1);consider(5000-gap*100-distance(u,probe)*.1,null,gap?null:obj,gap?null:'interact');}
@@ -62,7 +81,7 @@ function fight(p,rng){
       if(o.kind==='reach-npc'){const npc=s.units.find(v=>v.id===o.id);if(npc)consider(5000-Math.max(0,distance(probe,npc)-1)*100-distance(u,probe)*.1);}
       if(!escaping){
        // Preview the actual hypothetical board, not a detached actor (abilityPreview checks membership).
-       const board={...s,units:s.units.map(v=>v===u?probe:v)};
+       // Board already includes the prospective position.
        const gapToEnemy=t=>Math.min(Infinity,...targets.map(v=>distance(t,v)));
        for(const v of board.units.filter(v=>active(v)&&v.id!==u.id)){
         const d=distance(probe,v);
@@ -70,7 +89,7 @@ function fight(p,rng){
         const ability=abilityPreview(board,probe,v);if(!ability)continue;
         let score=-Infinity;
         switch(ability.key){
-         case 'cleric':if(v.hp/v.maxHP<.75&&ability.heal>0)score=300+ability.heal;break;
+         case 'cleric':if(v.hp/v.maxHP<.75&&ability.heal>0)score=guided?Math.min(v.maxHP-v.hp,ability.heal)*2+(v.hp/v.maxHP<.4?45:0):300+ability.heal;break;
          case 'fighter':case 'wizard':{
           if(v.team!=='ally'||v.done)break;
           const gain=gapToEnemy(v)-gapToEnemy({x:ability.x,y:ability.y});
@@ -84,10 +103,11 @@ function fight(p,rng){
         if(Number.isFinite(score))consider(score-distance(u,probe)*.1,null,v,'ability');
        }
       }
+      if(guided&&!escaping){const nearest=Math.min(99,...targets.map(v=>distance(probe,v)));const defensive=o.kind==='defend';consider(defensive?8-distance(u,probe)*.5: -nearest*5+Math.min(nearest,4)*2); }
       if(escaping){const gap=Math.min(...o.tiles.map(t=>distance(probe,t)));consider(-gap*100-distance(u,probe)*.1+(gap===0?10000:0));}
-      for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*100-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,s);score+=f.damage*f.count*f.hit/100+10;if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
+      for(let path=0;path<4;path++){const w=classWeapon(probe,path);for(const v of targets){const dist=distance(probe,v),gap=Math.max(0,w.minRange-dist,dist-w.range);let score=-gap*(guided?8:100)-distance(u,probe)*.1;if(!gap){const f=forecast(probe,v,path,board);if(guided){const attacker={...probe,path};const hit=actualHitChance(f.hit)/100;const kill=f.damage>=v.hp?hit:f.damage*f.count>=v.hp&&f.count===2?hit*hit:0;const retaliation=canAttack(v,attacker,v.path)?expected(forecast(v,attacker,v.path,board),u.hp)*(1-(f.damage>=v.hp?hit:0)):0;score+=expected(f,v.hp)*1.8+kill*55-retaliation*1.5-Math.max(0,retaliation+risk.damage-u.hp*.8)*3;score+=kill*risk.damage*.5;}else score+=f.damage*f.count*f.hit/100+10;if(o.ids?.includes(v.id))score+=50;}if(escaping)score-=1000;consider(score,gap?null:path,gap?null:v);}}
      }
-     if(best){u.tilesMoved=distance(u,best);u.x=best.x;u.y=best.y;
+     if(best){u.tilesMoved=best.moved??distance(u,best);u.x=best.x;u.y=best.y;
       if(canEscape(s,u))assert(escapeUnit(s,u));
       else if(best.action==='interact'){assert(interact(s,u,best.target.id));}
       else if(best.action==='recruit'){assert(recruits(s,u).includes(best.target));assert(recruit(p,u,best.target.id));support.recruits++;}
@@ -103,5 +123,5 @@ function fight(p,rng){
 
  return {result:outcome(s)??'Timeout',turns:s.turn,survivors:s.units.filter(u=>u.team==='ally'&&active(u)).length,injuries:p.army.reduce((n,u)=>n+(u.wounds?.length??0),0),levels:p.army.map(u=>[u.id,u.level]),gold:p.gold,roster:p.army.length,enemy:s.units.filter(u=>u.team==='enemy').length};
 }
-export function runCampaign(path,seed){let p=createCampaign(classes,path.origin),rows=[];const rng=rngFor(seed);for(let chapter=1;chapter<=28;chapter++){try{prepare(p,path.choices[chapter-1],rng);const row=fight(p,rng);rows.push({chapter,...row});if(row.result!=='Victory'||chapter===28)break; p=nextPreparation(p);assert(p,'Missing next chapter');}catch(e){rows.push({chapter,result:'Error',error:e.message});break;}}return {origin:path.origin,seed,rows,completed:rows.length===28&&rows.at(-1).result==='Victory'};}
-const report=JSON.parse(readFileSync(new URL('./campaign-reachability-report.json',import.meta.url),'utf8'));const paths=['weak','mixed','strong','rosterMin','rosterMax','dragonsMin','dragonsMax'];const runs=[];for(const name of paths)for(let sample=0;sample<(Number(process.argv[2])||2);sample++)runs.push({name,...runCampaign(report.candidates[name],123450+sample)});console.log(JSON.stringify({method:'Persistent armies; no forced victories, no XP grants, no retries. Objective-aware greedy bot; not a competent-human win-rate estimate.',summary:runs.map(r=>({name:r.name,seed:r.seed,completed:r.completed,last:r.rows.at(-1)})),runs},null,2));
+export function runCampaign(path,seed,policy='guided'){let p=createCampaign(classes,path.origin),rows=[];const rng=rngFor(seed);for(let chapter=1;chapter<=28;chapter++){try{prepare(p,path.choices[chapter-1],rng,policy);const row=fight(p,rng,policy);rows.push({chapter,...row});if(row.result!=='Victory'||chapter===28)break; p=nextPreparation(p);assert(p,'Missing next chapter');}catch(e){rows.push({chapter,result:'Error',error:e.message});break;}}return {origin:path.origin,seed,policy,rows,completed:rows.length===28&&rows.at(-1).result==='Victory'};}
+const report=JSON.parse(readFileSync(new URL('./campaign-reachability-report.json',import.meta.url),'utf8'));const paths=['weak','mixed','strong','rosterMin','rosterMax','dragonsMin','dragonsMax','lifetimeWeak','lifetimeStrong'].filter(k=>report.candidates[k]);const runs=[];for(const name of paths)for(let sample=0;sample<(Number(process.argv[2])||2);sample++)for(const policy of ['legacy','guided'])runs.push({name,...runCampaign(report.candidates[name],123450+sample,policy)});console.log(JSON.stringify({method:'Persistent armies; no forced victories, no XP grants, no retries. Matched legacy and walkthrough-guided policies; not a competent-human win-rate estimate.',summary:runs.map(r=>({name:r.name,seed:r.seed,policy:r.policy,completed:r.completed,last:r.rows.at(-1)})),runs},null,2));
