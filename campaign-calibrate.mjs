@@ -1,7 +1,8 @@
 // Calibrate one coherent favourable narrative path, preserving real earned progression.
 // Scale ordinary and scripted enemy stats via the existing difficulty machinery,
 // leaving XP, gold, recruitment, objectives and narrative modifiers unchanged.
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,renameSync} from 'node:fs';
+import {serialize,deserialize} from 'node:v8';
 import {analyze} from './campaign-reachability.mjs';
 import {createCampaign,nextPreparation} from './preparation.mjs';
 import {prepare,fight,rngFor} from './campaign-playtest.mjs';
@@ -13,7 +14,10 @@ let checkpoint=createCampaign(classes,path.origin);setDifficulty(checkpoint,'her
 const rows=[];
 const seedOffset=Number(process.env.CALIBRATION_SEED_OFFSET)||0;
 const checkpointCount=Math.max(1,Number(process.env.CALIBRATION_ARMIES)||3);
-let checkpoints=[checkpoint];
+let checkpoints=[checkpoint],startChapter=1;
+const checkpointFile=process.env.CALIBRATION_CHECKPOINT;
+if(process.env.CALIBRATION_RESUME){const saved=deserialize(readFileSync(process.env.CALIBRATION_RESUME));if(saved.policy!==policy||saved.seedOffset!==seedOffset||saved.samples!==samples||saved.checkpointCount!==checkpointCount||JSON.stringify(saved.path)!==JSON.stringify(path))throw Error('Incompatible calibration checkpoint');rows.push(...saved.rows);checkpoints=saved.checkpoints;startChapter=saved.nextChapter;}
+function saveCheckpoint(nextChapter){if(!checkpointFile)return;writeFileSync(checkpointFile+'.tmp',serialize({policy,seedOffset,samples,checkpointCount,path,rows,checkpoints,nextChapter}));renameSync(checkpointFile+'.tmp',checkpointFile);}
 function trial(base,chapter,percent,seed){
  const p=structuredClone(base),rng=rngFor(seed);
  // Simulation-only experimental rate, including below the public custom slider floor.
@@ -26,7 +30,7 @@ function evaluate(bases,chapter,rate,count,seedBase){
  const wins=trials.filter(t=>t.row.result==='Victory');
  return {rate,trials,wins,summary:{rate,n:count,armyCount:bases.length,byArmy:bases.map((_,i)=>({army:i,trials:trials.filter(t=>t.armyIndex===i).length,wins:wins.filter(t=>t.armyIndex===i).length})),wins:wins.length,winRate:wins.length/count,defeats:trials.filter(t=>t.row.result==='Defeat').length,timeouts:trials.filter(t=>t.row.result==='Timeout').length,errors:trials.filter(t=>['Error','SetupError'].includes(t.row.result)).map(t=>t.row.error??t.row.result)}};
 }
-for(let chapter=1;chapter<=limit;chapter++){
+for(let chapter=startChapter;chapter<=limit;chapter++){
  const results=new Map(),screenSeed=910000+chapter*1000+seedOffset,validationSeed=1910000+chapter*1000+seedOffset;
  const get=rate=>{if(!results.has(rate))results.set(rate,evaluate(checkpoints,chapter,rate,samples,screenSeed));return results.get(rate);};
  // Coarse scan, then fine scan around best observed rate. No monotonicity assumption.
@@ -49,7 +53,8 @@ for(let chapter=1;chapter<=limit;chapter++){
  const progression=chosen.row.resources??null;
  rows.push({chapter,status,selectedRate:selected.rate,screen:selected.summary,holdout:validated.summary,representativeSeed:chosen.seed,representative:{progression,levels:chosen.row.levels,injuries:chosen.row.injuries,survivors:chosen.row.survivors,gold:chosen.row.gold},grid:[...results.values()].map(r=>r.summary).sort((a,b)=>a.rate-b.rate)});
  console.error(JSON.stringify({chapter,status,rate:selected.rate,wins:validated.summary.wins,n:validated.summary.n,armies:checkpoints.length,errors:validated.summary.errors.length}));
- if(chapter===28||chapter===limit)break;
- checkpoints=nextArmies.map(t=>nextPreparation(t.p)).filter(Boolean);if(!checkpoints.length)break;
+ if(chapter===28){saveCheckpoint(29);break;}
+ checkpoints=nextArmies.map(t=>nextPreparation(t.p)).filter(Boolean);if(!checkpoints.length)break;saveCheckpoint(chapter+1);
+ if(chapter===limit)break;
 }
 console.log(JSON.stringify({target,policy,path:{origin:path.origin,choices:path.choices},method:'Sequential stratified winning army checkpoints; coarse/fine matched seed search, independent holdout. Conditional chapter win rates, not whole campaign success. No shipped coefficient changes.',checkpointCount,rows,proposedRates:Object.fromEntries(rows.filter(r=>r.selectedRate!==undefined).map(r=>[r.chapter,r.selectedRate]))},null,2));
