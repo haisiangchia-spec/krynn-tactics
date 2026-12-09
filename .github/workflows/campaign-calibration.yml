@@ -1,0 +1,21 @@
+name: Strong-envelope difficulty calibration
+on:
+  push:
+    paths:
+      - 'campaign-calibrate.mjs'
+      - '.github/workflows/campaign-calibration.yml'
+  workflow_dispatch:
+jobs:
+  opening:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node campaign-calibrate.mjs 24 3 > calibration-report.json
+      - run: node -e "const r=require('./calibration-report.json');console.log(JSON.stringify({target:r.target,policy:r.policy,path:r.path,proposedRates:r.proposedRates,rows:r.rows.map(x=>({chapter:x.chapter,status:x.status,selectedRate:x.selectedRate,screen:x.screen,holdout:x.holdout,grid:x.grid}))},null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strong-envelope-calibration
+          path: calibration-report.json
