@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: PLAYTEST_OPENING=1 node campaign-playtest.mjs 24 > opening-report.json
+      - run: PLAYTEST_OPENING=1 PLAYTEST_SEED_BASE=850000 PLAYTEST_POLICIES=legacy,kill-only,counter-only,kill-counter,kill-order,kill-upgrade node campaign-playtest.mjs 32 > opening-report.json
       - run: node -e "console.log(JSON.stringify(require('./opening-report.json').aggregate,null,2))"
       - uses: actions/upload-artifact@v4
         with:
