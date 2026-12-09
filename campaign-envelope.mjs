@@ -12,8 +12,9 @@ const policy='full-progression',samples=Number(process.argv[2])||24,limit=Number
 const seedOffset=Number(process.env.CALIBRATION_SEED_OFFSET)||9000000;
 const checkpointCount=3,checkpointFile=process.env.CALIBRATION_CHECKPOINT;
 const keys=['strong','mixed','weak'];
-const reach=analyze(24).candidates;
-const paths={strong:reach.lifetimeStrong,mixed:reach.mixed,weak:reach.lifetimeWeak};
+const origin=process.env.ENVELOPE_ORIGIN||null;
+const reach=analyze(24,origin).candidates;
+const paths={strong:reach.lifetimeStrong,mixed:reach.lifetimeMixed??reach.mixed,weak:reach.lifetimeWeak};
 const anchors=[88,86,83,83,104,88,86,96,129,86,90,109,109,114,100,126,78,70,81,131,135,94,125,150,106,150,105,147];
 let armies=Object.fromEntries(keys.map(k=>{const p=createCampaign(classes,paths[k].origin);setDifficulty(p,'hero');return [k,[p]];})),rows=[],start=1;
 if(process.env.CALIBRATION_RESUME){const s=deserialize(readFileSync(process.env.CALIBRATION_RESUME));if(s.version!==1||s.samples!==samples||s.seedOffset!==seedOffset||JSON.stringify(s.paths)!==JSON.stringify(paths))throw Error('Incompatible envelope checkpoint');({armies,rows,start}=s);}
@@ -54,7 +55,7 @@ for(let chapter=start;chapter<=limit;chapter++){
   const viable=active.every(k=>by[k].wins.length>0);
   const out={rate,by,loss,error,viable};cache.set(id,out);return out;
  };
- const rank=(a,b)=>a.error-b.error||a.loss-b.loss||a.rate-b.rate;
+ const rank=(a,b)=>a.error-b.error||a.loss-b.loss||b.rate-a.rate;
  let chosen;
  if(special)chosen=await get(100,samples);
  else{
