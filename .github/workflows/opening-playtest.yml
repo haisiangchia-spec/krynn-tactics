@@ -1,0 +1,21 @@
+name: Opening policy benchmark
+on:
+  push:
+    paths:
+      - 'campaign-playtest.mjs'
+      - '.github/workflows/opening-playtest.yml'
+  workflow_dispatch:
+jobs:
+  opening:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: PLAYTEST_OPENING=1 node campaign-playtest.mjs 24 > opening-report.json
+      - run: node -e "console.log(JSON.stringify(require('./opening-report.json').aggregate,null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opening-policy-report
+          path: opening-report.json
