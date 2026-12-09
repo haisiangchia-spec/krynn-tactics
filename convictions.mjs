@@ -4,8 +4,8 @@ export const convictionRequirements={
  f:{knight:[-100,25],defender:[-25,100],barbarian:[25,100],sentinel:[-100,25],berserker:[25,100]},
  w:{battlemage:[-100,25],conjurer:[-25,100],aegis:[25,100],pyromancer:[-100,-25]},
  c:{inquisitor:[-100,25],priest:[-25,100],crusader:[-100,25],prophet:[25,100]},
- r:{witch-hunter:[-100,25],strider:[-25,100],green-knight:[-100,25],blade-dancer:[25,100]},
- b:{blaze:[-100,25],reverie:[-25,100],firelord:[-100,25],astral-seeker:[25,100]},
+ r:{'witch-hunter':[-100,25],strider:[-25,100],'green-knight':[-100,25],'blade-dancer':[25,100]},
+ b:{blaze:[-100,25],reverie:[-25,100],firelord:[-100,25],'astral-seeker':[25,100]},
  q:{raider:[-100,25],duelist:[-25,100],slayer:[-100,25],gladiator:[25,100]}
 };
 // At least two legal choices at every conviction, with overlapping requirements.
