@@ -1052,3 +1052,19 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const loaded=save.decodeSave(save.encodeSave(p));assert.equal(loaded.army.find(u=>u.id==='w').affiliation,'Black Robes');assert.equal(loaded.army.find(u=>u.id==='w').conviction,100);
  console.log(checked+' conviction/tier cases; promotion eligibility, unrestricted recruits, affiliation independence and save persistence passed');
 }
+
+{
+ const ns=await import('./narrative-state.mjs'),defs=await import('./campaign-choices.mjs'),prep=await import('./preparation.mjs'),save=await import('./save.mjs'),dr=await import('./campaign-allies.mjs'),bo=await import('./bonds.mjs');
+ const data=JSON.parse((await import('node:fs')).readFileSync(new URL('./campaign-dependencies.json',import.meta.url),'utf8'));
+ assert.equal(defs.choiceDefinitions.length,28);assert.equal(Object.keys(data.factions).length,6);assert.equal(Object.keys(data.world).length,4);
+ for(const d of defs.choiceDefinitions)for(const o of d.options){
+  const n=ns.createNarrativeState();assert(o.effects.some(e=>e.delta>0));assert(o.effects.some(e=>e.delta<0));
+  assert(ns.recordChoice(n,d.chapter,o.flag));assert(!ns.recordChoice(n,d.chapter,o.flag));ns.resolveDue(n,28);const before=JSON.stringify(n);ns.resolveDue(n,28);assert.equal(JSON.stringify(n),before);assert.equal(n.applied.length,o.effects.length);
+ }
+ const p=prep.createCampaign(rules.classes);assert(ns.chooseNarrative(p,'justice_mercy'));assert(!ns.chooseNarrative(p,'justice_strict'));assert.equal(p.army.find(u=>u.id==='f').conviction,12);assert(p.narrative.pending.length>0);
+ const checkpoint=save.decodeSave(save.encodeSave(p));assert.deepEqual(checkpoint.narrative,p.narrative);
+ const s=prep.launch(p);assert(s);for(const u of s.units.filter(u=>u.team==='enemy'))u.hp=0;const q=prep.nextPreparation(p);assert(q);assert.equal(q.narrative.choices[1],'justice_mercy');assert.equal(q.narrative.convictions.f,12);
+ const n=q.narrative;ns.resolveDue(n,3);assert(n.trust.solamnic<0);assert(!bo.setPreparationBond(q,q.army[0],q.army[1],'A'));
+ assert.equal(dr.eligibleDragons(ns.createNarrativeState(),27).length,0);n.trust.metallic=50;assert.equal(dr.eligibleDragons(n,27).length,3);
+ console.log('56 narrative choices, bounded effects, delayed resolution, duplicate prevention, save persistence, bond restrictions and dragon trust gates passed');
+}
