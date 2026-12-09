@@ -1,5 +1,6 @@
 import {applyClass,gainLevel,promote,promotionOptions,growthKeys} from './engine.mjs';
 import {selectPersonal} from './personal.mjs';
+import {enterNarrativeChapter} from './narrative-state.mjs';
 import {refreshDragonAllies} from './campaign-allies.mjs';
 import {campaignTerrain} from './campaign-maps.mjs';
 import {chapters} from './campaign-data.mjs';
@@ -26,7 +27,7 @@ export function campaignRecruits(p,c){
 }
 export function configureChapter(p,n){
  const c=chapterDefinition(n);if(!c||p.started)return false;
- const s=p.state;campaignRecruits(p,c);
+ const s=p.state;campaignRecruits(p,c);enterNarrativeChapter(p,n);
  // Reuse tested scenario scripts; retain their special units and expand ordinary formations.
  if(!(c.encounter?selectEncounter(p,c.encounter):selectMap(p,c.map)))return false;
  s.chapter=n;s.campaignChapter=n;s.chapterTitle=c.title;
@@ -81,7 +82,7 @@ export function configureChapter(p,n){
  if(species[c.enemy]){s.extensions={...s.extensions,draconians:true,...(c.enemy==='sivak'?{flight:true}:{})};for(const u of enemies.filter(u=>!u.structure&&!u.sharedHealth&&!u.supportHeal&&!u.dragon).slice(0,c.draconianBudget)){u.draconian=c.enemy;u.name=species[c.enemy];u.maxHP=Math.max(1,Math.round(u.maxHP*.9));u.hp=u.maxHP;if(c.enemy==='sivak')u.flying=true;}}
  if(c.tactics)s.extensions={...s.extensions,tactics:true};
  if(c.dragonlances.length)s.extensions={...s.extensions,dragonlance:true};
- refreshDragonAllies(p);
+ s.extensions={...s.extensions,bonds:true};refreshDragonAllies(p);
  s.campaignLances=c.dragonlances;s.campaignReward={gold:c.gold,tokens:c.tokens,loot:c.loot};
  const allies=s.units.filter(u=>u.team==='ally');const existing=s.deployment??{};
  s.deployment={...existing,max:Math.min(c.deployLimit,allies.length)};
