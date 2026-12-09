@@ -1,3 +1,4 @@
+import {convictionAllows} from './convictions.mjs';
 import {syncPersonalHP} from './personal.mjs';
 // Reference-backed primitives; damage and weapon tables remain pending audit.
 export const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -13,7 +14,7 @@ export function distance(a,b){const na=footprintSize(a),nb=footprintSize(b);retu
 export const inRange=(a,b,min,max)=>distance(a,b)>=min&&distance(a,b)<=max;
 export function promotionOptions(unit,classes){
  const tier=unit.tier===1&&unit.level>=10?2:unit.tier===2&&unit.level>=30?3:0;
- return classes.filter(c=>c.tree===unit.tree&&c.tier===tier);
+ return classes.filter(c=>c.tree===unit.tree&&c.tier===tier&&convictionAllows(unit,c.id));
 }
 export function promote(unit,id,classes){
  const c=promotionOptions(unit,classes).find(c=>c.id===id);
