@@ -1,0 +1,20 @@
+name: Full progression calibration
+on:
+  push:
+    paths:
+      - '.github/workflows/progression-calibration.yml'
+  workflow_dispatch:
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: CALIBRATION_POLICY=full-progression node campaign-calibrate.mjs 24 8 > progression-calibration.json
+      - run: node -e "const r=require('./progression-calibration.json');console.log(JSON.stringify({policy:r.policy,path:r.path,rows:r.rows.map(x=>({chapter:x.chapter,status:x.status,selectedRate:x.selectedRate,holdout:x.holdout,representative:x.representative}))},null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: progression-calibration
+          path: progression-calibration.json
