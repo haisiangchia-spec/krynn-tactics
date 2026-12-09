@@ -1,0 +1,1994 @@
+{
+  "status": "First-pass mechanical dependency design; not active game balance or final dialogue",
+  "bounds": {
+    "heroicMajorEncounterWinRate": [
+      0.1,
+      0.9
+    ],
+    "startingParty": [
+      4,
+      6
+    ],
+    "finalRoster": [
+      8,
+      17
+    ],
+    "deployment": [
+      8,
+      14
+    ],
+    "dragonsRecruited": [
+      0,
+      3
+    ],
+    "dragonsDeployed": [
+      0,
+      1
+    ],
+    "enemyCountMultiplier": [
+      0.75,
+      1.4
+    ],
+    "incomeMultiplier": [
+      0.7,
+      1.3
+    ],
+    "notes": "Bounds are targets, not stackable independent modifiers. Reachability and actual combat simulation pending."
+  },
+  "prologues": [
+    {
+      "id": "solamnic",
+      "party": [
+        "f",
+        "r",
+        "w",
+        "c"
+      ],
+      "steel": 850,
+      "benefit": "knights",
+      "cost": "conclave"
+    },
+    {
+      "id": "covenant",
+      "party": [
+        "f",
+        "r",
+        "w",
+        "c",
+        "b"
+      ],
+      "steel": 650,
+      "benefit": "covenant",
+      "cost": "knights"
+    },
+    {
+      "id": "arcane",
+      "party": [
+        "f",
+        "r",
+        "w",
+        "c"
+      ],
+      "steel": 750,
+      "benefit": "research",
+      "cost": "dragons"
+    },
+    {
+      "id": "independent",
+      "party": [
+        "f",
+        "r",
+        "w",
+        "c",
+        "q"
+      ],
+      "steel": 600,
+      "benefit": "kender",
+      "cost": "knights"
+    }
+  ],
+  "decisions": [
+    {
+      "chapter": 1,
+      "options": [
+        {
+          "flag": "justice_mercy",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "mercy",
+              "delta": 1,
+              "chapter": 1
+            },
+            {
+              "kind": "bond",
+              "id": "f-q",
+              "delta": 1,
+              "chapter": 1
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -1,
+              "chapter": 3
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": -1,
+              "chapter": 3
+            }
+          ]
+        },
+        {
+          "flag": "justice_strict",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 1,
+              "chapter": 1
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 1,
+              "chapter": 1
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "mercy",
+              "delta": -1,
+              "chapter": 6
+            },
+            {
+              "kind": "bond",
+              "id": "f-q",
+              "delta": -1,
+              "chapter": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "options": [
+        {
+          "flag": "knight_dissent",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": 2,
+              "chapter": 2
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": 1,
+              "chapter": 2
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -2,
+              "chapter": 4
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": -1,
+              "chapter": 4
+            }
+          ]
+        },
+        {
+          "flag": "knight_negotiation",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 2,
+              "chapter": 2
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 1,
+              "chapter": 2
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": -1,
+              "chapter": 7
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": -1,
+              "chapter": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "options": [
+        {
+          "flag": "conclave_trust",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "conclave",
+              "delta": 2,
+              "chapter": 3
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": 1,
+              "chapter": 3
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "raistlin",
+              "delta": -2,
+              "chapter": 15
+            },
+            {
+              "kind": "bond",
+              "id": "w-f",
+              "delta": -1,
+              "chapter": 15
+            }
+          ]
+        },
+        {
+          "flag": "raistlin_access",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "raistlin",
+              "delta": 2,
+              "chapter": 3
+            },
+            {
+              "kind": "bond",
+              "id": "w-f",
+              "delta": 1,
+              "chapter": 3
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "conclave",
+              "delta": -2,
+              "chapter": 15
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": -1,
+              "chapter": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "options": [
+        {
+          "flag": "covenant_trust",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": 2,
+              "chapter": 4
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": 1,
+              "chapter": 4
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -1,
+              "chapter": 20
+            },
+            {
+              "kind": "bond",
+              "id": "c-f",
+              "delta": -1,
+              "chapter": 20
+            }
+          ]
+        },
+        {
+          "flag": "covenant_scrutiny",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 1,
+              "chapter": 4
+            },
+            {
+              "kind": "bond",
+              "id": "c-f",
+              "delta": 1,
+              "chapter": 4
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": -2,
+              "chapter": 7
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": -1,
+              "chapter": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "options": [
+        {
+          "flag": "research_retained",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": 2,
+              "chapter": 5
+            },
+            {
+              "kind": "bond",
+              "id": "w-q",
+              "delta": 1,
+              "chapter": 5
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": -1,
+              "chapter": 21
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": -1,
+              "chapter": 21
+            }
+          ]
+        },
+        {
+          "flag": "research_restricted",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "conclave",
+              "delta": 2,
+              "chapter": 5
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": 1,
+              "chapter": 5
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": -2,
+              "chapter": 14
+            },
+            {
+              "kind": "bond",
+              "id": "w-q",
+              "delta": -1,
+              "chapter": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "options": [
+        {
+          "flag": "kharadon_truce",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": 2,
+              "chapter": 6
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": 1,
+              "chapter": 6
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": -2,
+              "chapter": 18
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": -1,
+              "chapter": 18
+            }
+          ]
+        },
+        {
+          "flag": "kharadon_distance",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": 2,
+              "chapter": 6
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 1,
+              "chapter": 6
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": -2,
+              "chapter": 22
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": -1,
+              "chapter": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "options": [
+        {
+          "flag": "covenant_endorsed",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": 2,
+              "chapter": 7
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": 1,
+              "chapter": 7
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "conclave",
+              "delta": -1,
+              "chapter": 20
+            },
+            {
+              "kind": "bond",
+              "id": "c-w",
+              "delta": -1,
+              "chapter": 20
+            }
+          ]
+        },
+        {
+          "flag": "covenant_independent",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": 1,
+              "chapter": 7
+            },
+            {
+              "kind": "bond",
+              "id": "c-w",
+              "delta": 1,
+              "chapter": 7
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": -2,
+              "chapter": 14
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": -1,
+              "chapter": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "options": [
+        {
+          "flag": "elf_civilian_defence",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": 2,
+              "chapter": 8
+            },
+            {
+              "kind": "bond",
+              "id": "r-f",
+              "delta": 1,
+              "chapter": 8
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "elves",
+              "delta": -1,
+              "chapter": 17
+            },
+            {
+              "kind": "bond",
+              "id": "r-b",
+              "delta": -1,
+              "chapter": 17
+            }
+          ]
+        },
+        {
+          "flag": "elf_institutional_appeal",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "elves",
+              "delta": 2,
+              "chapter": 8
+            },
+            {
+              "kind": "bond",
+              "id": "r-b",
+              "delta": 1,
+              "chapter": 8
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": -2,
+              "chapter": 17
+            },
+            {
+              "kind": "bond",
+              "id": "r-f",
+              "delta": -1,
+              "chapter": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 9,
+      "options": [
+        {
+          "flag": "dwarf_truth",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dwarves",
+              "delta": 2,
+              "chapter": 9
+            },
+            {
+              "kind": "bond",
+              "id": "b-f",
+              "delta": 1,
+              "chapter": 9
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "hill",
+              "delta": -1,
+              "chapter": 10
+            },
+            {
+              "kind": "bond",
+              "id": "b-q",
+              "delta": -1,
+              "chapter": 10
+            }
+          ]
+        },
+        {
+          "flag": "dwarf_private",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "hill",
+              "delta": 2,
+              "chapter": 9
+            },
+            {
+              "kind": "bond",
+              "id": "b-q",
+              "delta": 1,
+              "chapter": 9
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dwarves",
+              "delta": -1,
+              "chapter": 11
+            },
+            {
+              "kind": "bond",
+              "id": "b-f",
+              "delta": -1,
+              "chapter": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 10,
+      "options": [
+        {
+          "flag": "dwarf_resistance",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dwarves",
+              "delta": 2,
+              "chapter": 10
+            },
+            {
+              "kind": "bond",
+              "id": "b-f",
+              "delta": 1,
+              "chapter": 10
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "hill",
+              "delta": -2,
+              "chapter": 11
+            },
+            {
+              "kind": "bond",
+              "id": "b-c",
+              "delta": -1,
+              "chapter": 11
+            }
+          ]
+        },
+        {
+          "flag": "dwarf_mediation",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "hill",
+              "delta": 2,
+              "chapter": 10
+            },
+            {
+              "kind": "bond",
+              "id": "b-c",
+              "delta": 1,
+              "chapter": 10
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dwarves",
+              "delta": -1,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "b-f",
+              "delta": -1,
+              "chapter": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 11,
+      "options": [
+        {
+          "flag": "history_shared",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dwarves",
+              "delta": 2,
+              "chapter": 11
+            },
+            {
+              "kind": "bond",
+              "id": "b-w",
+              "delta": 1,
+              "chapter": 11
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "hill",
+              "delta": -1,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "b-q",
+              "delta": -1,
+              "chapter": 26
+            }
+          ]
+        },
+        {
+          "flag": "history_gradual",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "hill",
+              "delta": 2,
+              "chapter": 11
+            },
+            {
+              "kind": "bond",
+              "id": "b-q",
+              "delta": 1,
+              "chapter": 11
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": -1,
+              "chapter": 22
+            },
+            {
+              "kind": "bond",
+              "id": "b-w",
+              "delta": -1,
+              "chapter": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 12,
+      "options": [
+        {
+          "flag": "captain_trust",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "minotaurs",
+              "delta": 2,
+              "chapter": 12
+            },
+            {
+              "kind": "bond",
+              "id": "f-q",
+              "delta": 1,
+              "chapter": 12
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -1,
+              "chapter": 19
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": -1,
+              "chapter": 19
+            }
+          ]
+        },
+        {
+          "flag": "captain_joint",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 1,
+              "chapter": 12
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 1,
+              "chapter": 12
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "minotaurs",
+              "delta": -2,
+              "chapter": 13
+            },
+            {
+              "kind": "bond",
+              "id": "f-q",
+              "delta": -1,
+              "chapter": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 13,
+      "options": [
+        {
+          "flag": "pip_leads",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "kender",
+              "delta": 2,
+              "chapter": 13
+            },
+            {
+              "kind": "bond",
+              "id": "q-c",
+              "delta": 1,
+              "chapter": 13
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": -1,
+              "chapter": 22
+            },
+            {
+              "kind": "bond",
+              "id": "q-w",
+              "delta": -1,
+              "chapter": 22
+            }
+          ]
+        },
+        {
+          "flag": "pip_delegates",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": 2,
+              "chapter": 13
+            },
+            {
+              "kind": "bond",
+              "id": "q-w",
+              "delta": 1,
+              "chapter": 13
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "kender",
+              "delta": -1,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "q-c",
+              "delta": -1,
+              "chapter": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 14,
+      "options": [
+        {
+          "flag": "research_suspended",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": 2,
+              "chapter": 14
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": 1,
+              "chapter": 14
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": -2,
+              "chapter": 15
+            },
+            {
+              "kind": "bond",
+              "id": "c-w",
+              "delta": -1,
+              "chapter": 15
+            }
+          ]
+        },
+        {
+          "flag": "research_conditional",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": 2,
+              "chapter": 14
+            },
+            {
+              "kind": "bond",
+              "id": "c-w",
+              "delta": 1,
+              "chapter": 14
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": -2,
+              "chapter": 21
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": -1,
+              "chapter": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 15,
+      "options": [
+        {
+          "flag": "cael_confession",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "conclave",
+              "delta": 2,
+              "chapter": 15
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": 1,
+              "chapter": 15
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "raistlin",
+              "delta": -2,
+              "chapter": 21
+            },
+            {
+              "kind": "bond",
+              "id": "w-f",
+              "delta": -1,
+              "chapter": 21
+            }
+          ]
+        },
+        {
+          "flag": "cael_concealment",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "raistlin",
+              "delta": 2,
+              "chapter": 15
+            },
+            {
+              "kind": "bond",
+              "id": "w-f",
+              "delta": 1,
+              "chapter": 15
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "conclave",
+              "delta": -2,
+              "chapter": 22
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": -1,
+              "chapter": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 16,
+      "options": [
+        {
+          "flag": "truce_honoured",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": 2,
+              "chapter": 16
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": 1,
+              "chapter": 16
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -1,
+              "chapter": 24
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": -1,
+              "chapter": 24
+            }
+          ]
+        },
+        {
+          "flag": "truce_declined",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 2,
+              "chapter": 16
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 1,
+              "chapter": 16
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": -2,
+              "chapter": 22
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": -1,
+              "chapter": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 17,
+      "options": [
+        {
+          "flag": "lethariel_rescue",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": 2,
+              "chapter": 17
+            },
+            {
+              "kind": "bond",
+              "id": "r-c",
+              "delta": 1,
+              "chapter": 17
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "elves",
+              "delta": -1,
+              "chapter": 18
+            },
+            {
+              "kind": "bond",
+              "id": "r-b",
+              "delta": -1,
+              "chapter": 18
+            }
+          ]
+        },
+        {
+          "flag": "lethariel_justice",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "elves",
+              "delta": 2,
+              "chapter": 17
+            },
+            {
+              "kind": "bond",
+              "id": "r-b",
+              "delta": 1,
+              "chapter": 17
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": -1,
+              "chapter": 19
+            },
+            {
+              "kind": "bond",
+              "id": "r-c",
+              "delta": -1,
+              "chapter": 19
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 18,
+      "options": [
+        {
+          "flag": "lethariel_confessed",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "elves",
+              "delta": 1,
+              "chapter": 18
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 2,
+              "chapter": 18
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": -1,
+              "chapter": 20
+            },
+            {
+              "kind": "bond",
+              "id": "c-r",
+              "delta": -1,
+              "chapter": 20
+            }
+          ]
+        },
+        {
+          "flag": "lethariel_private",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": 2,
+              "chapter": 18
+            },
+            {
+              "kind": "bond",
+              "id": "c-r",
+              "delta": 1,
+              "chapter": 18
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "elves",
+              "delta": -1,
+              "chapter": 25
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": -1,
+              "chapter": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 19,
+      "options": [
+        {
+          "flag": "coalition_rescue",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": 2,
+              "chapter": 19
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 1,
+              "chapter": 19
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -2,
+              "chapter": 24
+            },
+            {
+              "kind": "bond",
+              "id": "f-b",
+              "delta": -1,
+              "chapter": 24
+            }
+          ]
+        },
+        {
+          "flag": "knight_split_rescue",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 2,
+              "chapter": 19
+            },
+            {
+              "kind": "bond",
+              "id": "f-b",
+              "delta": 1,
+              "chapter": 19
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": -1,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": -1,
+              "chapter": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 20,
+      "options": [
+        {
+          "flag": "edran_trial",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": 2,
+              "chapter": 20
+            },
+            {
+              "kind": "bond",
+              "id": "c-w",
+              "delta": 1,
+              "chapter": 20
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": -1,
+              "chapter": 23
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": -1,
+              "chapter": 23
+            }
+          ]
+        },
+        {
+          "flag": "edran_exposed",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": 2,
+              "chapter": 20
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": 1,
+              "chapter": 20
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": -2,
+              "chapter": 23
+            },
+            {
+              "kind": "bond",
+              "id": "c-w",
+              "delta": -1,
+              "chapter": 23
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 21,
+      "options": [
+        {
+          "flag": "cael_rejects",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": 2,
+              "chapter": 21
+            },
+            {
+              "kind": "bond",
+              "id": "w-f",
+              "delta": 1,
+              "chapter": 21
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": -2,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": -1,
+              "chapter": 27
+            }
+          ]
+        },
+        {
+          "flag": "cael_retains",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": 2,
+              "chapter": 21
+            },
+            {
+              "kind": "bond",
+              "id": "w-c",
+              "delta": 1,
+              "chapter": 21
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": -2,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "w-f",
+              "delta": -1,
+              "chapter": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 22,
+      "options": [
+        {
+          "flag": "coalition_open",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": 2,
+              "chapter": 22
+            },
+            {
+              "kind": "bond",
+              "id": "f-q",
+              "delta": 1,
+              "chapter": 22
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": -1,
+              "chapter": 25
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": -1,
+              "chapter": 25
+            }
+          ]
+        },
+        {
+          "flag": "coalition_restricted",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": 2,
+              "chapter": 22
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": 1,
+              "chapter": 22
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": -2,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "f-q",
+              "delta": -1,
+              "chapter": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 23,
+      "options": [
+        {
+          "flag": "healers_amnesty",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": 2,
+              "chapter": 23
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": 1,
+              "chapter": 23
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -1,
+              "chapter": 25
+            },
+            {
+              "kind": "bond",
+              "id": "c-f",
+              "delta": -1,
+              "chapter": 25
+            }
+          ]
+        },
+        {
+          "flag": "healers_trial",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 2,
+              "chapter": 23
+            },
+            {
+              "kind": "bond",
+              "id": "c-f",
+              "delta": 1,
+              "chapter": 23
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "covenant",
+              "delta": -2,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "c-b",
+              "delta": -1,
+              "chapter": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 24,
+      "options": [
+        {
+          "flag": "garran_public",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": 2,
+              "chapter": 24
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": 1,
+              "chapter": 24
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": -2,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "f-b",
+              "delta": -1,
+              "chapter": 26
+            }
+          ]
+        },
+        {
+          "flag": "garran_tribunal",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "knights",
+              "delta": 2,
+              "chapter": 24
+            },
+            {
+              "kind": "bond",
+              "id": "f-b",
+              "delta": 1,
+              "chapter": 24
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "civilians",
+              "delta": -1,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "f-r",
+              "delta": -1,
+              "chapter": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 25,
+      "options": [
+        {
+          "flag": "settlement_rejected",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": 2,
+              "chapter": 25
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": 1,
+              "chapter": 25
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": -1,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": -1,
+              "chapter": 27
+            }
+          ]
+        },
+        {
+          "flag": "settlement_countered",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": 2,
+              "chapter": 25
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": 1,
+              "chapter": 25
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": -1,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": -1,
+              "chapter": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 26,
+      "options": [
+        {
+          "flag": "pip_command",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "kender",
+              "delta": 2,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "q-f",
+              "delta": 1,
+              "chapter": 26
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": -1,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "q-b",
+              "delta": -1,
+              "chapter": 27
+            }
+          ]
+        },
+        {
+          "flag": "pip_council",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": 2,
+              "chapter": 26
+            },
+            {
+              "kind": "bond",
+              "id": "q-b",
+              "delta": 1,
+              "chapter": 26
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "kender",
+              "delta": -1,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "q-f",
+              "delta": -1,
+              "chapter": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 27,
+      "options": [
+        {
+          "flag": "dragon_oath",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": 2,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": 1,
+              "chapter": 27
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": -1,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": -1,
+              "chapter": 28
+            }
+          ]
+        },
+        {
+          "flag": "dragon_defensive",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "research",
+              "delta": 2,
+              "chapter": 27
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": 1,
+              "chapter": 27
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "dragons",
+              "delta": -1,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": -1,
+              "chapter": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": 28,
+      "options": [
+        {
+          "flag": "final_free_alliance",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": 2,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": 1,
+              "chapter": 28
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": -1,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": -1,
+              "chapter": 28
+            }
+          ]
+        },
+        {
+          "flag": "final_costly_alliance",
+          "benefits": [
+            {
+              "kind": "faction",
+              "id": "intelligence",
+              "delta": 2,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "f-w",
+              "delta": 1,
+              "chapter": 28
+            }
+          ],
+          "costs": [
+            {
+              "kind": "faction",
+              "id": "cohesion",
+              "delta": -1,
+              "chapter": 28
+            },
+            {
+              "kind": "bond",
+              "id": "f-c",
+              "delta": -1,
+              "chapter": 28
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "factions": {
+    "knights": "Martial recruits, steel and fortified support",
+    "covenant": "Healers and restorative consumables",
+    "conclave": "Mage access, anti-magic items",
+    "raistlin": "Rare research rewards; conflict with dragon trust",
+    "research": "Arcane equipment and tactical control",
+    "dragons": "Metallic dragon trust",
+    "civilians": "Volunteers, local supplies and safe passage",
+    "elves": "Elven scout and Silvanesti mage",
+    "dwarves": "Mountain sentinel, runestones and siege support",
+    "hill": "Hill dwarf warden and local routes",
+    "minotaurs": "Captain and sea passage",
+    "kender": "Guide and evacuation support",
+    "intelligence": "Enemy formation and reinforcement reductions",
+    "cohesion": "Combined allied support and coordination",
+    "mercy": "Surrender and defection opportunities"
+  },
+  "notes": [
+    "All choices have positive and negative effects; costs may mature later.",
+    "Bond IDs refer to actual core unit IDs. Direction and magnitude are provisional relationship pressure, not automatic ranks.",
+    "Effects after chapter 28 resolve in epilogue only; final-chapter choices also affect final battle.",
+    "No moral alignment meter. Faction approval is distinct from actual ethics.",
+    "Do not make confession itself a faction requirement; chapter 18 entries are provisional and should be reframed around observable conduct.",
+    "No automatic compensation or hidden dynamic difficulty.",
+    "All four core characters remain available in this first pass; alternate initial compositions and six-person option not yet designed."
+  ]
+}
