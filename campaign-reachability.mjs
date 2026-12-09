@@ -25,8 +25,9 @@ const metrics={roster:h=>h.roster,dragons:h=>h.dragons,enemy:h=>h.enemy,elite:h=
 const last=p=>p.history.at(-1);
 const trace=p=>({origin:p.origin,choices:p.history.map(h=>h.flag)});
 const key=p=>p.origin+':'+p.history.map(h=>h.flag).join(',');
-export function analyze(width=24){
- let beam=Object.keys(prologues).map(seed),examined=0;const perChapter=[];
+export function analyze(width=24,origin=null){
+ if(origin&&!Object.hasOwn(prologues,origin))throw Error('Unknown prologue '+origin);
+ let beam=(origin?[origin]:Object.keys(prologues)).map(seed),examined=0;const perChapter=[];
  for(const c of chapters){
   const opts=choiceDefinitions.find(d=>d.chapter===c.chapter).options;
   const next=beam.flatMap(p=>opts.map(o=>step(p,c,o)));examined+=next.length;
@@ -47,7 +48,7 @@ export function analyze(width=24){
  const ranked=beam.slice().sort((a,b)=>metrics.advantage(last(a))-metrics.advantage(last(b)));
  const candidates={weak:ranked[0],mixed:ranked[Math.floor(ranked.length/2)],strong:ranked.at(-1)};
  const cumulative=p=>sum(p.history.map(metrics.advantage))/p.history.length;
- const lifetime=beam.slice().sort((a,b)=>cumulative(a)-cumulative(b));candidates.lifetimeWeak=lifetime[0];candidates.lifetimeStrong=lifetime.at(-1);
+ const lifetime=beam.slice().sort((a,b)=>cumulative(a)-cumulative(b));candidates.lifetimeWeak=lifetime[0];candidates.lifetimeMixed=lifetime[Math.floor(lifetime.length/2)];candidates.lifetimeStrong=lifetime.at(-1);
  for(const name of ['roster','dragons','enemy','totalIncome','promotionOptions','bonds']){const a=beam.slice().sort((p,q)=>metrics[name](last(p))-metrics[name](last(q)));candidates[name+'Min']=a[0];candidates[name+'Max']=a.at(-1);}
  return {method:'Multi-objective deterministic beam search; observed reachable bounds, not proven global extrema. Counts are target formations, not actual board counts; income excludes spending and loot. Advantage is a heuristic, not win probability.',width,examined,summary:{final:perChapter.at(-1).ranges,candidates:Object.fromEntries(Object.entries(candidates).map(([k,p])=>[k,{...trace(p),final:last(p)}]))},perChapter,candidates:Object.fromEntries(Object.entries(candidates).map(([k,p])=>[k,{...trace(p),history:p.history}]))};
 }
