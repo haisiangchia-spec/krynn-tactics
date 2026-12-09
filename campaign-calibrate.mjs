@@ -43,12 +43,15 @@ async function evaluate(bases,chapter,rate,count,seedBase,previous=[]){
  return {rate,trials,wins,summary:{rate,n:count,armyCount:bases.length,byArmy:bases.map((_,i)=>({army:i,trials:trials.filter(t=>t.armyIndex===i).length,wins:wins.filter(t=>t.armyIndex===i).length})),wins:wins.length,winRate:wins.length/count,defeats:trials.filter(t=>t.row.result==='Defeat').length,timeouts:trials.filter(t=>t.row.result==='Timeout').length,errors:trials.filter(t=>['Error','SetupError'].includes(t.row.result)).map(t=>t.row.error??t.row.result)}};
 }
 const adaptive=process.env.CALIBRATION_SEARCH!=='exhaustive';
+const refine=process.env.CALIBRATION_REFINE==='1';
+const anchors=[88,86,83,83,104,88,86,96,129,86,90,109,109,114,100,126,78,70,81,131,135,94,125,150,106,150,105,147];
+const maxRate=refine?220:150;
 console.error(JSON.stringify({event:'calibration-start',workers:workerCount,adaptive,chapter:startChapter,limit,samples}));
 try {
 for(let chapter=startChapter;chapter<=limit;chapter++){
  const results=new Map(),screenSeed=910000+chapter*1000+seedOffset,validationSeed=1910000+chapter*1000+seedOffset;
  const get=async(rate,count=samples)=>{
-  rate=Math.max(25,Math.min(150,Math.round(rate)));
+  rate=Math.max(25,Math.min(maxRate,Math.round(rate)));
   const prior=results.get(rate);
   if(!prior||prior.trials.length<count)results.set(rate,await evaluate(checkpoints,chapter,rate,count,screenSeed,prior?.trials??[]));
   return results.get(rate);
@@ -58,7 +61,7 @@ for(let chapter=startChapter;chapter<=limit;chapter++){
   // Small, balanced pilot across each persistent army; retain exact trial results for expansion.
   const pilot=Math.min(samples,Math.max(6,2*checkpoints.length));
   const middle=Math.min(samples,Math.max(pilot,12));
-  const anchor=rows.at(-1)?.selectedRate??85;
+  const anchor=refine?anchors[chapter-1]:(rows.at(-1)?.selectedRate??85);
   for(const rate of [anchor,anchor-10,anchor+10])await get(rate,pilot);
   // Expand towards the target only as needed; never assume strict monotonicity.
   for(let step=0;step<7;step++){
@@ -67,9 +70,9 @@ for(let chapter=startChapter;chapter<=limit;chapter++){
    let next;
    const pairs=values.slice(1).map((v,i)=>[values[i],v]).filter(([a,b])=>(a.summary.winRate-target)*(b.summary.winRate-target)<=0&&b.rate-a.rate>1);
    if(pairs.length){pairs.sort((a,b)=>(b[1].rate-b[0].rate)-(a[1].rate-a[0].rate));next=Math.floor((pairs[0][0].rate+pairs[0][1].rate)/2);}
-   else if(values.every(v=>v.summary.winRate>target))next=Math.min(150,values.at(-1).rate+15);
+   else if(values.every(v=>v.summary.winRate>target))next=Math.min(maxRate,values.at(-1).rate+15);
    else if(values.every(v=>v.summary.winRate<target))next=Math.max(25,values[0].rate-15);
-   else {const best=values.slice().sort(rank)[0];next=[best.rate-1,best.rate+1,best.rate-2,best.rate+2].find(v=>v>=25&&v<=150&&!results.has(v));}
+   else {const best=values.slice().sort(rank)[0];next=[best.rate-1,best.rate+1,best.rate-2,best.rate+2].find(v=>v>=25&&v<=maxRate&&!results.has(v));}
    if(next===undefined||results.has(next))break;
    await get(next,pilot);
   }
@@ -90,11 +93,20 @@ for(let chapter=startChapter;chapter<=limit;chapter++){
   const fine=[...results.values()].sort(rank)[0];
   for(let rate=Math.max(25,fine.rate-4);rate<=Math.min(150,fine.rate+4);rate++)await get(rate);
  }
- const selected=[...results.values()].filter(x=>x.summary.n===samples&&!x.summary.errors.length&&x.wins.length).sort(rank)[0];
+ let selected=[...results.values()].filter(x=>x.summary.n===samples&&!x.summary.errors.length&&x.wins.length).sort(rank)[0];
  if(!selected){rows.push({chapter,status:'blocked',screen:[...results.values()].map(r=>r.summary)});break;}
- const validated=await evaluate(checkpoints,chapter,selected.rate,samples*2,validationSeed);
+ let validated=await evaluate(checkpoints,chapter,selected.rate,samples*2,validationSeed);
+ // Re-screen on a separate seed block when the first holdout misses badly; final validation is fresh.
+ if(refine&&chapter!==15&&!validated.summary.errors.length&&Math.abs(validated.summary.winRate-target)>.1){
+  const direction=validated.summary.winRate>target?1:-1;
+  const candidates=[...new Set([selected.rate, ...[5,10,20,35,55,75].map(d=>Math.max(25,Math.min(maxRate,selected.rate+direction*d)))])];
+  const probes=[];for(const rate of candidates)probes.push(await evaluate(checkpoints,chapter,rate,samples,validationSeed+100000));
+  const best=probes.filter(x=>!x.summary.errors.length&&x.wins.length).sort(rank)[0];
+  if(best){selected=best;validated=await evaluate(checkpoints,chapter,best.rate,samples*2,validationSeed+200000);}
+ }
+ if(refine&&chapter===15){selected=await get(100);validated=await evaluate(checkpoints,chapter,100,samples*2,validationSeed);}
  const winRate=validated.summary.winRate;
- const status=validated.summary.errors.length?'error':Math.abs(winRate-target)<=.1?'within-band':'outside-band';
+ const status=validated.summary.errors.length?'error':refine&&chapter===15?'special-encounter':Math.abs(winRate-target)<=.1?'within-band':'outside-band';
  // Keep a typical real winning army, not the luckiest or a synthetic victory.
  const winning=validated.wins.length?validated.wins:selected.wins;
  winning.sort((a,b)=>(a.row.injuries??0)-(b.row.injuries??0)||(a.row.survivors??0)-(b.row.survivors??0)||a.seed-b.seed);
