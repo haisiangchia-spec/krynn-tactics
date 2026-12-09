@@ -1,4 +1,4 @@
-name: Joint narrative envelope calibration
+name: Joint narrative envelope calibration — bracket and wounds
 on:
   workflow_dispatch:
   push:
@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
       - run: CALIBRATION_WORKERS=1 node campaign-envelope.mjs 6 1 > serial.json
       - run: CALIBRATION_WORKERS=2 node campaign-envelope.mjs 6 1 > parallel.json
-      - run: node -e "const a=require('./serial.json'),b=require('./parallel.json');const assert=require('node:assert/strict');assert.equal(a.rows.length,1);assert.equal(Object.keys(a.rows[0].holdout).length,3);assert.ok(Object.values(a.rows[0].holdout).every(h=>!h.errors.length));assert.deepEqual(a.rows,b.rows);assert.equal(a.executed,b.executed);console.log('Serial/parallel equivalence passed',a.executed,'trials')"
+      - run: node -e "const a=require('./serial.json'),b=require('./parallel.json');const assert=require('node:assert/strict');assert.equal(a.rows.length,1);assert.equal(Object.keys(a.rows[0].holdout).length,3);assert.ok(Object.values(a.rows[0].holdout).every(h=>!h.errors.length));assert.ok(Object.values(a.rows[0].progression).every(p=>p.length&&p.every(x=>Array.isArray(x.graveWounds))));assert.deepEqual(a.rows,b.rows);assert.equal(a.executed,b.executed);console.log('Serial/parallel equivalence passed',a.executed,'trials')"
       - run: CALIBRATION_WORKERS=2 CALIBRATION_RESUME=smoke-checkpoint.bin node campaign-envelope.mjs 6 2 > resumed.json
       - run: node -e "const r=require('./resumed.json');require('node:assert/strict').equal(r.rows.length,2);if(r.rows.some(x=>x.status==='error'||Object.values(x.rescue??{}).some(h=>h.errors.length)))process.exitCode=1"
       - uses: actions/upload-artifact@v4
