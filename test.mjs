@@ -971,7 +971,7 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(b.outcome(t),null,'Previous activation must not count');
  holder.x=other.x;assert.equal(b.outcome(t),'Victory');
  holder.x--;assert.equal(b.outcome(t),null,'Leaving a mechanism releases it');
- holder.x++;const hp=holder.hp;holder.hp=0;assert.equal(b.outcome(t),null,'Fallen holder releases mechanism');holder.hp=hp;
+ holder.x++;const holderHP=holder.hp;holder.hp=0;assert.equal(b.outcome(t),null,'Fallen holder releases mechanism');holder.hp=holderHP;
  holder.team='enemy';assert.equal(b.outcome(t),null,'Enemy cannot hold mechanism');holder.team='ally';
  assert.equal(b.outcome(t),'Victory');
 
