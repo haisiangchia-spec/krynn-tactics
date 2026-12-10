@@ -1,4 +1,4 @@
-name: Chapter 24 two-gate difficulty sweep
+name: Chapter 24 simultaneous occupation A-B
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ jobs:
       CALIBRATION_SEED_OFFSET: 12000000
       ENVELOPE_ORIGIN: standard
       CALIBRATION_WORKERS: 4
-      GATE_RATES: '70,100,130,160,190,220'
+      GATE_RATES: '40'
       CALIBRATION_CHECKPOINT: army-checkpoint.bin
     steps:
       - uses: actions/checkout@v4
