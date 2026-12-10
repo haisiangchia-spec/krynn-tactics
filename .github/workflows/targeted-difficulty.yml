@@ -1,0 +1,36 @@
+name: Capture targeted difficulty checkpoints
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/targeted-difficulty.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      CALIBRATION_SEED_OFFSET: 12000000
+      ENVELOPE_ORIGIN: standard
+      CALIBRATION_WORKERS: 4
+      CALIBRATION_REPLAY: '1'
+      CALIBRATION_CAPTURE_DIR: entries
+      CALIBRATION_CHECKPOINT: army-checkpoint.bin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4dffd945ded69c67f0eee5d61453901a008c48f5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node campaign-envelope.mjs 24 28 > replay.json
+      - run: node -e "const r=require('./replay.json'); console.log(JSON.stringify({coverage:r.rows.length,missing:r.rows.filter(x=>x.missing.length).map(x=>x.chapter),errors:r.rows.filter(x=>x.status==='error').map(x=>x.chapter)}));"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: targeted-difficulty-entries
+          path: |
+            entries/
+            replay.json
+            army-checkpoint.bin
