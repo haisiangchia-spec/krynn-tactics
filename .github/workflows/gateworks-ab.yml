@@ -1,4 +1,4 @@
-name: Chapter 24 rear-line gate placement A-B
+name: Chapter 24 rear-line coefficient calibration
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ jobs:
       CALIBRATION_SEED_OFFSET: 12000000
       ENVELOPE_ORIGIN: standard
       CALIBRATION_WORKERS: 4
-      GATE_RATES: '40,100'
+      GATE_RATES: '50,60,70,80,90'
       CALIBRATION_CHECKPOINT: army-checkpoint.bin
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: gateworks-ab
-          run-id: 48593124698
+          run-id: 48599236004
           github-token: ${{ github.token }}
       - run: node gateworks-ab.mjs army-checkpoint.bin | tee gateworks-ab.json
       - uses: actions/upload-artifact@v4
