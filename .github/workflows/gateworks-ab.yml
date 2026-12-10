@@ -1,4 +1,4 @@
-name: Chapter 24 simultaneous occupation A-B
+name: Chapter 24 enemy phase hold A-B
 on:
   workflow_dispatch:
   push:
@@ -24,10 +24,9 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: calibration-20
-          run-id: 48421814887
+          name: gateworks-ab
+          run-id: 48472435810
           github-token: ${{ github.token }}
-      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-envelope.mjs 24 23 > calibration-23.json
       - run: node gateworks-ab.mjs army-checkpoint.bin | tee gateworks-ab.json
       - uses: actions/upload-artifact@v4
         if: always()
