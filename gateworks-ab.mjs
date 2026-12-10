@@ -5,12 +5,13 @@ import {runTrial} from './calibration-worker.mjs';
 import assert from 'node:assert/strict';
 const s=deserialize(readFileSync(process.argv[2]??'army-checkpoint.bin'));
 assert.equal(s.start,24);
-const rate=Number(process.env.GATE_RATE??40),n=48,keys=['strong','mixed','weak'];
+const rates=(process.env.GATE_RATES??'70,100,130,160,190,220').split(',').map(Number),n=24,keys=['strong','mixed','weak'];
+for(const rate of rates){
 const results={};
 for(const k of keys){
  const bases=s.armies[k];assert(bases.length>0);
  const variants={};
- for(const kind of ['activate-any','activate-all']){
+ for(const kind of ['activate-all']){
   const trials=Array.from({length:n},(_,i)=>{
    const base=structuredClone(bases[i%bases.length]);assert.equal(base.state.campaignChapter,24);
    assert(base.state.objective.ids.length===2);
@@ -24,4 +25,5 @@ for(const k of keys){
  }
  results[k]=variants;
 }
-console.log(JSON.stringify({chapter:24,rate,results,method:'Matched seed and persistent army A/B test, only objective differs'},null,2));
+console.log(JSON.stringify({chapter:24,rate,results,method:'Fixed two-gate objective; matched wound-aware armies and seeds, enemy coefficient only'}));
+}
