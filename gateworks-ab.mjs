@@ -11,7 +11,7 @@ const results={};
 for(const k of keys){
  const bases=s.armies[k];assert(bases.length>0);
  const variants={};
- for(const kind of ['activate-all']){
+ for(const kind of ['activate-all','occupy-gates']){
   const trials=Array.from({length:n},(_,i)=>{
    const base=structuredClone(bases[i%bases.length]);assert.equal(base.state.campaignChapter,24);
    assert(base.state.objective.ids.length===2);
@@ -25,5 +25,5 @@ for(const k of keys){
  }
  results[k]=variants;
 }
-console.log(JSON.stringify({chapter:24,rate,results,method:'Fixed two-gate objective; matched wound-aware armies and seeds, enemy coefficient only'}));
+console.log(JSON.stringify({chapter:24,rate,results,method:'Matched wound-aware armies and seeds; permanent activation versus simultaneous occupation at fixed enemy strength'}));
 }
