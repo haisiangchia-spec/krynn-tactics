@@ -1,5 +1,5 @@
 // Joint envelope calibration: one fixed coefficient per chapter, three coherent paths.
-import {readFileSync,writeFileSync,renameSync} from 'node:fs';
+import {readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs';
 import {serialize,deserialize} from 'node:v8';
 import {Worker} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
@@ -11,6 +11,8 @@ const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).
 const policy='full-progression',samples=Number(process.argv[2])||24,limit=Number(process.argv[3])||28;
 const seedOffset=Number(process.env.CALIBRATION_SEED_OFFSET)||9000000;
 const checkpointCount=3,checkpointFile=process.env.CALIBRATION_CHECKPOINT;
+const captureDir=process.env.CALIBRATION_CAPTURE_DIR;
+const captureChapters=new Set([7,8,10,12,14,15,16,17,18,19,20,22,25,26,27,28]);
 const keys=['strong','mixed','weak'];
 const origin=process.env.ENVELOPE_ORIGIN||null;
 const reach=analyze(24,origin).candidates;
@@ -47,6 +49,7 @@ async function evaluate(bases,flag,rate,count,seedBase,previous=[]){
 
 try{
 for(let chapter=start;chapter<=limit;chapter++){
+ if(captureDir&&captureChapters.has(chapter)){mkdirSync(captureDir,{recursive:true});writeFileSync(captureDir+'/chapter-'+chapter+'.bin',serialize({chapter,armies,paths}));}
  const target=targets(chapter),special=chapter===15,cache=new Map(),seed=seedOffset+chapter*10000;
  const active=keys.filter(k=>armies[k].length);
  if(!active.length)break;
@@ -61,9 +64,11 @@ for(let chapter=start;chapter<=limit;chapter++){
  };
  const anchor=anchors[chapter-1],rank=(a,b)=>a.error-b.error||Number(b.viable)-Number(a.viable)||a.loss-b.loss||Math.abs(a.rate-anchor)-Math.abs(b.rate-anchor)||a.curveLoss-b.curveLoss||b.rate-a.rate;
  // Baseline holdout is evaluated first. Only bracket violations trigger a coefficient search.
- const baseline=await get(anchor,samples*2,seed+2000);
+ const replayRate=process.env.CALIBRATION_REPLAY==='1'?[88,86,98,98,119,83,86,96,139,86,95,119,104,109,100,131,113,50,96,131,140,104,125,40,106,170,105,147][chapter-1]:anchor;
+ const replayChanged=replayRate!==anchor;
+ const baseline=await get(replayRate,samples*2,seed+(replayChanged?6000:2000));
  let chosen=baseline,hold=baseline;
- if(!special&&!baseline.error&&baseline.loss>0){
+ if(process.env.CALIBRATION_REPLAY!=='1'&&!special&&!baseline.error&&baseline.loss>0){
   const pilot=Math.min(samples,12);
   const rates=[...new Set([anchor, ...[10,20,35,55,80,115].flatMap(d=>[Math.max(25,anchor-d),Math.min(220,anchor+d)]),25,220])];
   const probes=[];for(const rate of rates)probes.push(await get(rate,pilot));
@@ -84,10 +89,11 @@ for(let chapter=start;chapter<=limit;chapter++){
  const summary=Object.fromEntries(active.map(k=>[k,hold.by[k].summary]));
  const status=hold.error?'error':special?'special-encounter':active.length===3&&active.every(k=>violation(summary[k].winRate)===0)?'within-band':'outside-band';
  const row={chapter,rate:chosen.rate,target,status,holdout:summary,missing:keys.filter(k=>!active.includes(k)),baselineRate:anchor,baselineHoldout:Object.fromEntries(active.map(k=>[k,baseline.by[k].summary])),changed:chosen.rate!==anchor,screenLoss:chosen.loss,observedSpread:summary.strong&&summary.weak?summary.strong.winRate-summary.weak.winRate:null,progression:{}};
+ const rescueAll=chapter<28&&!hold.error&&active.some(k=>!hold.by[k].wins.length)?await get(chosen.rate,samples*4,seed+4000):null;
  for(const k of active){
   let wins=hold.by[k].wins;
   // Rescue sampling at exactly the same coefficient, never secretly weaken a path.
-  if(!wins.length&&chapter<28&&!hold.error){const rescue=await get(chosen.rate,samples*4,seed+4000);wins=rescue.by[k].wins;row.rescue??={};row.rescue[k]=rescue.by[k].summary;}
+  if(!wins.length&&chapter<28&&!hold.error){const rescue=rescueAll;wins=rescue.by[k].wins;row.rescue??={};row.rescue[k]=rescue.by[k].summary;}
   // Select representative successful retry outcomes without favouring uninjured armies.
   wins.sort((a,b)=>a.seed-b.seed);
   const n=Math.min(checkpointCount,wins.length),picked=Array.from({length:n},(_,i)=>wins[Math.floor((i+.5)*wins.length/n)]);
