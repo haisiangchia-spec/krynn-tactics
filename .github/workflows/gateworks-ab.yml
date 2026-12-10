@@ -1,0 +1,37 @@
+name: Chapter 24 gate objective A-B
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/gateworks-ab.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      CALIBRATION_SEED_OFFSET: 12000000
+      ENVELOPE_ORIGIN: standard
+      CALIBRATION_WORKERS: 4
+      CALIBRATION_CHECKPOINT: army-checkpoint.bin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: calibration-20
+          run-id: 48421814887
+          github-token: ${{ github.token }}
+      - run: CALIBRATION_RESUME=army-checkpoint.bin node campaign-envelope.mjs 24 23 > calibration-23.json
+      - run: node gateworks-ab.mjs army-checkpoint.bin | tee gateworks-ab.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gateworks-ab
+          path: |
+            calibration-23.json
+            gateworks-ab.json
