@@ -61,6 +61,7 @@ export function configureChapter(p,n){
  if(n===7||n===12){const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);s.objective.ids=ids;for(const asset of s.protectedAssets??[]){asset.attackerIds=ids;asset.maxHP=asset.hp=Math.max(60,ids.length*(n===12?12:8));}}
  if(n===20){const boss=s.units.find(u=>u.id==='e1');s.events=s.units.filter(u=>u.team==='enemy'&&u!==boss).map(u=>({id:'ritual-'+u.id,trigger:{kind:'defeated',id:u.id},actions:[{kind:'weaken-boss',id:boss.id,fraction:.6/(s.units.filter(v=>v.team==='enemy').length-1)}]}));}
  if(n===21)s.objective={kind:'boss',ids:['e1']};
+ if(n===24&&s.objective?.kind==='activate-any')s.objective={...s.objective,kind:'activate-all'};
  // Trim only generated escorts, never original scripted units or their targets.
  const enemies=s.units.filter(u=>u.team==='enemy');
  const variable=['baaz','kapak','bozak','sivak','aurak','dragonarmy','dragon'].includes(c.enemy)&&n>2;
