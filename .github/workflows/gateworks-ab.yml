@@ -27,7 +27,10 @@ jobs:
           name: gateworks-ab
           run-id: 48599236004
           github-token: ${{ github.token }}
-      - run: node gateworks-ab.mjs army-checkpoint.bin | tee gateworks-ab.json
+      - shell: bash
+        run: |
+          set -o pipefail
+          node gateworks-ab.mjs army-checkpoint.bin | tee gateworks-ab.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
