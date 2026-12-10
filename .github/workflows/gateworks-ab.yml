@@ -1,4 +1,4 @@
-name: Chapter 24 rear-line coefficient calibration
+name: Chapter 24 rear-line activation rollback A-B
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ jobs:
       CALIBRATION_SEED_OFFSET: 12000000
       ENVELOPE_ORIGIN: standard
       CALIBRATION_WORKERS: 4
-      GATE_RATES: '50,60,70,80,90'
+      GATE_RATES: '100'
       CALIBRATION_CHECKPOINT: army-checkpoint.bin
     steps:
       - uses: actions/checkout@v4
