@@ -9,7 +9,7 @@ import {forecast,resolve,canAttack,reachable,enemyPhase,outcome,terrain,abilityP
 import {width,height,movementCost} from './terrain.mjs';
 import {maps,selectMap,exitTiles} from './maps.mjs';
 import {encounters,selectEncounter} from './encounters.mjs';
-import {active,escapeUnit,canEscape} from './objectives.mjs';
+import {active,escapeUnit,canEscape,gateOccupied} from './objectives.mjs';
 import {pendingPromotions,promoteInBattle} from './progression.mjs';
 import {setDifficulty,setModifier} from './difficulty.mjs';
 import {runEvents} from './events.mjs';
@@ -182,6 +182,12 @@ export function fight(p,rng,policy='legacy'){
       const cohesion=(policy==='formation'||policy==='adaptive')?Math.max(0,nearestFriend-2)*12+((u.tree==='wizard'||u.tree==='ranger'||u.tree==='cleric')&&!covered?12:0):0;
       const consider=(score,path=null,target=null,action=null)=>{if(policy==='full-progression'&&!escaping){const bonded=board.units.some(v=>v.id!==u.id&&v.team==='ally'&&active(v)&&distance(probe,v)<=2&&['C','B','A'].includes(u.bonds?.[v.id]));if(bonded)score+=2;}if(guided&&!escaping){const penalty=policy==='adaptive'?risk.damage*.35+Math.max(0,risk.damage-u.hp)*1.1+Math.max(0,risk.attackers-2)*5:risk.damage*(u.tree==='fighter'?.65:1.15)+Math.max(0,risk.damage-u.hp*.65)*3+Math.max(0,risk.attackers-1)*12;score-=penalty+cohesion;}if(!best||score>best.score)best={x,y,score,path,target,action,moved:dest.moved};};
       if(eligible(p,u)&&(policy==='formation'||policy==='adaptive')&&u.hp/u.maxHP<.65){const slot=u.inventory?.findIndex(id=>['heal','percent'].includes(itemById(id)?.kind))??-1;if(slot>=0)consider(35+Math.min(u.maxHP-u.hp,itemById(u.inventory[slot]).kind==='percent'?u.maxHP*itemById(u.inventory[slot]).amount/100:itemById(u.inventory[slot]).amount)*1.8,null,slot,'consume');}
+      if(o.kind==='occupy-gates'){
+       const gates=(s.objects??[]).filter(v=>o.ids.includes(v.id));
+       const holding=gates.find(v=>u.x===v.x&&u.y===v.y);
+       if(holding){if(x===u.x&&y===u.y)consider(10000);}
+       else for(const obj of gates.filter(v=>!gateOccupied(s,v.id)))consider(5000-distance(probe,obj)*100-distance(u,probe)*.1);
+      }
       if(o.kind==='activate-any'||o.kind==='activate-all'||o.kind==='liberate'||s.encounterId==='relic'&&!(s.objects??[]).find(v=>v.id==='relic')?.opened){
        const objects=(s.objects??[]).filter(v=>!v.opened&&(['liberate','activate-any','activate-all'].includes(o.kind)?o.ids.includes(v.id):v.id==='relic'));
        for(const obj of objects){const gap=Math.max(0,distance(probe,obj)-1);consider(5000-gap*100-distance(u,probe)*.1,null,gap?null:obj,gap?null:'interact');}
