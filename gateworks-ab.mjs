@@ -11,7 +11,7 @@ const results={};
 for(const k of keys){
  const bases=s.armies[k];assert(bases.length>0);
  const variants={};
- for(const kind of ['activate-all','occupy-gates']){
+ for(const kind of ['occupy-gates','hold-gates']){
   const trials=Array.from({length:n},(_,i)=>{
    const base=structuredClone(bases[i%bases.length]);assert.equal(base.state.campaignChapter,24);
    assert(base.state.objective.ids.length===2);
@@ -20,10 +20,10 @@ for(const k of keys){
   });
   const wins=trials.filter(t=>t.row.result==='Victory');
   const errors=trials.filter(t=>['Error','SetupError'].includes(t.row.result)).map(t=>t.row.error);
-  variants[kind]={wins:wins.length,n,winRate:wins.length/n,errors,meanWinningWounds:wins.length?wins.reduce((a,t)=>a+t.row.injuries,0)/wins.length:null};
+  variants[kind]={wins:wins.length,n,winRate:wins.length/n,errors,meanTurns:trials.reduce((a,t)=>a+(t.row.turns??0),0)/n,meanWinningWounds:wins.length?wins.reduce((a,t)=>a+t.row.injuries,0)/wins.length:null};
   assert.equal(errors.length,0);
  }
  results[k]=variants;
 }
-console.log(JSON.stringify({chapter:24,rate,results,method:'Matched wound-aware armies and seeds; permanent activation versus simultaneous occupation at fixed enemy strength'}));
+console.log(JSON.stringify({chapter:24,rate,results,method:'Matched wound-aware armies and seeds; simultaneous occupation versus holding through enemy phase at fixed enemy strength'}));
 }
