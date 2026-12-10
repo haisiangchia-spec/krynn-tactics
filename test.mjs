@@ -962,6 +962,9 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  const q=prep.createPreparation(rules.classes);assert(enc.selectEncounter(q,'gateworks'));const t=prep.launch(q);assert(t);
  for(const e of t.units.filter(u=>u.team==='enemy'))e.hp=0;assert.equal(b.outcome(t),null);
  const a=t.units.find(u=>u.team==='ally'),crank=t.objects.find(o=>o.kind==='crank');a.x=crank.x-1;a.y=crank.y;assert(rw.interact(t,a,crank.id));assert.equal(b.outcome(t),'Victory');
+ // Campaign-only two-crank rule: one activation is insufficient, even if enemies are gone.
+ t.objective={...t.objective,kind:'activate-all'};assert.equal(b.outcome(t),null);
+ const other=t.objects.find(o=>o.kind==='crank'&&o.id!==crank.id);a.done=false;a.x=other.x-1;a.y=other.y;assert(rw.interact(t,a,other.id));assert.equal(b.outcome(t),'Victory');
  const z=prep.createPreparation(rules.classes);assert(enc.selectEncounter(z,'crystals'));const v=prep.launch(z);assert(v);
  const boss=v.units.find(u=>u.crystalLink),foci=v.units.filter(u=>u.structure);
  assert.equal(foci.length,3);assert(Math.abs(b.crystalPower(v,boss)-1.45)<1e-9);
