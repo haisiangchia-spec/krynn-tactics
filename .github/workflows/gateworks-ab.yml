@@ -1,4 +1,4 @@
-name: Chapter 24 gate objective A-B
+name: Chapter 24 two-gate difficulty sweep
 on:
   workflow_dispatch:
   push:
@@ -15,6 +15,7 @@ jobs:
       CALIBRATION_SEED_OFFSET: 12000000
       ENVELOPE_ORIGIN: standard
       CALIBRATION_WORKERS: 4
+      GATE_RATES: '70,100,130,160,190,220'
       CALIBRATION_CHECKPOINT: army-checkpoint.bin
     steps:
       - uses: actions/checkout@v4
@@ -35,3 +36,4 @@ jobs:
           path: |
             calibration-23.json
             gateworks-ab.json
+            army-checkpoint.bin
