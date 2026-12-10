@@ -7,6 +7,7 @@ import {relocateGates} from './gate-layout.mjs';
 const s=deserialize(readFileSync(process.argv[2]??'army-checkpoint.bin'));
 assert.equal(s.start,24);
 const rates=(process.env.GATE_RATES??'100').split(',').map(Number),n=48,keys=['strong','mixed','weak'];
+let totalErrors=0;
 for(const rate of rates){
 const results={};
 for(const k of keys){
@@ -21,11 +22,14 @@ for(const k of keys){
    return runTrial(base,s.paths[k].choices[23],'full-progression',rate,24000000+i,i%bases.length);
   });
   const wins=trials.filter(t=>t.row.result==='Victory');
-  const errors=trials.filter(t=>['Error','SetupError'].includes(t.row.result)).map(t=>t.row.error);
+  const errors=trials.filter(t=>['Error','SetupError'].includes(t.row.result)).map(t=>({seed:t.seed,armyIndex:t.armyIndex,error:t.row.error??t.row.result}));
   variants[kind]={wins:wins.length,n,winRate:wins.length/n,errors,meanTurns:trials.reduce((a,t)=>a+(t.row.turns??0),0)/n,meanWinningWounds:wins.length?wins.reduce((a,t)=>a+t.row.injuries,0)/wins.length:null};
-  assert.equal(errors.length,0);
+  totalErrors+=errors.length;
+  console.log(JSON.stringify({chapter:24,rate,path:k,kind,...variants[kind]}));
  }
  results[k]=variants;
 }
 console.log(JSON.stringify({chapter:24,rate,results,method:'Matched wound-aware armies and seeds; rear-line placement, permanent dual versus single activation, fixed nominal enemy strength'}));
 }
+
+if(totalErrors)process.exitCode=1;
