@@ -105,6 +105,7 @@ export function configureChapter(p,n){
  s.campaignSupport={incomeMultiplier:incomeMultiplier(p.narrative),deploymentLimit:s.deployment.max,reinforcements:supportCount,scouted:!!(advance&&s.deployment.tiles!==existing.tiles)};
  allies.forEach((u,i)=>u.deployed=i<s.deployment.max);
  for(const id of existing.required??[]){const u=allies.find(v=>v.id===id);if(u&&!u.deployed){const other=allies.findLast(v=>v.deployed&&!existing.required.includes(v.id));if(other)other.deployed=false;u.deployed=true;}}
+ if(n===14)for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
  if(n===24)relocateGates(s);
  return true;
 }
