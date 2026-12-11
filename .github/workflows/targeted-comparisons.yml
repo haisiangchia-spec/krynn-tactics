@@ -1,4 +1,4 @@
-name: Targeted campaign difficulty comparisons
+name: Second targeted difficulty refinement
 on:
   workflow_dispatch:
   push:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chapter: [7,8,10,14,16,17,18,22,26]
+        chapter: [8,16,17,18,26]
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
