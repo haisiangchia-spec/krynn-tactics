@@ -4,6 +4,7 @@ import {selectPersonal} from './personal.mjs';
 import {enterNarrativeChapter} from './narrative-state.mjs';
 import {refreshDragonAllies} from './campaign-allies.mjs';
 import {campaignTerrain} from './campaign-maps.mjs';
+import {relocateGates} from './gate-layout.mjs';
 import {chapters} from './campaign-data.mjs';
 import {selectEncounter} from './encounters.mjs';
 import {selectMap,exitTiles} from './maps.mjs';
@@ -61,7 +62,7 @@ export function configureChapter(p,n){
  if(n===7||n===12){const ids=s.units.filter(u=>u.team==='enemy').map(u=>u.id);s.objective.ids=ids;for(const asset of s.protectedAssets??[]){asset.attackerIds=ids;asset.maxHP=asset.hp=Math.max(60,ids.length*(n===12?12:8));}}
  if(n===20){const boss=s.units.find(u=>u.id==='e1');s.events=s.units.filter(u=>u.team==='enemy'&&u!==boss).map(u=>({id:'ritual-'+u.id,trigger:{kind:'defeated',id:u.id},actions:[{kind:'weaken-boss',id:boss.id,fraction:.6/(s.units.filter(v=>v.team==='enemy').length-1)}]}));}
  if(n===21)s.objective={kind:'boss',ids:['e1']};
- if(n===24&&s.objective?.kind==='activate-any')s.objective={...s.objective,kind:'occupy-gates'};
+ if(n===24&&s.objective?.kind==='activate-any')s.objective={...s.objective,kind:'activate-all'};
  // Trim only generated escorts, never original scripted units or their targets.
  const enemies=s.units.filter(u=>u.team==='enemy');
  const variable=['baaz','kapak','bozak','sivak','aurak','dragonarmy','dragon'].includes(c.enemy)&&n>2;
@@ -104,5 +105,6 @@ export function configureChapter(p,n){
  s.campaignSupport={incomeMultiplier:incomeMultiplier(p.narrative),deploymentLimit:s.deployment.max,reinforcements:supportCount,scouted:!!(advance&&s.deployment.tiles!==existing.tiles)};
  allies.forEach((u,i)=>u.deployed=i<s.deployment.max);
  for(const id of existing.required??[]){const u=allies.find(v=>v.id===id);if(u&&!u.deployed){const other=allies.findLast(v=>v.deployed&&!existing.required.includes(v.id));if(other)other.deployed=false;u.deployed=true;}}
+ if(n===24)relocateGates(s);
  return true;
 }
