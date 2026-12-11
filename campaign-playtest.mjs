@@ -190,7 +190,7 @@ export function fight(p,rng,policy='legacy'){
       }
       if(o.kind==='activate-any'||o.kind==='activate-all'||o.kind==='liberate'||s.encounterId==='relic'&&!(s.objects??[]).find(v=>v.id==='relic')?.opened){
        const objects=(s.objects??[]).filter(v=>!v.opened&&(['liberate','activate-any','activate-all'].includes(o.kind)?o.ids.includes(v.id):v.id==='relic'));
-       for(const obj of objects){const gap=Math.max(0,distance(probe,obj)-1);consider(5000-gap*100-distance(u,probe)*.1,null,gap?null:obj,gap?null:'interact');}
+       for(const obj of objects){const d=distance(probe,obj);if(d===0)continue;const gap=d-1;const legal=gap===0&&availableObjects(board,probe).some(v=>v.id===obj.id);if(gap===0&&!legal)continue;consider(5000-gap*100-distance(u,probe)*.1,null,legal?obj:null,legal?'interact':null);}
       }
       if(o.kind==='reach-npc'){const npc=s.units.find(v=>v.id===o.id);if(npc)consider(5000-Math.max(0,distance(probe,npc)-1)*100-distance(u,probe)*.1);}
       if(!escaping){
