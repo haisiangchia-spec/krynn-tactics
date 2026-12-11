@@ -4,6 +4,16 @@ import {footprint} from './engine.mjs';
 import {exitTiles} from './maps.mjs';
 export function relocateObjectives(s,variant){
  const chapter=s.campaignChapter;
+ if(chapter===17&&['release-protection','release-protection-hardy','release-protection-hardy-far'].includes(variant)){
+  if(variant!=='release-protection')for(const u of s.units.filter(u=>u.team==='neutral'&&u.protectedNpc)){u.maxHP=Math.round(u.maxHP*1.5);u.hp=u.maxHP;u.def+=5;u.for+=5;}
+  // Preserve mandatory survival of both captives until both cells have opened.
+  for(const e of s.events??[])if(e.trigger.kind==='all-opened')for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind==='escape-one'){
+   delete a.objective.protect;
+   const x=variant==='release-protection-hardy-far'?14:12;
+   a.objective.tiles=[{x,y:3},{x,y:6}];
+  }
+  return;
+ }
  if(variant==='exit-only'||variant==='relocated'||variant==='mid-exit'||variant==='midfar-exit'||variant==='midnear-exit'){
   for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
  }
