@@ -6,15 +6,15 @@ import assert from 'node:assert/strict';
 const chapter=Number(process.argv[2]),n=chapter===16?96:Number(process.env.TRIALS)||24;
 const s=deserialize(readFileSync('entries/chapter-'+chapter+'.bin'));
 assert.equal(s.chapter,chapter);
-const rates={17:[113]};
-const variants=['protected-exit12','protected-exit13'];
+const rates={17:[100,113]};
+const variants=['release-protection','release-protection-hardy','release-protection-hardy-far'];
 let errors=0;
 for(const rate of rates[chapter])for(const variant of variants)for(const k of ['strong','mixed','weak']){
  const bases=s.armies[k];assert(bases.length);
  const trials=Array.from({length:n},(_,i)=>{
   const base=structuredClone(bases[i%bases.length]);
   relocateObjectives(base.state,variant);
-  return runTrial(base,s.paths[k].choices[chapter-1],'full-progression',rate,35000000+chapter*10000+i,i%bases.length);
+  return runTrial(base,s.paths[k].choices[chapter-1],'full-progression',rate,36000000+chapter*10000+i,i%bases.length);
  });
  const wins=trials.filter(t=>t.row.result==='Victory'),failures=trials.filter(t=>['Error','SetupError'].includes(t.row.result)).map(t=>({seed:t.seed,armyIndex:t.armyIndex,error:t.row.error}));
  errors+=failures.length;
