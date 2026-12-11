@@ -1,0 +1,36 @@
+name: Targeted campaign difficulty comparisons
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/targeted-comparisons.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [7,8,10,14,16,17,18,22,26]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      TRIALS: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: targeted-difficulty-entries
+          run-id: 48615269917
+          github-token: ${{ github.token }}
+      - shell: bash
+        run: node targeted-difficulty.mjs ${{ matrix.chapter }} | tee targeted-${{ matrix.chapter }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: targeted-results-${{ matrix.chapter }}
+          path: targeted-${{ matrix.chapter }}.jsonl
