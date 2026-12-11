@@ -1,5 +1,5 @@
 import {recruitEligible,strategicEnemyCount,eliteBudget,eliteWeaponStage,incomeMultiplier,coalitionDeployment,intelligenceAdvance,prologues,coalitionReinforcementCount,eliteRole} from './campaign-strategy.mjs';
-import {applyClass,gainLevel,promote,promotionOptions,growthKeys} from './engine.mjs';
+import {applyClass,gainLevel,promote,promotionOptions,growthKeys,footprint} from './engine.mjs';
 import {selectPersonal} from './personal.mjs';
 import {enterNarrativeChapter} from './narrative-state.mjs';
 import {refreshDragonAllies} from './campaign-allies.mjs';
@@ -106,6 +106,22 @@ export function configureChapter(p,n){
  allies.forEach((u,i)=>u.deployed=i<s.deployment.max);
  for(const id of existing.required??[]){const u=allies.find(v=>v.id===id);if(u&&!u.deployed){const other=allies.findLast(v=>v.deployed&&!existing.required.includes(v.id));if(other)other.deployed=false;u.deployed=true;}}
  if(n===14)for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
+ // Validated objective positions: apply after formation and wave scaling, as in isolated trials.
+ if(n===18){
+  for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
+  const npc=s.units.find(u=>u.team==='neutral'&&u.protectedNpc);
+  if(!npc)throw Error('Missing envoy');
+  const x=Math.floor(width(s)*.44),h=height(s);
+  const free=(x,y)=>Number.isFinite(movementCost(s,x,y))&&!s.units.some(u=>u!==npc&&u.hp>0&&footprint(u).some(t=>t.x===x&&t.y===y))&&!(s.objects??[]).some(o=>o.x===x&&o.y===y);
+  const y=Array.from({length:h},(_,i)=>i).sort((a,b)=>Math.abs(a-Math.floor(h/2))-Math.abs(b-Math.floor(h/2))||a-b).find(y=>free(x,y)&&free(x-1,y));
+  if(y===undefined)throw Error('No legal envoy position');Object.assign(npc,{x,y});
+ }
+ if(n===26){
+  const boss=s.units.find(u=>u.id===s.objective.ids[0]);const x=width(s)-2;
+  const y=Array.from({length:height(s)},(_,i)=>i).sort((a,b)=>Math.abs(a-6)-Math.abs(b-6)).find(y=>Number.isFinite(movementCost(s,x,y))&&!s.units.some(u=>u!==boss&&u.hp>0&&footprint(u).some(t=>t.x===x&&t.y===y)));
+  if(y===undefined)throw Error('No rear boss tile');Object.assign(boss,{x,y,aiHome:{x,y}});
+  for(const w of s.waves??[]){const source=w.units.slice();w.units=Array.from({length:6},(_,i)=>({...structuredClone(source[i%source.length]),x:width(s)-1,y:1+i*2}));w.fallbackTiles=Array.from({length:height(s)},(_,y)=>({x:width(s)-1,y}));}
+ }
  if(n===24)relocateGates(s);
  return true;
 }
