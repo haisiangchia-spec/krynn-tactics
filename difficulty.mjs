@@ -11,7 +11,7 @@ export function setDifficulty(p,id){
 }
 // Fixed chapter coefficients calibrated against a favourable reachable campaign path.
 // Apply equally to all backgrounds; never scale based on player performance.
-export const campaignEnemyRates=Object.freeze({2:80,7:91,8:94,10:91,14:109,16:128,22:99});
+export const campaignEnemyRates=Object.freeze({2:80,7:91,8:94,10:91,14:109,16:128,18:60,22:99,26:95});
 export function enemyRate(s){return settings(s).enemy/100*(s.calibrationEnemyRate!==undefined?s.calibrationEnemyRate/100:(campaignEnemyRates[s.campaignChapter]??100)/100);}
 export function scaleEnemies(s){
  const rate=enemyRate(s);
