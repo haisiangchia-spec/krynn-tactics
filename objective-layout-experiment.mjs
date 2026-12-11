@@ -4,11 +4,11 @@ import {footprint} from './engine.mjs';
 import {exitTiles} from './maps.mjs';
 export function relocateObjectives(s,variant){
  const chapter=s.campaignChapter;
- if(variant==='exit-only'||variant==='relocated'){
+ if(variant==='exit-only'||variant==='relocated'||variant==='mid-exit'){
   for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
  }
- if(variant!=='relocated')return;
- const x=Math.floor(width(s)*.66),h=height(s);
+ if(!['relocated','mid','mid-exit'].includes(variant))return;
+ const x=Math.floor(width(s)*(variant==='relocated'?.66:.44)),h=height(s);
  const free=(x,y,ignore=[])=>Number.isFinite(movementCost(s,x,y))&&!s.units.some(u=>u.hp>0&&!ignore.includes(u)&&footprint(u).some(t=>t.x===x&&t.y===y))&&!(s.objects??[]).some(o=>!ignore.includes(o)&&o.x===x&&o.y===y);
  const candidates=y=>Array.from({length:h},(_,i)=>i).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y)||a-b);
  if(chapter===14){
