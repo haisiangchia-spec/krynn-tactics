@@ -1,4 +1,4 @@
-name: Chapter 17 extraction refinement
+name: Chapter 17 prisoner protection refinement
 on:
   workflow_dispatch:
   push:
