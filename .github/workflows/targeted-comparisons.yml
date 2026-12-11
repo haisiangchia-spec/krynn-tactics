@@ -1,4 +1,4 @@
-name: Fourth targeted difficulty refinement
+name: Chapter 17 extraction refinement
 on:
   workflow_dispatch:
   push:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chapter: [16,17,18,26]
+        chapter: [17]
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
