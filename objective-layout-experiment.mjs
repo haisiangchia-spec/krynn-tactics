@@ -7,10 +7,10 @@ export function relocateObjectives(s,variant){
  if(variant==='exit-only'||variant==='relocated'||variant==='mid-exit'||variant==='midfar-exit'||variant==='midnear-exit'){
   for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
  }
- if(chapter===17&&['protected','protected-midexit','protected-lateexit'].includes(variant)){
+ if(chapter===17&&['protected','protected-midexit','protected-lateexit','protected-exit12','protected-exit13'].includes(variant)){
   // Test increased prisoner resilience without changing the rescue objective.
   for(const u of s.units.filter(u=>u.team==='neutral'&&u.protectedNpc)){u.maxHP=Math.round(u.maxHP*1.5);u.hp=u.maxHP;u.def+=5;u.for+=5;}
-  if(variant==='protected-midexit'||variant==='protected-lateexit')for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=[{x:Math.floor(width(s)*(variant==='protected-lateexit'?.78:.66)),y:3},{x:Math.floor(width(s)*(variant==='protected-lateexit'?.78:.66)),y:6}];
+  if(variant!=='protected')for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=[{x:(variant==='protected-exit12'?12:variant==='protected-exit13'?13:Math.floor(width(s)*(variant==='protected-lateexit'?.78:.66))),y:3},{x:(variant==='protected-exit12'?12:variant==='protected-exit13'?13:Math.floor(width(s)*(variant==='protected-lateexit'?.78:.66))),y:6}];
   return;
  }
  if(chapter===26&&['rear-boss','rear-boss-waves'].includes(variant)){
