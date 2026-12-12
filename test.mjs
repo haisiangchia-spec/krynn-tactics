@@ -1187,3 +1187,28 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  }
  console.log(checked+' origin/difficulty opening, retry, choice and chapter transition smoke tests passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),enc=await import('./encounters.mjs'),obj=await import('./objectives.mjs'),terrain=await import('./terrain.mjs'),dr=await import('./dragons.mjs'),prog=await import('./progression.mjs'),save=await import('./save.mjs');
+ // Mounted footprints must stay legal even when control zones and delayed arrivals coexist.
+ const p=prep.createPreparation(rules.classes);assert(enc.selectEncounter(p,'dragonrider'));
+ const rider=p.army[0];assert(dr.mountDragon(p,rider));const s=prep.launch(p);assert(s);
+ s.extensions.tactics=true;s.tacticalZones=[{id:'grease',expires:s.turn+2,tiles:[{x:rider.x,y:rider.y}]}];
+ const blocked={...structuredClone(s.units.find(u=>u.team==='enemy')),id:'blocked-mounted-test',x:rider.x,y:rider.y};
+ s.reinforcements=[{turn:s.turn,unit:blocked,fallbackTiles:[]}];
+ obj.spawnReinforcements(s,(x,y)=>Number.isFinite(terrain.movementCost(s,x,y)));
+ assert(!s.units.some(u=>u.id===blocked.id));assert(!s.reinforcements[0].spawned);
+ assert(terrain.landingLegal(s,rider,rider.x,rider.y));
+ // Protected casualty takes precedence over an otherwise completed boss objective.
+ const q=prep.createPreparation(rules.classes);const t=prep.launch(q),a=t.units.find(u=>u.team==='ally'),e=t.units.find(u=>u.team==='enemy');
+ t.objective={kind:'boss',ids:[e.id],protect:[a.id]};e.hp=0;a.hp=0;assert.equal(obj.objectiveOutcome(t),'Defeat');
+ // Promotion on the last action cannot lose accumulated wounds or XP overflow.
+ const v=prep.createPreparation(rules.classes),u=v.army[0];u.level=9;u.xp=95;
+ const vs=prep.launch(v);prog.recordWound(vs,u,'cleaving');const wounds=structuredClone(u.wounds);
+ prog.grantXP(vs,u,20,()=>.99);assert(prog.pendingPromotions(vs).includes(u));
+ for(const foe of vs.units.filter(z=>z.team==='enemy'))foe.hp=0;
+ assert(prog.promoteInBattle(vs,u,'knight',rules.classes,()=>.99));assert.equal(u.xp,15);
+ const next=prep.nextPreparation(v);assert(next);const restored=save.retrySnapshot(next).army.find(z=>z.id===u.id);
+ assert.deepEqual(restored.wounds,wounds);assert.equal(restored.tier,2);assert.equal(restored.xp,15);
+ console.log('Combined mounted occupancy, blocked reinforcement, objective precedence and final-action promotion persistence passed');
+}
