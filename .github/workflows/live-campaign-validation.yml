@@ -1,0 +1,34 @@
+name: Fixed live campaign validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/live-campaign-validation.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      CALIBRATION_REPLAY: live
+      ENVELOPE_ORIGIN: standard
+      CALIBRATION_SEED_OFFSET: 37000000
+      CALIBRATION_CAPTURE_DIR: entries
+      CALIBRATION_CHECKPOINT: army-checkpoint.bin
+      CALIBRATION_WORKERS: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - shell: bash
+        run: node campaign-envelope.mjs 24 28 > live-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-campaign-validation
+          path: |
+            live-validation.json
+            entries/
+            army-checkpoint.bin
