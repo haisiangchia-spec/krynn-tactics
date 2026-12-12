@@ -1168,3 +1168,22 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(ns.narrativeDecisionError(prep.createPreparation(rules.classes)),'');
  console.log('Mandatory explicit campaign choices, invalid choice rejection, retry persistence and sandbox independence passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),ns=await import('./narrative-state.mjs'),defs=await import('./campaign-choices.mjs'),st=await import('./campaign-strategy.mjs'),diff=await import('./difficulty.mjs'),save=await import('./save.mjs');
+ let checked=0;
+ for(const origin of Object.keys(st.prologues))for(const difficulty of Object.keys(diff.difficulties)){
+  const p=prep.createCampaign(rules.classes,origin);
+  assert(diff.setDifficulty(p,difficulty));assert(ns.chooseNarrative(p,defs.choiceDefinitions[0].options[checked%2].flag));
+  const snapshot=save.retrySnapshot(p);assert.equal(snapshot.narrative.facts.prologue,origin);
+  const s=prep.launch(snapshot);assert(s,origin+' '+difficulty+' opening launch');
+  for(const u of s.units.filter(u=>u.team==='enemy'))u.hp=0;
+  const next=prep.nextPreparation(snapshot);assert(next);assert.equal(next.state.campaignChapter,2);
+  assert.equal(next.state.difficulty.id,difficulty);assert.equal(next.narrative.facts.prologue,origin);
+  assert.equal(new Set(next.army.map(u=>u.id)).size,next.army.length);
+  assert(ns.narrativeDecisionError(next));assert.equal(prep.launch(next),null);
+  assert.equal(prep.deploymentError(next),'');
+  checked++;
+ }
+ console.log(checked+' origin/difficulty opening, retry, choice and chapter transition smoke tests passed');
+}
