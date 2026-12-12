@@ -107,6 +107,13 @@ export function configureChapter(p,n){
  for(const id of existing.required??[]){const u=allies.find(v=>v.id===id);if(u&&!u.deployed){const other=allies.findLast(v=>v.deployed&&!existing.required.includes(v.id));if(other)other.deployed=false;u.deployed=true;}}
  if(n===14)for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
  // Validated objective positions: apply after formation and wave scaling, as in isolated trials.
+ if(n===17){
+  for(const u of s.units.filter(u=>u.team==='neutral'&&u.protectedNpc)){u.maxHP=Math.round(u.maxHP*1.5);u.hp=u.maxHP;u.def+=5;u.for+=5;}
+  for(const e of s.events??[])if(e.trigger.kind==='all-opened')for(const a of e.actions??[]){
+   if(a.kind==='objective'&&a.objective.kind==='escape-one'){delete a.objective.protect;a.objective.tiles=[{x:14,y:3},{x:14,y:6}];}
+   if(a.kind==='message')a.text='Both prisoners freed. Reach an exit; liberated allies now follow normal casualty rules.';
+  }
+ }
  if(n===18){
   for(const e of s.events??[])for(const a of e.actions??[])if(a.kind==='objective'&&a.objective.kind.startsWith('escape'))a.objective.tiles=exitTiles(s);
   const npc=s.units.find(u=>u.team==='neutral'&&u.protectedNpc);
