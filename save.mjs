@@ -14,3 +14,21 @@ export function decodeSave(raw){
 }
 export function saveCheckpoint(p,storage=localStorage){storage.setItem(SAVE_KEY,encodeSave(p));}
 export function loadCheckpoint(storage=localStorage){const raw=storage.getItem(SAVE_KEY);return raw===null?null:decodeSave(raw);}
+
+ // Independent automatic recovery; never overwrite the player's manual checkpoint.
+export const RECOVERY_KEY='krynn-tactics-recovery-v1';
+export function saveRecovery(p,storage=localStorage){
+ if(!p.state?.campaignChapter)return false;
+ const raw=encodeSave(p);
+ decodeSave(raw);
+ storage.setItem(RECOVERY_KEY,raw);
+ return true;
+}
+export function loadRecovery(storage=localStorage){
+ const raw=storage.getItem(RECOVERY_KEY);
+ if(raw===null)return null;
+ const p=decodeSave(raw);
+ if(!Number.isInteger(p.state.campaignChapter)||p.state.campaignChapter<1||p.state.campaignChapter>28)throw Error('Invalid campaign recovery checkpoint');
+ return p;
+}
+export function retrySnapshot(p){return decodeSave(encodeSave(p));}
