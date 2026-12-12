@@ -54,4 +54,5 @@ export function mountDragon(p,u,kind='silver'){
 
 export const dragonlances=Object.freeze({lesserFoot:{name:"Lesser Footman's Dragonlance",mounted:false,bonus:.25},greaterFoot:{name:"Greater Footman's Dragonlance",mounted:false,bonus:.5},lesserMounted:{name:'Lesser Mounted Dragonlance',mounted:true,bonus:.35},greaterMounted:{name:'Greater Mounted Dragonlance',mounted:true,bonus:.75}});
 export function lanceMultiplier(s,a,b,path=a.path){const lance=dragonlances[a.dragonlance];return s?.extensions?.dragonlance&&b.dragon&&lance&&lance.mounted===!!a.mountedDragon&&classWeapon(a,path).family==='spear'?1+lance.bonus:1;}
-export function equipDragonlance(p,u,id){if(p.started||!p.state.extensions?.dragonlance||!p.army.includes(u)||id!==null&&!Object.hasOwn(dragonlances,id)||id!==null&&!Array.from({length:4},(_,i)=>classWeapon(u,i)).some(w=>w.family==='spear'))return false;u.dragonlance=id;return true;}
+export function legalDragonlance(p,u,id){return id===null||id===undefined||Object.hasOwn(dragonlances,id)&&(!p.state.campaignChapter||p.state.campaignLances?.includes(id))&&Array.from({length:4},(_,i)=>classWeapon(u,i)).some(w=>w.family==='spear');}
+export function equipDragonlance(p,u,id){if(p.started||!p.army.includes(u)||id!==null&&(!p.state.extensions?.dragonlance||!legalDragonlance(p,u,id)))return false;u.dragonlance=id;return true;}
