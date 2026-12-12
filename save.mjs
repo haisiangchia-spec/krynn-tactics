@@ -32,3 +32,15 @@ export function loadRecovery(storage=localStorage){
  return p;
 }
 export function retrySnapshot(p){return decodeSave(encodeSave(p));}
+
+export const COMPLETION_KEY='krynn-tactics-completion-v1';
+export function saveCompletion(report,storage=localStorage){
+ if(report?.version!==1||report.completed!==true||report.chapter!==28)throw Error('Invalid campaign completion');
+ storage.setItem(COMPLETION_KEY,JSON.stringify(report));
+}
+export function loadCompletion(storage=localStorage){
+ const raw=storage.getItem(COMPLETION_KEY);if(raw===null)return null;
+ const report=JSON.parse(raw);
+ if(report?.version!==1||report.completed!==true||report.chapter!==28||!Array.isArray(report.companions)||!Array.isArray(report.bonds))throw Error('Invalid campaign completion');
+ return report;
+}
