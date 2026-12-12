@@ -1097,3 +1097,21 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  assert.equal(st.strategicEnemyCount({chapter:25,enemy:'dragonarmy',enemyCount:14},{world:{dragonarmyStrength:100}}),20);
  console.log('Strategic recruitment, formation, income, shop and deployment boundaries passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),save=await import('./save.mjs'),ns=await import('./narrative-state.mjs');
+ const data=new Map(),storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null};
+ const p=prep.createCampaign(rules.classes);
+ ns.chooseNarrative(p,'justice_mercy');
+ p.army[0].wounds=[{stat:'def',loss:1}];p.army[0].def-=1;
+ save.saveCheckpoint(p,storage);const manual=data.get(save.SAVE_KEY);
+ assert(save.saveRecovery(p,storage));const expected=save.encodeSave(p);
+ const retry=save.retrySnapshot(p);assert.equal(retry.army[0],retry.state.units.find(u=>u.id===retry.army[0].id));
+ assert(prep.launch(p));p.army[0].hp=0;p.army[0].wounds.push({stat:'str',loss:2});p.gold=0;p.tokens[0]=0;p.convoy.length=0;
+ assert.equal(save.encodeSave(retry),expected);assert.equal(save.encodeSave(save.loadRecovery(storage)),expected);
+ assert.equal(data.get(save.SAVE_KEY),manual);
+ assert.throws(()=>save.saveRecovery(p,storage));assert.equal(data.get(save.RECOVERY_KEY),expected);
+ assert.equal(save.saveRecovery(prep.createPreparation(rules.classes),storage),false);
+ data.set(save.RECOVERY_KEY,'broken');assert.throws(()=>save.loadRecovery(storage));assert.equal(data.get(save.SAVE_KEY),manual);
+ console.log('Campaign retry isolation, automatic recovery, manual checkpoint independence and corrupted recovery rejection passed');
+}
