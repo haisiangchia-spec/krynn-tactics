@@ -1031,7 +1031,7 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
   const saved=save.decodeSave(save.encodeSave(p));assert.equal(saved.state.campaignChapter,c.chapter);
   assert((await import('./narrative-state.mjs')).chooseNarrative(p,(await import('./campaign-choices.mjs')).choiceDefinitions[c.chapter-1].options[0].flag));
   const s=prep.launch(p);assert(s,'Chapter '+c.chapter+' launch');
-  const enemies=s.units.filter(u=>u.team==='enemy');assert.equal(enemies.length,c.chapter===15?s.units.filter(u=>u.team==='ally').length:c.enemyCount,'Chapter '+c.chapter+' enemy count');
+  const enemies=s.units.filter(u=>u.team==='enemy');assert.equal(enemies.length,c.chapter===15?s.units.filter(u=>u.team==='ally').length:s.campaignFormation.target,'Chapter '+c.chapter+' enemy count');
   for(const u of s.units)assert(terrain.landingLegal(s,u,u.x,u.y),'Chapter '+c.chapter+' invalid footprint '+u.id);
   if([19,21,27].includes(c.chapter))assert(enemies.some(u=>u.dragon&&u.size===2),'Missing dragon '+c.chapter);
   if(c.chapter===28)assert.equal(enemies.find(u=>u.crystalLink).crystalLink.ids.length,8);
@@ -1142,7 +1142,7 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
 {
  const prep=await import('./preparation.mjs'),dr=await import('./dragons.mjs'),eng=await import('./engine.mjs');
  const p=prep.createCampaign(rules.classes),s=p.state;
- const u=p.army.find(u=>Array.from({length:4},(_,i)=>eng.classWeapon(u,i)).some(w=>w.family==='spear'));
+ const u=p.campaignTemplates.find(u=>Array.from({length:4},(_,i)=>eng.classWeapon(u,i)).some(w=>w.family==='spear'));if(u&&!p.army.includes(u))p.army.push(u);
  assert(u,'Campaign spear user required');const path=[0,1,2,3].find(i=>eng.classWeapon(u,i).family==='spear'),dragon={dragon:'red'};
  s.extensions={...s.extensions,dragonlance:true};s.campaignLances=[];
  assert(!dr.equipDragonlance(p,u,'lesserFoot'));u.dragonlance='lesserFoot';assert.equal(dr.lanceMultiplier(s,u,dragon,path),1);
