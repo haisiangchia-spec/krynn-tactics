@@ -41,3 +41,11 @@ export function chooseNarrative(p,flag){
  const chapter=p.state.campaignChapter;if(!chapter||p.started)return false;
  if(!recordChoice(narrativeState(p),chapter,flag))return false;syncNarrative(p);return true;
 }
+
+ // Require an explicit choice; no hidden default or retroactive changes.
+export function narrativeDecisionError(p){
+ const chapter=p.state?.campaignChapter;if(!chapter)return '';
+ const def=choiceDefinitions.find(c=>c.chapter===chapter);
+ if(!def)return 'Missing chapter decision definition.';
+ return def.options.some(o=>o.flag===p.narrative?.choices?.[chapter])?'':'Record the chapter decision before beginning battle.';
+}
