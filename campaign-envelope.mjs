@@ -6,13 +6,13 @@ import {availableParallelism} from 'node:os';
 import {runTrial} from './calibration-worker.mjs';
 import {analyze} from './campaign-reachability.mjs';
 import {createCampaign,nextPreparation} from './preparation.mjs';
-import {setDifficulty} from './difficulty.mjs';
+import {setDifficulty,campaignEnemyRates} from './difficulty.mjs';
 const classes=JSON.parse(readFileSync(new URL('./rules.json',import.meta.url))).classes;
 const policy='full-progression',samples=Number(process.argv[2])||24,limit=Number(process.argv[3])||28;
 const seedOffset=Number(process.env.CALIBRATION_SEED_OFFSET)||9000000;
 const checkpointCount=3,checkpointFile=process.env.CALIBRATION_CHECKPOINT;
 const captureDir=process.env.CALIBRATION_CAPTURE_DIR;
-const captureChapters=new Set([7,8,10,12,14,15,16,17,18,19,20,22,25,26,27,28]);
+const captureChapters=new Set(Array.from({length:28},(_,i)=>i+1));
 const keys=['strong','mixed','weak'];
 const origin=process.env.ENVELOPE_ORIGIN||null;
 const reach=analyze(24,origin).candidates;
@@ -64,11 +64,11 @@ for(let chapter=start;chapter<=limit;chapter++){
  };
  const anchor=anchors[chapter-1],rank=(a,b)=>a.error-b.error||Number(b.viable)-Number(a.viable)||a.loss-b.loss||Math.abs(a.rate-anchor)-Math.abs(b.rate-anchor)||a.curveLoss-b.curveLoss||b.rate-a.rate;
  // Baseline holdout is evaluated first. Only bracket violations trigger a coefficient search.
- const replayRate=process.env.CALIBRATION_REPLAY==='1'?[88,86,98,98,119,83,86,96,139,86,95,119,104,109,100,131,113,50,96,131,140,104,125,40,106,170,105,147][chapter-1]:anchor;
+ const replayRate=process.env.CALIBRATION_REPLAY==='live'?(campaignEnemyRates[chapter]??100):process.env.CALIBRATION_REPLAY==='1'?[88,86,98,98,119,83,86,96,139,86,95,119,104,109,100,131,113,50,96,131,140,104,125,40,106,170,105,147][chapter-1]:anchor;
  const replayChanged=replayRate!==anchor;
  const baseline=await get(replayRate,samples*2,seed+(replayChanged?6000:2000));
  let chosen=baseline,hold=baseline;
- if(process.env.CALIBRATION_REPLAY!=='1'&&!special&&!baseline.error&&baseline.loss>0){
+ if(!['1','live'].includes(process.env.CALIBRATION_REPLAY)&&!special&&!baseline.error&&baseline.loss>0){
   const pilot=Math.min(samples,12);
   const rates=[...new Set([anchor, ...[10,20,35,55,80,115].flatMap(d=>[Math.max(25,anchor-d),Math.min(220,anchor+d)]),25,220])];
   const probes=[];for(const rate of rates)probes.push(await get(rate,pilot));
