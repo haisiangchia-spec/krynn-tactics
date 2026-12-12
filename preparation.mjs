@@ -1,5 +1,5 @@
 import {prologues} from './campaign-strategy.mjs';
-import {createNarrativeState} from './narrative-state.mjs';
+import {createNarrativeState,narrativeDecisionError} from './narrative-state.mjs';
 import {applyBaseTemplate} from './personal.mjs';
 import {configureChapter,chapterDefinition} from './campaign.mjs';
 import {dismount,legalDragonlance} from './dragons.mjs';
@@ -92,7 +92,7 @@ export function buildMirrorArmy(s){
  return board.units;
 }
 export function launch(p){
- if(p.started||deploymentError(p)||roster(p).some(needsPromotion))return null;
+ if(p.started||narrativeDecisionError(p)||deploymentError(p)||roster(p).some(needsPromotion))return null;
  if(p.state.mirrorArmy){const mirrored=buildMirrorArmy(p.state);if(!mirrored)return null;p.state.units=mirrored;}
  scaleEnemies(p.state);initSharedHealth(p.state);p.started=true;p.state.units=p.state.units.filter(u=>u.team!=='ally'||u.deployed);
  return p.state;
