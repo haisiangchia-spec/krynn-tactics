@@ -1115,3 +1115,24 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  data.set(save.RECOVERY_KEY,'broken');assert.throws(()=>save.loadRecovery(storage));assert.equal(data.get(save.SAVE_KEY),manual);
  console.log('Campaign retry isolation, automatic recovery, manual checkpoint independence and corrupted recovery rejection passed');
 }
+
+{
+ const prep=await import('./preparation.mjs'),ns=await import('./narrative-state.mjs'),ending=await import('./campaign-ending.mjs'),save=await import('./save.mjs');
+ const p=prep.createCampaign(rules.classes);
+ assert.equal(ending.campaignEnding(p),null);
+ p.state.campaignChapter=28;
+ assert(ns.chooseNarrative(p,'final_free_alliance'));
+ assert(prep.launch(p));
+ assert.equal(ending.campaignEnding(p),null);
+ p.state.objective={kind:'rout'};
+ for(const u of p.state.units.filter(u=>u.team==='enemy'))u.hp=0;
+ const before=JSON.stringify(p),report=ending.campaignEnding(p);
+ assert(report?.completed);assert.equal(report.finalChoice,'final_free_alliance');
+ assert.deepEqual(ending.campaignEnding(p),report);assert.equal(JSON.stringify(p),before);
+ assert.equal(prep.nextPreparation(p),null);
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ save.saveCompletion(report,storage);assert.deepEqual(save.loadCompletion(storage),report);
+ assert.equal(data.has(save.SAVE_KEY),false);assert.equal(data.has(save.RECOVERY_KEY),false);
+ assert.throws(()=>save.saveCompletion(null,storage));
+ console.log('Final campaign victory, deterministic ending, no chapter 29 and independent completion persistence passed');
+}
