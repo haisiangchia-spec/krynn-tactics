@@ -1142,7 +1142,7 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
 {
  const prep=await import('./preparation.mjs'),dr=await import('./dragons.mjs'),eng=await import('./engine.mjs');
  const p=prep.createCampaign(rules.classes),s=p.state;
- const u=p.campaignTemplates.find(u=>Array.from({length:4},(_,i)=>eng.classWeapon(u,i)).some(w=>w.family==='spear'));if(u&&!p.army.includes(u))p.army.push(u);
+ const u=p.army.find(u=>u.tree==='fighter');assert(u);Object.assign(u,eng.promote({...u,level:10},'dragoon',rules.classes));
  assert(u,'Campaign spear user required');const path=[0,1,2,3].find(i=>eng.classWeapon(u,i).family==='spear'),dragon={dragon:'red'};
  s.extensions={...s.extensions,dragonlance:true};s.campaignLances=[];
  assert(!dr.equipDragonlance(p,u,'lesserFoot'));u.dragonlance='lesserFoot';assert.equal(dr.lanceMultiplier(s,u,dragon,path),1);
