@@ -1012,6 +1012,7 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
 {
  const prep=await import('./preparation.mjs'),camp=await import('./campaign.mjs'),save=await import('./save.mjs');
  const p=prep.createCampaign(rules.classes);assert.equal(p.army.length,4);assert.equal(p.state.campaignChapter,1);assert(p.army.every(u=>u.personalSkill));assert(!prep.train(p,p.army[0],rules.classes));
+ assert.equal(prep.launch(p),null);assert((await import('./narrative-state.mjs')).chooseNarrative(p,'justice_mercy'));
  const s=prep.launch(p);assert(s);for(const u of s.units.filter(u=>u.team==='enemy'))u.hp=0;
  const q=prep.nextPreparation(p);assert(q);assert.equal(q.state.campaignChapter,2);assert.equal(q.army.length,6);assert(q.gold>p.gold);assert.equal(save.decodeSave(save.encodeSave(q)).state.campaignChapter,2);
  const u=structuredClone(q.campaignTemplates[0]);camp.developUnit(u,32,rules.classes,['knight','champion']);assert.equal(u.level,32);assert.equal(u.tier,3);assert.equal(u.classId,'champion');assert(u.maxHP>q.campaignTemplates[0].maxHP);
@@ -1028,6 +1029,7 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
   assert.equal(new Set(p.army.map(u=>u.id)).size,p.army.length);
   assert(p.army.every(u=>u.personalSkill&&u.level>=1));
   const saved=save.decodeSave(save.encodeSave(p));assert.equal(saved.state.campaignChapter,c.chapter);
+  assert((await import('./narrative-state.mjs')).chooseNarrative(p,(await import('./campaign-choices.mjs')).choiceDefinitions[c.chapter-1].options[0].flag));
   const s=prep.launch(p);assert(s,'Chapter '+c.chapter+' launch');
   const enemies=s.units.filter(u=>u.team==='enemy');assert.equal(enemies.length,c.chapter===15?s.units.filter(u=>u.team==='ally').length:c.enemyCount,'Chapter '+c.chapter+' enemy count');
   for(const u of s.units)assert(terrain.landingLegal(s,u,u.x,u.y),'Chapter '+c.chapter+' invalid footprint '+u.id);
@@ -1152,4 +1154,17 @@ assert.deepEqual(weaponData.tables.axe[0][1],[8,0,7,6]); // Official wiki Double
  s.extensions.dragonlance=false;assert(dr.equipDragonlance(p,u,null));assert.equal(u.dragonlance,null);
  s.extensions.dragonMount=true;s.availableDragons=[];assert(!dr.mountDragon(p,u,'gold'));
  console.log('Campaign dragonlance availability, combat eligibility, removal and mount trust gates passed');
+}
+
+{
+ const prep=await import('./preparation.mjs'),ns=await import('./narrative-state.mjs'),save=await import('./save.mjs');
+ const p=prep.createCampaign(rules.classes);
+ assert(ns.narrativeDecisionError(p));assert.equal(prep.launch(p),null);
+ assert(!ns.chooseNarrative(p,'not-a-choice'));assert(ns.narrativeDecisionError(p));
+ assert(ns.chooseNarrative(p,'justice_mercy'));assert.equal(ns.narrativeDecisionError(p),'');
+ const before=JSON.stringify(p.narrative);assert(!ns.chooseNarrative(p,'justice_strict'));assert.equal(JSON.stringify(p.narrative),before);
+ const q=save.retrySnapshot(p);assert.equal(ns.narrativeDecisionError(q),'');assert(prep.launch(q));assert(!ns.chooseNarrative(q,'justice_strict'));
+ assert.equal(JSON.stringify(q.narrative),before);
+ assert.equal(ns.narrativeDecisionError(prep.createPreparation(rules.classes)),'');
+ console.log('Mandatory explicit campaign choices, invalid choice rejection, retry persistence and sandbox independence passed');
 }
